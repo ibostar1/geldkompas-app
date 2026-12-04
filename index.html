@@ -470,6 +470,8 @@ body.simple-mode .spx[data-k="oc-card"], body.simple-mode .spx[data-k="ai-h2"] {
 /* Instellingen like a phone: a list of groups; tap one and it opens on its own page */
 .set-shell { display: grid; gap: 20px; align-items: start }
 .set-nav { display: grid; gap: 18px }
+.set-gwrap { display: grid; gap: 6px }
+.set-gt { font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 14px }
 .set-group { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow) }
 .set-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 14px; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 11px 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-weight: 500; color: var(--fg) }
 .set-row + .set-row { border-top: 1px solid var(--line) }
@@ -1704,7 +1706,7 @@ details.yp-more.yt-in-card > summary { display: none }
     <div class="eb-chips" id="eb-chips"></div>
     <button class="primary small" id="eb-done">Klaar</button>
   </div>
-  <div class="banner test-banner" id="test-banner" hidden><span><span class="tag">🧪 Testversie</span>Je werkt met verzonnen gegevens. Je echte gegevens worden niet aangeraakt en er gaat niets naar je Claude-account.</span><button id="test-off">Testversie uit</button></div>
+  <div class="banner test-banner" id="test-banner" hidden><span><span class="tag">🧪 Voorbeeld</span>Je bekijkt een jaar aan verzonnen gegevens. Je echte gegevens worden niet aangeraakt en er gaat niets naar je Claude-account.</span><button id="test-off">Voorbeeld uit</button></div>
   <div class="banner" id="sample-banner"><span><span class="tag">Voorbeeld</span>Je ziet verzonnen gegevens. Voeg je eigen afschrift toe en Geldkompas doet de rest.</span><button class="primary" id="sample-add">Afschrift toevoegen</button></div>
   <button type="button" class="qa-fab" id="qa-fab" aria-label="Betaling toevoegen" title="Betaling toevoegen"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <dialog class="qa" id="qa" aria-labelledby="qa-h">
@@ -2295,13 +2297,13 @@ details.yp-more.yt-in-card > summary { display: none }
         </div>
       </section>
       <section class="card span-12" aria-labelledby="set-test-h" data-set="test">
-        <div class="card-head"><div><h2 id="set-test-h">🧪 Testversie</h2><p class="small muted">Probeer alles uit met verzonnen gegevens: invoeren, afschriften inlezen, wisselen van modus. Je echte gegevens blijven apart en worden niet aangeraakt. Wat je in de testversie doet, blijft alleen op dit apparaat en gaat niet naar je Claude-account.</p></div></div>
+        <div class="card-head"><div><h2 id="set-test-h">🧪 Voorbeeld bekijken</h2><p class="small muted">Bekijk de app met een heel jaar aan verzonnen gegevens, en probeer alles uit: invoeren, plannen, rekenhulpen. Je echte gegevens blijven apart en worden niet aangeraakt. Wat je in de testversie doet, blijft alleen op dit apparaat en gaat niet naar je Claude-account.</p></div></div>
         <label class="more-item more-toggle set-test">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4M6.5 2v4.2L3 12.5A1.2 1.2 0 0 0 4 14.3h8a1.2 1.2 0 0 0 1-1.8L9.5 6.2V2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.6 10h6.8" stroke="currentColor" stroke-width="1.4"/></svg>
-          <span>Testversie gebruiken<small id="test-sub">Uit: je ziet je echte gegevens</small></span>
-          <input type="checkbox" id="test-on" class="switch" aria-label="Testversie gebruiken">
+          <span>Voorbeeld bekijken<small id="test-sub">Uit: je ziet je echte gegevens</small></span>
+          <input type="checkbox" id="test-on" class="switch" aria-label="Voorbeeld bekijken">
         </label>
-        <div class="row" id="test-tools" hidden style="margin-top:10px"><button type="button" class="quiet small" id="test-reset">Opnieuw beginnen met nieuwe testgegevens</button></div>
+        <div class="row" id="test-tools" hidden style="margin-top:10px"><button type="button" class="quiet small" id="test-reset">Opnieuw beginnen met een vers voorbeeld</button></div>
       </section>
       <section class="card span-12" aria-labelledby="set-more-h" data-set="more">
         <div class="card-head"><div><h2 id="set-more-h">Verder</h2></div></div>
@@ -2714,7 +2716,7 @@ async function wipeCloud() {
   } catch (e) { cloudError(e); }
 }
 async function initCloud() {
-  if (testMode) { setCloud("off", "Testversie: er gaat niets naar je Claude-account. Je echte gegevens blijven zoals ze waren."); return; }
+  if (testMode) { setCloud("off", "Voorbeeld: er gaat niets naar je Claude-account. Je echte gegevens blijven zoals ze waren."); return; }
   if (GK_APP) { setCloud("off", "Alles staat alleen op deze telefoon. Maak af en toe een back-up bij Gegevens."); return; }
   if (!window.claude || typeof window.claude.use !== "function") { setCloud("off", "Alleen beschikbaar als je Geldkompas via Claude opent."); return; }
   let db = null, user = null;
@@ -2871,21 +2873,7 @@ function anonymizeTx(t) {
   if (safe !== t.desc) { t.orig = t.desc; t.desc = safe; }
   t.anon = true;
 }
-function testData() {
-  const last = addMonths(ymNow(), -1), out = [];
-  for (let k = 2; k >= 0; k--) {
-    const m = addMonths(last, -k), f = [1, 0.93, 1.08][k];
-    sampleData().forEach(t => {
-      const day = +t.date.slice(8), d = `${m}-${pad2(dayIn(m, day))}`;
-      const fixed = FIXEDISH.includes(t.cat) || t.amount > 0 || t.cat === "Sparen & beleggen";
-      const mn = MONTHS[+m.slice(5) - 1].toLowerCase(), fixName = x => x.replace(/november/gi, mn);
-      const n = mk(d, fixName(t.orig || t.desc), fixed ? t.amount : Math.round(t.amount * f * (0.85 + ((day * 7 + k * 3) % 30) / 100) * 100) / 100, { cat: t.cat });
-      n.desc = fixName(t.desc); n.anon = true; out.push(n);
-    });
-  }
-  return out.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-}
-function sampleData() {
+function sampleMonth() { // one ordinary month (november) that the example year is made from
   return [
     ["2026-11-01","Huur november - Woonstad Rotterdam",-1050],["2026-11-01","Zilveren Kruis zorgverzekering",-148.95],
     ["2026-11-02","Albert Heijn 1403 Rotterdam",-46.12],["2026-11-03","Netflix.com",-13.99],["2026-11-03","Spotify AB",-11.99],
@@ -2902,6 +2890,41 @@ function sampleData() {
     ["2026-11-30","Dirk van den Broek",-19.90],
   ].map(r => { const t = mk(...r); anonymizeTx(t); return t; });
 }
+// the example: the last twelve months, each a bit different, with what a real year brings
+// (a raise in January, holiday pay in May, a summer holiday, gifts in December, a refund, a yearly bill)
+var SAMPLE_EXTRA = {
+  1: [[5, "ANWB Wegenwacht jaarcontributie", -95], [16, "Belastingdienst teruggaaf inkomstenbelasting", 312], [24, "Albert Heijn 1403 Rotterdam", -38.2]],
+  2: [[14, "Bloemenwinkel Fleur Valentijn", -27.5]],
+  3: [[18, "Eneco jaarafrekening teruggave", 164]],
+  4: [[12, "IKEA Barendrecht", -149], [27, "Koningsdag markt Rotterdam", -35]],
+  5: [[25, "Vakantiegeld - Bakker Logistiek BV", 2190], [26, "Overboeking naar spaarrekening", -1000]],
+  6: [[7, "Decathlon Rotterdam", -64.9]],
+  7: [[3, "Transavia vlucht Lissabon", -385], [10, "Booking.com hotel Lissabon", -640], [14, "Restaurant Lissabon", -78.4]],
+  8: [[22, "Kruidvat 7781", -24.3], [29, "HEMA Rotterdam", -36.5]],
+  9: [[2, "Bruna schoolspullen", -42], [19, "Gamma Rotterdam", -86]],
+  10: [[11, "Garage Rotterdam APK en onderhoud", -312]],
+  11: [],
+  12: [[14, "Bol.com cadeaus", -164], [20, "Intertoys", -48], [22, "Albert Heijn kerstboodschappen", -118.6], [24, "Eindejaarsuitkering - Bakker Logistiek BV", 450]]
+};
+function sampleYear() {
+  const last = addMonths(ymNow(), -1), first = addMonths(last, -11), raiseFrom = [...Array(12).keys()].map(k => addMonths(first, k)).find(m => m.endsWith("-01")) || "9999-01", out = [];
+  const tpl = sampleMonth();
+  for (let k = 11; k >= 0; k--) {
+    const m = addMonths(last, -k), mi = +m.slice(5), mn = MONTHS[mi - 1].toLowerCase(), fixName = x => x.replace(/november/gi, mn);
+    const f = 0.86 + ((mi * 37) % 25) / 100; // some months you spend more than others
+    tpl.forEach(t => {
+      const day = +t.date.slice(8), d = `${m}-${pad2(dayIn(m, day))}`;
+      const fixed = FIXEDISH.includes(t.cat) || t.amount > 0 || t.cat === "Sparen & beleggen";
+      let amt = fixed ? t.amount : Math.round(t.amount * f * (0.85 + ((day * 7 + k * 3) % 30) / 100) * 100) / 100;
+      if (/^Salaris/.test(t.desc || t.orig || "") && m >= raiseFrom) amt = 2950;
+      const n = mk(d, fixName(t.orig || t.desc), amt, { cat: t.cat }); n.desc = fixName(t.desc); n.anon = true; out.push(n);
+    });
+    (SAMPLE_EXTRA[mi] || []).forEach(([day, name, amt]) => { const n = mk(`${m}-${pad2(dayIn(m, day))}`, name, amt); anonymizeTx(n); out.push(n); });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+}
+function sampleData() { return sampleYear(); }
+function testData() { return sampleYear(); }
 
 // ================= parsing: basics =================
 function parseNumber(s) {
@@ -4087,14 +4110,14 @@ function renderStore() {
   $("store-note").textContent = isSample ? say("Zodra je een afschrift toevoegt, wordt je historie bewaard zodat je maand na maand kunt vergelijken.") : "";
   $("remember").checked = remembering();
 }
-function privText() { try { return testMode ? "Test · alleen hier" : $("sync-text").textContent || "Privé"; } catch (e) { return "Privé"; } }
+function privText() { try { return testMode ? "Voorbeeld" : $("sync-text").textContent || "Privé"; } catch (e) { return "Privé"; } }
 function installable() { const b = document.getElementById("install"); return !!(b && !b.hidden); }
 function renderSync() {
   const p = $("sync-pill"); if (!p) return;
   const s = cloud.status; p.dataset.s = s;
-  $("sync-text").textContent = testMode ? "Test · alleen hier" : s === "ok" ? (isSample ? "Privé" : "Privé · opgeslagen") : s === "busy" ? "Opslaan…" : s === "connecting" ? "Privé" : s === "paused" || s === "off" ? "Privé · op dit apparaat" : "Opslag: let op";
+  $("sync-text").textContent = testMode ? "Voorbeeld · alleen hier" : s === "ok" ? (isSample ? "Privé" : "Privé · opgeslagen") : s === "busy" ? "Opslaan…" : s === "connecting" ? "Privé" : s === "paused" || s === "off" ? "Privé · op dit apparaat" : "Opslag: let op";
   try { const r = document.querySelector('#set-nav .set-row[data-k="store"] .sv'); if (r) r.textContent = privText(); } catch (e) { }
-  p.title = testMode ? "Testversie: alles blijft op dit apparaat en gaat niet naar je Claude-account." : (aiMode === "manual" ? "Alleen jij ziet je gegevens. " : "Je bankbestanden blijven op je apparaat. ") + cloud.text;
+  p.title = testMode ? "Voorbeeld: alles blijft op dit apparaat en gaat niet naar je Claude-account." : (aiMode === "manual" ? "Alleen jij ziet je gegevens. " : "Je bankbestanden blijven op je apparaat. ") + cloud.text;
 }
 function renderHistory() {
   const ul = $("history"); if (!ul) return; ul.replaceChildren();
@@ -7802,20 +7825,27 @@ function renderMoreMenu() {
 // ================= Instellingen like a phone: a list of groups; tap one and it opens on its own page =================
 var setSec = null;
 const PLANT_NAMES = { easy: "Makkelijk", normal: "Normaal", ambitious: "Ambitieus", own: "Eigen" };
+// rows: [key, icon, colour, label, value, action (opens elsewhere), switch]; a group starts with its title
+const budgetSw = { get: () => budgetOn, set: v => { const c = $("budget-on"); c.checked = v; c.onchange({ target: c }); }, sub: "Tabblad Budget en budgetten in je overzicht" };
+const simpleSw = { get: () => simpleOn(), set: v => { setSimple(v); showToast(simpleMsg(v)); }, sub: "Alleen Overzicht, Transacties en Planning" };
 const SET_ROWS = () => [
-  [["simple", "🍃", "#19a273", "Simpele stand", null, null, true]],
-  [["mode", "🧭", "#2f4fd1", "Modus", () => AI_MODES[aiMode]],
-   ["parts", "🧩", "#19a273", "Onderdelen", () => budgetOn ? "Budget aan" : "Budget uit"],
+  ["Weergave",
+   ["simple", "🍃", "#19a273", "Simpele stand", null, null, simpleSw],
    ["skin", "🎨", "#e0568a", "Stijl", () => $("skin-name").textContent],
-   ["tabs", "🗂️", "#f08a24", "Tabbladen", () => `${tabOrder().filter(v => !MENU_TABS.includes(v) && !tabHidden(v) && (v !== "budget" || budgetOn)).length} aan`]],
-  [["plant", "🌱", "#3aa35b", "Spaarplant", () => { try { return PLANT_NAMES[plantCfg().preset] || ""; } catch (e) { return ""; } }],
-   ["test", "🧪", "#7a5af0", "Testversie", () => testMode ? "Aan" : "Uit"]],
-  [["intro", "👋", "#0aa2c0", "Introductie bekijken", null, () => $("set-intro").click()],
-   ["store", "🔒", "#5b6680", "Privacy en opslag", () => privText(), () => $("set-store").click()],
-   ["xl", "📊", "#1e8e4f", "Exporteren naar Excel"],
+   ["tabs", "🗂️", "#f08a24", "Tabbladen", () => `${tabOrder().filter(v => !MENU_TABS.includes(v) && !tabHidden(v) && (v !== "budget" || budgetOn)).length} aan`],
    ["cards", "👁️", "#c0560a", "Kaarten aanpassen", null, () => { go("overzicht"); setEditCards(true); scrollTo({ top: 0, behavior: "auto" }); }],
+   ["plant", "🌱", "#3aa35b", "Spaarplant", () => { try { return PLANT_NAMES[plantCfg().preset] || ""; } catch (e) { return ""; } }]],
+  ["Zo werk je",
+   ["mode", "🧭", "#2f4fd1", "Modus", () => AI_MODES[aiMode]],
+   ["budget", "📊", "#1e8e4f", "Budget gebruiken", null, null, budgetSw]],
+  ["Je gegevens",
+   ["store", "🔒", "#5b6680", "Privacy en opslag", () => privText(), () => $("set-store").click()],
+   ["xl", "📗", "#1e8e4f", "Exporteren naar Excel"],
+   ["test", "🧪", "#7a5af0", "Voorbeeld bekijken", () => testMode ? "Aan" : "Uit"]],
+  ["Hulp",
+   ["intro", "👋", "#0aa2c0", "Introductie bekijken", null, () => $("set-intro").click()],
    ...(installable() ? [["install", "⬇️", "#2f4fd1", "Installeer als app", null, () => $("install").click()]] : [])]
-].map(g => g.filter(r => !(GK_APP && (r[0] === "mode" || r[0] === "test")))).filter(g => g.length);
+].map(([title, ...g]) => Object.assign(g.filter(r => !(GK_APP && r[0] === "mode")), { title })).filter(g => g.length);
 const setWide = () => !!(window.matchMedia && matchMedia("(min-width: 900px)").matches);
 function setCurrent() {
   const pages = SET_ROWS().flat().filter(r => !r[5] && !r[6]).map(r => r[0]);
@@ -7824,18 +7854,18 @@ function setCurrent() {
 function renderSetNav() {
   const nav = $("set-nav"); if (!nav) return;
   const cur = setCurrent();
-  nav.replaceChildren(...SET_ROWS().map(g => el("div", { className: "set-group" }, ...g.map(([k, ic, col, label, val, act, sw]) => {
+  nav.replaceChildren(...SET_ROWS().map(g => el("div", { className: "set-gwrap" }, el("div", { className: "set-gt", textContent: g.title }), el("div", { className: "set-group" }, ...g.map(([k, ic, col, label, val, act, sw]) => {
     if (sw) { // a switch right in the list, like Vliegtuigmodus on a phone
-      const inp = el("input", { type: "checkbox", className: "switch", checked: simpleOn(), "aria-label": label });
-      inp.onchange = () => { setSimple(inp.checked); showToast(simpleMsg(inp.checked)); renderSetNav(); };
+      const inp = el("input", { type: "checkbox", className: "switch", checked: sw.get(), "aria-label": label });
+      inp.onchange = () => { sw.set(inp.checked); renderSetNav(); };
       return el("label", { className: "set-row set-sw" }, el("span", { className: "si2", style: `background:color-mix(in srgb, ${col} 16%, transparent)`, "aria-hidden": "true", textContent: ic }),
-        el("span", {}, label, el("small", { textContent: "Alleen Overzicht, Transacties en Planning" })), inp); }
+        el("span", {}, label, el("small", { textContent: sw.sub })), inp); }
     const b = el("button", { type: "button", className: "set-row", "aria-current": String(!act && k === cur) },
       el("span", { className: "si2", style: `background:color-mix(in srgb, ${col} 16%, transparent)`, "aria-hidden": "true", textContent: ic }),
       el("span", { textContent: label }), el("span", { className: "sv", textContent: val ? val() : "" }), el("span", { className: "chev", "aria-hidden": "true", textContent: "›" }));
     b.dataset.k = k;
     b.onclick = e => { if (act) { e.stopPropagation(); act(); return; } setSec = k; applySetSec(); if (!setWide()) scrollTo({ top: 0, behavior: "auto" }); const h = document.querySelector(`#view-instellingen section[data-set="${k}"] h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
-    return b; }))));
+    return b; })))));
 }
 function applySetSec() {
   const sh = $("set-shell"); if (!sh) return;
@@ -9066,7 +9096,7 @@ function setWhatIf(on) {
 }
 // ---------- the test version: on and off, each time with a fresh start of the page ----------
 $("test-on").checked = testMode; $("test-tools").hidden = !testMode; $("test-banner").hidden = !testMode;
-$("test-sub").textContent = testMode ? "Aan: je werkt met verzonnen gegevens" : "Uit: je ziet je echte gegevens";
+$("test-sub").textContent = testMode ? "Aan: je bekijkt verzonnen gegevens" : "Uit: je ziet je eigen gegevens";
 if (testMode) document.documentElement.setAttribute("data-test", "");
 async function flushNow() { // write what is pending before the page starts again
   clearTimeout(saveTimer);
