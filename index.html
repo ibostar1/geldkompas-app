@@ -158,13 +158,59 @@
   --hero-wash: linear-gradient(180deg, rgb(31 58 104 / 0.035), transparent 60%);
   --tab-on-bg: var(--accent); --tab-on-fg: #ffffff; --num-track: -0.02em;
 }
-:root[data-skin="kantoor"] .card { border-color: var(--line) }
-:root[data-skin="kantoor"] .card.hero { border-top: 3px solid var(--accent) }
-:root[data-skin="kantoor"] .tabs { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 4px }
-:root[data-skin="kantoor"] .tabs a { border-radius: 7px }
-:root[data-skin="kantoor"] .pillbtn.dark, :root[data-skin="kantoor"] button.primary { background: var(--accent); border-color: var(--accent) }
-:root[data-skin="kantoor"] .stat { background: var(--surface-2); border: 1px solid var(--line) }
+:root[data-skin^="kantoor"] .card { border-color: var(--line) }
+:root[data-skin^="kantoor"] .card.hero { border-top: 3px solid var(--accent) }
+:root[data-skin^="kantoor"] .tabs { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 4px }
+:root[data-skin^="kantoor"] .tabs a { border-radius: 7px }
+:root[data-skin^="kantoor"] .pillbtn.dark, :root[data-skin^="kantoor"] button.primary { background: var(--accent); border-color: var(--accent) }
+:root[data-skin^="kantoor"] .stat { background: var(--surface-2); border: 1px solid var(--line) }
 :root[data-skin="kantoor"] { --pot-a: #e9edf3; --pot-b: #c6cfdc; --pot-rim-a: #f6f8fb; --pot-rim-b: #d5dce6; --pot-band: #1f3a68; --pot-soil: #3a3128; --pot-text: #1f3a68 }
+
+
+/* Kantoor donker: hetzelfde kantoor, 's avonds — diep marineblauw met grijze kaarten */
+:root[data-skin="kantoor-donker"] {
+  --bg: #0f1726; --surface: #172235; --surface-2: #1c2940; --surface-3: #24334d; --line: #26354f; --line-strong: #34466a;
+  --fg: #e6ecf5; --muted: #9aa7bd; --faint: #6d7a91;
+  --accent: #7fa3e0; --accent-soft: #1d2c47; --accent-fg: #0f1726; --accent-hover: #9bb9ee; --fg-hover: #ffffff;
+  --dawn: #d9ae55; --dawn-soft: #2a2416; --tag-fg: #e6c47a; --sky: #24334d;
+  --in: #4cc38a; --in-soft: #14302a; --out: #ef7a70; --out-soft: #3a1f22; --save: #8fa3e6; --warn: #e0aa4c; --warn-soft: #33281a;
+  --c1:#7fa3e0; --c2:#5fb3c9; --c3:#a4b1c4; --c4:#45b8a6; --c5:#ef7a70; --c6:#d9ae55; --c7:#a58fe0; --c8:#6c9bd2; --c9:#8492a8; --c10:#d0905a; --c11:#7d97b8; --c12:#5b6880;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.22); --shadow-lg: 0 6px 14px rgb(0 0 0 / 0.3), 0 18px 40px rgb(0 0 0 / 0.4);
+  --display: "Inter", "Segoe UI", system-ui, sans-serif; --display-weight: 650;
+  --r: 10px; --chrome: rgb(23 34 53 / 0.85); --on-fg: #0f1726; --on-color: #0f1726;
+  --glow: linear-gradient(180deg, #16233c 0px, #121d31 220px, var(--bg) 480px);
+  --logo-a: #7fa3e0; --logo-b: #3d5f99;
+  --hero-wash: linear-gradient(180deg, rgb(127 163 224 / 0.06), transparent 60%);
+  --tab-on-bg: var(--accent); --tab-on-fg: #0f1726; --num-track: -0.02em;
+  --pot-a: #2a3a58; --pot-b: #1c2840; --pot-rim-a: #34466a; --pot-rim-b: #24334d; --pot-band: #d9ae55; --pot-soil: #0c0f16; --pot-text: #e6c47a;
+  color-scheme: dark;
+}
+
+/* ===== Achtergronden: elke stijl een eigen tekening achter de kaarten; bij Instellingen › Stijl kies je ook Raster, Stippen of Effen ===== */
+:root { --art-own: radial-gradient(260px 260px at calc(100% - 120px) 120px, rgb(255 190 140 / 0.35), transparent 70%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 120 Q250 40 520 110 T1200 90 V200 H0Z' fill='%232f4fd1' fill-opacity='0.06'/%3E%3Cpath d='M0 160 Q300 100 650 150 T1200 140 V200 H0Z' fill='%23ff9a6b' fill-opacity='0.09'/%3E%3C/svg%3E") bottom center / max(1200px, 100%) 220px no-repeat }
+:root[data-skin="kantoor"] { --art-own: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cg fill='%231f3a68' fill-opacity='0.07'%3E%3Crect x='0' y='110' width='64' height='90'/%3E%3Crect x='70' y='90' width='84' height='110'/%3E%3Crect x='160' y='140' width='34' height='60'/%3E%3Crect x='200' y='140' width='54' height='60'/%3E%3Crect x='260' y='120' width='64' height='80'/%3E%3Crect x='330' y='120' width='34' height='80'/%3E%3Crect x='370' y='140' width='49' height='60'/%3E%3Crect x='425' y='50' width='34' height='150'/%3E%3Crect x='465' y='140' width='84' height='60'/%3E%3Crect x='555' y='140' width='49' height='60'/%3E%3Crect x='610' y='50' width='54' height='150'/%3E%3Crect x='670' y='30' width='34' height='170'/%3E%3Crect x='710' y='140' width='54' height='60'/%3E%3Crect x='770' y='90' width='49' height='110'/%3E%3Crect x='825' y='140' width='54' height='60'/%3E%3Crect x='885' y='120' width='54' height='80'/%3E%3Crect x='945' y='140' width='84' height='60'/%3E%3Crect x='1035' y='140' width='49' height='60'/%3E%3Crect x='1090' y='30' width='54' height='170'/%3E%3Crect x='1150' y='80' width='49' height='120'/%3E%3C/g%3E%3C/svg%3E") bottom center / max(1200px, 100%) 220px no-repeat, linear-gradient(180deg, transparent 0, var(--bg) 460px) 0 0 / 100% 100% no-repeat, linear-gradient(rgb(31 58 104 / 0.05) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgb(31 58 104 / 0.05) 1px, transparent 1px) 0 0 / 28px 28px }
+:root[data-skin="kantoor-donker"] { --art-own: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cg fill='%232b4472' fill-opacity='0.55'%3E%3Crect x='0' y='110' width='64' height='90'/%3E%3Crect x='70' y='120' width='34' height='80'/%3E%3Crect x='110' y='30' width='54' height='170'/%3E%3Crect x='170' y='50' width='84' height='150'/%3E%3Crect x='260' y='90' width='64' height='110'/%3E%3Crect x='330' y='50' width='54' height='150'/%3E%3Crect x='390' y='50' width='84' height='150'/%3E%3Crect x='480' y='80' width='64' height='120'/%3E%3Crect x='550' y='90' width='34' height='110'/%3E%3Crect x='590' y='120' width='49' height='80'/%3E%3Crect x='645' y='110' width='54' height='90'/%3E%3Crect x='705' y='120' width='49' height='80'/%3E%3Crect x='760' y='120' width='54' height='80'/%3E%3Crect x='820' y='120' width='54' height='80'/%3E%3Crect x='880' y='110' width='84' height='90'/%3E%3Crect x='970' y='110' width='49' height='90'/%3E%3Crect x='1025' y='120' width='64' height='80'/%3E%3Crect x='1095' y='120' width='54' height='80'/%3E%3Crect x='1155' y='30' width='64' height='170'/%3E%3C/g%3E%3Cg fill='%23d9ae55' fill-opacity='0.35'%3E%3Crect x='22' y='122' width='5' height='7'/%3E%3Crect x='50' y='122' width='5' height='7'/%3E%3Crect x='36' y='140' width='5' height='7'/%3E%3Crect x='50' y='140' width='5' height='7'/%3E%3Crect x='22' y='158' width='5' height='7'/%3E%3Crect x='50' y='158' width='5' height='7'/%3E%3Crect x='92' y='132' width='5' height='7'/%3E%3Crect x='78' y='150' width='5' height='7'/%3E%3Crect x='78' y='168' width='5' height='7'/%3E%3Crect x='132' y='42' width='5' height='7'/%3E%3Crect x='118' y='60' width='5' height='7'/%3E%3Crect x='132' y='60' width='5' height='7'/%3E%3Crect x='146' y='114' width='5' height='7'/%3E%3Crect x='118' y='132' width='5' height='7'/%3E%3Crect x='146' y='132' width='5' height='7'/%3E%3Crect x='118' y='150' width='5' height='7'/%3E%3Crect x='146' y='150' width='5' height='7'/%3E%3Crect x='146' y='168' width='5' height='7'/%3E%3Crect x='132' y='186' width='5' height='7'/%3E%3Crect x='146' y='186' width='5' height='7'/%3E%3Crect x='178' y='62' width='5' height='7'/%3E%3Crect x='178' y='80' width='5' height='7'/%3E%3Crect x='234' y='98' width='5' height='7'/%3E%3Crect x='234' y='116' width='5' height='7'/%3E%3Crect x='206' y='134' width='5' height='7'/%3E%3Crect x='234' y='134' width='5' height='7'/%3E%3Crect x='178' y='152' width='5' height='7'/%3E%3Crect x='192' y='152' width='5' height='7'/%3E%3Crect x='220' y='152' width='5' height='7'/%3E%3Crect x='234' y='152' width='5' height='7'/%3E%3Crect x='206' y='170' width='5' height='7'/%3E%3Crect x='220' y='188' width='5' height='7'/%3E%3Crect x='296' y='102' width='5' height='7'/%3E%3Crect x='310' y='102' width='5' height='7'/%3E%3Crect x='268' y='120' width='5' height='7'/%3E%3Crect x='282' y='120' width='5' height='7'/%3E%3Crect x='268' y='138' width='5' height='7'/%3E%3Crect x='282' y='138' width='5' height='7'/%3E%3Crect x='296' y='174' width='5' height='7'/%3E%3Crect x='352' y='80' width='5' height='7'/%3E%3Crect x='352' y='98' width='5' height='7'/%3E%3Crect x='338' y='116' width='5' height='7'/%3E%3Crect x='366' y='134' width='5' height='7'/%3E%3Crect x='338' y='152' width='5' height='7'/%3E%3Crect x='338' y='188' width='5' height='7'/%3E%3Crect x='398' y='62' width='5' height='7'/%3E%3Crect x='412' y='62' width='5' height='7'/%3E%3Crect x='426' y='80' width='5' height='7'/%3E%3Crect x='440' y='98' width='5' height='7'/%3E%3Crect x='398' y='116' width='5' height='7'/%3E%3Crect x='398' y='134' width='5' height='7'/%3E%3Crect x='426' y='152' width='5' height='7'/%3E%3Crect x='440' y='152' width='5' height='7'/%3E%3Crect x='412' y='170' width='5' height='7'/%3E%3Crect x='426' y='188' width='5' height='7'/%3E%3Crect x='454' y='188' width='5' height='7'/%3E%3Crect x='488' y='92' width='5' height='7'/%3E%3Crect x='502' y='92' width='5' height='7'/%3E%3Crect x='530' y='92' width='5' height='7'/%3E%3Crect x='530' y='110' width='5' height='7'/%3E%3Crect x='502' y='128' width='5' height='7'/%3E%3Crect x='488' y='146' width='5' height='7'/%3E%3Crect x='530' y='146' width='5' height='7'/%3E%3Crect x='530' y='164' width='5' height='7'/%3E%3Crect x='558' y='102' width='5' height='7'/%3E%3Crect x='558' y='120' width='5' height='7'/%3E%3Crect x='612' y='132' width='5' height='7'/%3E%3Crect x='612' y='150' width='5' height='7'/%3E%3Crect x='598' y='168' width='5' height='7'/%3E%3Crect x='626' y='168' width='5' height='7'/%3E%3Crect x='612' y='186' width='5' height='7'/%3E%3Crect x='626' y='186' width='5' height='7'/%3E%3Crect x='667' y='122' width='5' height='7'/%3E%3Crect x='667' y='140' width='5' height='7'/%3E%3Crect x='713' y='132' width='5' height='7'/%3E%3Crect x='713' y='168' width='5' height='7'/%3E%3Crect x='727' y='168' width='5' height='7'/%3E%3Crect x='713' y='186' width='5' height='7'/%3E%3Crect x='727' y='186' width='5' height='7'/%3E%3Crect x='768' y='150' width='5' height='7'/%3E%3Crect x='782' y='150' width='5' height='7'/%3E%3Crect x='796' y='150' width='5' height='7'/%3E%3Crect x='768' y='168' width='5' height='7'/%3E%3Crect x='796' y='168' width='5' height='7'/%3E%3Crect x='782' y='186' width='5' height='7'/%3E%3Crect x='796' y='186' width='5' height='7'/%3E%3Crect x='828' y='186' width='5' height='7'/%3E%3Crect x='916' y='122' width='5' height='7'/%3E%3Crect x='888' y='140' width='5' height='7'/%3E%3Crect x='902' y='140' width='5' height='7'/%3E%3Crect x='916' y='140' width='5' height='7'/%3E%3Crect x='916' y='158' width='5' height='7'/%3E%3Crect x='930' y='158' width='5' height='7'/%3E%3Crect x='902' y='176' width='5' height='7'/%3E%3Crect x='930' y='176' width='5' height='7'/%3E%3Crect x='1006' y='140' width='5' height='7'/%3E%3Crect x='992' y='158' width='5' height='7'/%3E%3Crect x='1047' y='132' width='5' height='7'/%3E%3Crect x='1075' y='132' width='5' height='7'/%3E%3Crect x='1047' y='150' width='5' height='7'/%3E%3Crect x='1061' y='150' width='5' height='7'/%3E%3Crect x='1033' y='168' width='5' height='7'/%3E%3Crect x='1117' y='132' width='5' height='7'/%3E%3Crect x='1131' y='132' width='5' height='7'/%3E%3Crect x='1117' y='150' width='5' height='7'/%3E%3Crect x='1103' y='168' width='5' height='7'/%3E%3Crect x='1117' y='168' width='5' height='7'/%3E%3Crect x='1131' y='168' width='5' height='7'/%3E%3Crect x='1103' y='186' width='5' height='7'/%3E%3Crect x='1131' y='186' width='5' height='7'/%3E%3Crect x='1163' y='42' width='5' height='7'/%3E%3Crect x='1177' y='42' width='5' height='7'/%3E%3Crect x='1191' y='60' width='5' height='7'/%3E%3Crect x='1191' y='78' width='5' height='7'/%3E%3Crect x='1205' y='78' width='5' height='7'/%3E%3Crect x='1205' y='96' width='5' height='7'/%3E%3Crect x='1191' y='114' width='5' height='7'/%3E%3Crect x='1177' y='132' width='5' height='7'/%3E%3Crect x='1191' y='132' width='5' height='7'/%3E%3Crect x='1191' y='150' width='5' height='7'/%3E%3Crect x='1191' y='186' width='5' height='7'/%3E%3Crect x='1205' y='186' width='5' height='7'/%3E%3C/g%3E%3C/svg%3E") bottom center / max(1200px, 100%) 220px no-repeat, linear-gradient(180deg, transparent 0, var(--bg) 460px) 0 0 / 100% 100% no-repeat, linear-gradient(rgb(127 163 224 / 0.06) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgb(127 163 224 / 0.06) 1px, transparent 1px) 0 0 / 28px 28px }
+:root[data-skin="helder"] { --art-own: radial-gradient(rgb(18 128 92 / 0.10) 1.2px, transparent 1.6px) 0 0 / 22px 22px }
+:root[data-skin="lavendel"] { --art-own: radial-gradient(420px 320px at 8% 30%, rgb(196 170 255 / 0.30), transparent 70%), radial-gradient(380px 300px at 95% 65%, rgb(255 182 216 / 0.28), transparent 70%), radial-gradient(360px 280px at 40% 100%, rgb(170 200 255 / 0.25), transparent 70%) }
+:root[data-skin="lagune"] { --art-own: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 90 C150 50 300 130 450 90 S750 50 900 90 S1100 120 1200 80 V200 H0Z' fill='%2314b8a6' fill-opacity='0.1'/%3E%3Cpath d='M0 140 C200 100 350 170 600 130 S950 100 1200 140 V200 H0Z' fill='%230a7ea4' fill-opacity='0.08'/%3E%3C/svg%3E") bottom center / max(1200px, 100%) 220px no-repeat }
+:root[data-skin="lagune-donker"] { --art-own: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 90 C150 50 300 130 450 90 S750 50 900 90 S1100 120 1200 80 V200 H0Z' fill='%232ec5d8' fill-opacity='0.1'/%3E%3Cpath d='M0 140 C200 100 350 170 600 130 S950 100 1200 140 V200 H0Z' fill='%232dd4bf' fill-opacity='0.08'/%3E%3C/svg%3E") bottom center / max(1200px, 100%) 220px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Ccircle cx='243' cy='557' r='3' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='378' cy='485' r='2' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='13' cy='480' r='4' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='564' cy='239' r='3' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='481' cy='553' r='6' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='406' cy='154' r='3' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='155' cy='535' r='6' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='65' r='3' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='43' cy='308' r='2' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='275' cy='484' r='6' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='437' cy='404' r='6' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='137' cy='374' r='2' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='36' cy='139' r='6' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Ccircle cx='222' cy='264' r='6' fill='none' stroke='%235eead4' stroke-opacity='0.18' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 600px 600px }
+:root[data-skin="nacht"] { --art-own: radial-gradient(circle at 90px 110px, rgb(232 236 246 / 0.20) 0 26px, rgb(125 147 255 / 0.10) 27px, transparent 80px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200 L0 130 L120 70 L230 125 L360 40 L500 120 L620 80 L760 140 L900 60 L1040 120 L1200 90 V200Z' fill='%23161e3a'/%3E%3Cpath d='M0 200 L0 165 L180 120 L330 165 L480 125 L660 170 L820 130 L1000 168 L1200 135 V200Z' fill='%2310172e'/%3E%3C/svg%3E") bottom center / max(1200px, 100%) 220px no-repeat }
+:root[data-skin="grafiet"] { --art-own: linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 24px 24px }
+:root[data-skin="agent"] { --art-own: radial-gradient(900px 380px at 85% -120px, rgb(201 164 92 / 0.16), transparent 70%), radial-gradient(700px 320px at -10% 30%, rgb(201 164 92 / 0.06), transparent 70%), repeating-linear-gradient(135deg, rgb(201 164 92 / 0.025) 0 1px, transparent 1px 14px) }
+:root { --art: var(--art-own) }
+:root[data-art="raster"] { --art: linear-gradient(color-mix(in srgb, var(--fg) 6%, transparent) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, color-mix(in srgb, var(--fg) 6%, transparent) 1px, transparent 1px) 0 0 / 28px 28px }
+:root[data-art="stippen"] { --art: radial-gradient(color-mix(in srgb, var(--fg) 14%, transparent) 1.2px, transparent 1.7px) 0 0 / 22px 22px }
+:root[data-art="effen"] { --art: none }
+html { background: var(--glow) no-repeat, var(--bg) }
+body { background: var(--art, none); background-attachment: fixed; min-height: 100vh }
+@media (hover: none) { body { background-attachment: scroll } }
+@media print { body { background: none } }
+.art-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line) }
+.art-pick h3 { flex-basis: 100%; font-size: 0.95rem; margin: 0 0 2px }
+.art-opt { display: grid; gap: 6px; justify-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); font-size: 0.8rem; cursor: pointer; flex: 1 1 0; min-width: 0; max-width: 110px }
+.art-opt[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }
+.art-opt .art-sw { width: 100%; height: 48px; border-radius: 8px; border: 1px solid var(--line); background-color: var(--bg); overflow: hidden; position: relative }
+.art-opt .art-sw i { position: absolute; left: 0; top: 0; width: 390px; height: 240px; transform: scale(0.2); transform-origin: 0 0 }
 
 /* Helder: Zwitsers en strak — plat, scherpe lijnen, groen accent, onderstreepte tabbladen */
 :root[data-skin="helder"] {
@@ -217,7 +263,6 @@
   --r: 16px; --card-bg: rgb(12 36 46 / 0.85);
   --tab-on-bg: linear-gradient(135deg, #2dd4bf, #2a9fd6); --tab-on-fg: #052028;
 }
-:root[data-skin="lagune-donker"] body { background-attachment: fixed }
 :root[data-skin="lagune-donker"] .card { border-color: rgb(46 197 216 / 0.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px) }
 :root[data-skin="lagune-donker"] .card.hero { border-color: rgb(46 197 216 / 0.35); box-shadow: 0 0 0 1px rgb(46 197 216 / 0.08), 0 20px 60px rgb(0 90 110 / 0.35) }
 :root[data-skin="lagune-donker"] .hero .big:not(.out) { background: linear-gradient(120deg, #5eead4, #2ec5d8 55%, #6aa8ff); -webkit-background-clip: text; background-clip: text; color: transparent }
@@ -234,7 +279,6 @@
   --hero-wash: radial-gradient(560px 260px at 100% 0%, rgb(125 147 255 / 0.22), transparent 70%), radial-gradient(420px 220px at 0% 100%, rgb(180 155 255 / 0.12), transparent 70%);
   --tab-on-bg: var(--accent); --tab-on-fg: #0c1120;
 }
-:root[data-skin="nacht"] body { background-attachment: fixed }
 :root[data-skin="nacht"] .card { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-color: rgb(125 147 255 / 0.14) }
 :root[data-skin="nacht"] .card.hero { border-color: rgb(125 147 255 / 0.35); box-shadow: 0 0 0 1px rgb(125 147 255 / 0.08), 0 20px 60px rgb(40 60 160 / 0.35) }
 :root[data-skin="nacht"] .hero .big { text-shadow: 0 0 28px rgb(125 147 255 / 0.35) }
@@ -267,7 +311,6 @@
 :root[data-skin="agent"] .label { color: #b9a77d }
 :root[data-skin="agent"] .brand svg { filter: drop-shadow(0 4px 14px rgb(201 164 92 / 0.35)) }
 /* First Light, more flair: gold leaf, fine pinstripes, a light that sweeps over gold, corner ornaments */
-:root[data-skin="agent"] body { background-image: radial-gradient(900px 380px at 85% -120px, rgb(201 164 92 / 0.16), transparent 70%), radial-gradient(700px 320px at -10% 30%, rgb(201 164 92 / 0.06), transparent 70%), repeating-linear-gradient(135deg, rgb(201 164 92 / 0.025) 0 1px, transparent 1px 14px); background-attachment: fixed }
 :root[data-skin="agent"] .brand h1 { background: linear-gradient(100deg, #f6e3b0 0%, #c9a45c 35%, #fff1c9 50%, #c9a45c 65%, #9c7b3c 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldsheen 7s ease-in-out infinite }
 :root[data-skin="agent"] .hero .big:not(.out) { background: linear-gradient(100deg, #f6e3b0 0%, #c9a45c 35%, #fff4d4 50%, #c9a45c 65%, #9c7b3c 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldsheen 6s ease-in-out 1s infinite }
 @keyframes goldsheen { 0%, 60% { background-position: 100% 0 } 85%, 100% { background-position: 0 0 } }
@@ -305,7 +348,6 @@
 [hidden] { display: none !important }
 html { background: var(--bg) }
 body { color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
-  background: var(--glow) no-repeat, var(--bg);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px }
 .wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 22px }
 h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.015em; font-weight: var(--display-weight) }
@@ -616,7 +658,7 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 .yp-star { transform-box: fill-box; transform-origin: center; animation: yptwinkle 2.4s ease-in-out infinite both }
 @keyframes yptwinkle { 0%, 100% { transform: scale(0.35) rotate(0); opacity: 0.25 } 50% { transform: scale(1) rotate(45deg); opacity: 1 } }
 .bar-val.yp-hi { font-weight: 700 } .bar-val.yp-best { fill: #c98c1a !important; font-weight: 800; paint-order: stroke; stroke: var(--card-bg, var(--surface)); stroke-width: 4px; stroke-linejoin: round }
-:root[data-skin="nacht"] .bar-val.yp-best, :root[data-skin="lagune-donker"] .bar-val.yp-best, :root[data-skin="grafiet"] .bar-val.yp-best, :root[data-skin="agent"] .bar-val.yp-best { fill: #f2c04d !important }
+:root[data-skin="nacht"] .bar-val.yp-best, :root[data-skin="kantoor-donker"] .bar-val.yp-best, :root[data-skin="lagune-donker"] .bar-val.yp-best, :root[data-skin="grafiet"] .bar-val.yp-best, :root[data-skin="agent"] .bar-val.yp-best { fill: #f2c04d !important }
 @media (prefers-reduced-motion: reduce) { .yp-rise { animation: none; opacity: 0 } .yp-star { animation: none } }
 @keyframes stemgrow { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }
 @keyframes leafpop { from { transform: scale(0); opacity: 0 } to { transform: scale(1); opacity: 1 } }
@@ -1490,9 +1532,9 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 .set-skins .skin-opt[aria-checked="true"] { border-color: var(--accent) }
 .tabs-inline { display: grid; gap: 2px }
 .ov-list { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 0.9rem }
-.test-banner { border-color: #b98cf5; background: color-mix(in srgb, #b98cf5 10%, var(--surface)) }
-.test-banner .tag { background: #b98cf5; color: #fff }
-:root[data-test] body { box-shadow: inset 0 4px 0 #b98cf5 }
+.test-banner { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 6%, var(--surface)) }
+.test-banner .tag { background: var(--accent); color: var(--accent-fg) }
+:root[data-test] body { box-shadow: inset 0 3px 0 var(--accent) }
 .set-test { border: 1px solid var(--line); border-radius: 12px; padding: 12px; max-width: 520px }
 .tx-edit { font-size: 0.85rem } #ap-meta.stale { color: var(--out) } .rec-btns { display: flex; gap: 2px }
 .qa-msg { margin: 0; min-height: 1.2em; font-size: 0.85rem; color: var(--in) } .qa-msg.err { color: var(--out) }
@@ -2306,6 +2348,7 @@ details.yp-more.yt-in-card > summary { display: none }
       <section class="card span-7" aria-labelledby="set-skin-h" data-set="skin">
         <div class="card-head"><div><h2 id="set-skin-h">Stijl</h2><p class="small muted">Nu: <b id="skin-name">Kantoor</b></p></div></div>
         <div class="set-skins" id="set-skins" role="radiogroup" aria-label="Stijl"></div>
+        <div class="art-pick" id="art-pick" role="radiogroup" aria-label="Achtergrond"></div>
       </section>
       <section class="card span-5" aria-labelledby="set-tabs-h" data-set="tabs">
         <div class="card-head"><div><h2 id="set-tabs-h">Tabbladen</h2><p class="small muted">Zet ze in je eigen volgorde met ▲ ▼ en zet uit wat je niet gebruikt. Instellingen blijft altijd aan; je afschriften en back-up vind je bij Privacy en opslag.</p></div></div>
@@ -7839,12 +7882,13 @@ $("intro-btn").addEventListener("click", () => { closeMore(); showIntro(0); });
 
 // ================= styles (skins) =================
 const SKINS = [
-  { id: "auto", group: "Automatisch", name: "Automatisch", desc: "Ochtendlicht overdag, Nacht als je systeem donker is", sw: { bg: "linear-gradient(90deg, #ffe9dc 50%, #0c1120 50%)", card: "linear-gradient(90deg, #ffffff 50%, #131a2c 50%)", text: "#7d93ff", font: "Bricolage Grotesque" } },
+  { id: "auto", group: "Automatisch", name: "Automatisch", desc: "Kantoor overdag, Kantoor donker als je systeem donker is", sw: { bg: "linear-gradient(90deg, #eef1f5 50%, #0f1726 50%)", card: "linear-gradient(90deg, #ffffff 50%, #131a2c 50%)", text: "#7d93ff", font: "Bricolage Grotesque" } },
   { id: "kantoor", group: "Licht", name: "Kantoor", desc: "Marineblauw en grijs, rustig en zakelijk", sw: { bg: "linear-gradient(160deg, #dfe5ee, #eef1f5)", card: "#ffffff", text: "#1b2a41", bar: "#1f3a68", font: "Inter", top: "#1f3a68" } },
   { id: "ochtendlicht", group: "Licht", name: "Ochtendlicht", desc: "Warme gloed, blauw accent", sw: { bg: "linear-gradient(160deg, #ffe9dc, #eaf1fe)", card: "#ffffff", text: "#16203a", bar: "#2f4fd1", font: "Bricolage Grotesque" } },
   { id: "helder", group: "Licht", name: "Helder", desc: "Strak en plat, groen accent", sw: { bg: "#f7f8f7", card: "#ffffff", text: "#142019", bar: "#12805c", font: "Inter", top: "#12805c" } },
   { id: "lavendel", group: "Licht", name: "Lavendel", desc: "Zacht en rond, pastelverloop", sw: { bg: "linear-gradient(160deg, #efe7ff, #fdeef6)", card: "linear-gradient(135deg, #f3ecff, #fdeef6)", text: "#6b4fd8", bar: "#f08ab0", font: "Bricolage Grotesque", round: true } },
   { id: "lagune", group: "Licht", name: "Lagune", desc: "Modern blauw-groen, turquoise verloop", sw: { bg: "linear-gradient(160deg, #d6f3ee, #e2f0fb)", card: "#ffffff", text: "#0a7ea4", bar: "#14b8a6", font: "Manrope" } },
+  { id: "kantoor-donker", group: "Donker", name: "Kantoor donker", desc: "Marineblauw voor de avond, rustig voor je ogen", sw: { bg: "linear-gradient(160deg, #16233c, #0f1726)", card: "#172235", text: "#e6ecf5", bar: "#7fa3e0", font: "Inter", top: "#7fa3e0" } },
   { id: "nacht", group: "Donker", name: "Nacht", desc: "Sterrenhemel met blauwe gloed", sw: { bg: "radial-gradient(circle at 50% 0%, #2a3570, #0c1120 70%)", card: "#131a2c", text: "#c9d3ff", bar: "#7d93ff", font: "Bricolage Grotesque" } },
   { id: "lagune-donker", group: "Donker", name: "Lagune donker", desc: "Diepzee met turquoise en blauw licht", sw: { bg: "radial-gradient(circle at 70% 0%, #0f5a66, #071a22 70%)", card: "#0c242e", text: "#5eead4", bar: "#2ec5d8", font: "Manrope" } },
   { id: "grafiet", group: "Donker", name: "Grafiet", desc: "Mat en zakelijk, cijfers als op een terminal", sw: { bg: "#121315", card: "#1a1b1e", text: "#ececee", bar: "#b4a7ff", font: "IBM Plex Mono" } },
@@ -7857,7 +7901,7 @@ function resolveSkin(id) {
   if (id !== "auto") return SKINS.some(s => s.id === id) ? id : "kantoor";
   const host = document.documentElement.getAttribute("data-theme");
   const dark = host ? host === "dark" : !!(darkMQ && darkMQ.matches);
-  return dark ? "nacht" : "ochtendlicht";
+  return dark ? "kantoor-donker" : "kantoor";
 }
 let skinAnimTimer = null;
 function applySkin(id, persist) {
@@ -7873,7 +7917,26 @@ function applySkin(id, persist) {
   renderSkinMenu();
   if (persist && !isSample) save();
 }
-function renderSkinMenu() { [$("skin-menu"), $("set-skins")].forEach(m => { if (m) renderSkinList(m); }); }
+function renderSkinMenu() { [$("skin-menu"), $("set-skins")].forEach(m => { if (m) renderSkinList(m); }); renderArtPick(); }
+// the background behind the cards: the style's own drawing, a calm pattern, or nothing
+var ARTS = [["stijl", "Bij de stijl", "var(--art-own)"], ["raster", "Raster", "linear-gradient(color-mix(in srgb, var(--fg) 12%, transparent) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, color-mix(in srgb, var(--fg) 12%, transparent) 1px, transparent 1px) 0 0 / 28px 28px"],
+  ["stippen", "Stippen", "radial-gradient(color-mix(in srgb, var(--fg) 25%, transparent) 2px, transparent 2.6px) 0 0 / 22px 22px"], ["effen", "Effen", "none"]];
+var art = (() => { try { const v = localStorage.getItem(STORE + "-art"); return ARTS.some(a => a[0] === v) ? v : "stijl"; } catch (e) { return "stijl"; } })();
+function applyArt(v) {
+  art = ARTS.some(a => a[0] === v) ? v : "stijl";
+  if (art === "stijl") document.documentElement.removeAttribute("data-art"); else document.documentElement.setAttribute("data-art", art);
+  try { localStorage.setItem(STORE + "-art", art); } catch (e) {}
+}
+function renderArtPick() {
+  const m = $("art-pick"); if (!m) return;
+  m.replaceChildren(el("h3", { textContent: "Achtergrond" }), ...ARTS.map(([id, name, bg]) => {
+    const i = el("i"); i.style.background = bg; const sw = el("span", { className: "art-sw", "aria-hidden": "true" }, i);
+    const b = el("button", { type: "button", className: "art-opt", role: "radio", "aria-checked": String(art === id) }, sw, name);
+    b.onclick = () => { applyArt(id); renderArtPick(); };
+    return b;
+  }));
+}
+applyArt(art);
 function renderSkinList(m) {
   m.replaceChildren();
   let grp = null;
