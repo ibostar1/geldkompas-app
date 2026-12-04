@@ -414,6 +414,40 @@ body.simple-mode .sp-adv { display: none }
 .sp-sec { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin: 14px 0 4px }
 .sp-sec:first-child { margin-top: 0 }
 .sp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line) }
+/* cards you rarely need: folded to one line with a short summary */
+.card.folded > :not(.card-head):not(.card-hide) { display: none !important }
+.card.folded { padding-top: 14px; padding-bottom: 14px }
+.card.folded > .card-head { margin-bottom: 0; cursor: pointer; align-items: center }
+.card.folded > .card-head > :not(:first-child):not(.fold-btn) { display: none }
+.card.folded > .card-head p { display: none }
+.card.folded > .card-head h2 { font-size: 1rem }
+.fold-sum { display: none; color: var(--muted); font-size: 0.82rem; margin-top: 2px }
+.card.folded .fold-sum { display: block }
+.card-head:has(> .fold-btn) { flex-wrap: nowrap; align-items: flex-start }
+.card-head:has(> .fold-btn) > :first-child { flex: 1 1 auto; min-width: 0 }
+.card.folded > .card-head:has(> .fold-btn) { align-items: center }
+.fold-btn { white-space: nowrap; flex: none; margin-left: auto; color: var(--accent) }
+.card.unfolding > :not(.card-head):not(.card-hide) { animation: rise .35s var(--ease-out) both }
+/* Instellingen like a phone: a list of groups; tap one and it opens on its own page */
+.set-shell { display: grid; gap: 20px; align-items: start }
+.set-nav { display: grid; gap: 18px }
+.set-group { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow) }
+.set-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 14px; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 11px 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-weight: 500; color: var(--fg) }
+.set-row + .set-row { border-top: 1px solid var(--line) }
+.set-row:hover { background: var(--surface-2) }
+.set-row[aria-current="true"] { background: var(--accent-soft) }
+.set-row .si2 { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; line-height: 1 }
+.set-row .sv { color: var(--muted); font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw }
+.set-row.set-sw { grid-template-columns: 32px minmax(0, 1fr) auto; cursor: pointer }
+.set-row small { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 400 }
+.set-row .chev { color: var(--faint); font-size: 20px; line-height: 1 }
+button.set-back { color: var(--accent); background: transparent; border-color: transparent }
+.set-back { justify-self: start; margin-bottom: 10px; padding: 6px 10px; color: var(--accent); font-weight: 600 }
+.set-page .grid > section { grid-column: 1 / -1 }
+.set-shell:not([data-open]) .set-page { display: none }
+@media (max-width: 899px) { .set-shell[data-open] .set-nav { display: none } .set-shell[data-open] .set-page { animation: setIn .28s var(--ease-out) } }
+@media (min-width: 900px) { .set-shell { grid-template-columns: 300px minmax(0, 1fr) } .set-back { display: none } .set-nav { position: sticky; top: 16px } .set-row .sv { max-width: 120px } }
+@keyframes setIn { from { opacity: 0; transform: translateX(28px) } }
 /* your income: one row per source that comes in every month */
 .inc-nav { margin: 4px 0 8px }
 .inn-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: center }
@@ -1467,7 +1501,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               <span>Instellingen<small>Modus, stijl, onderdelen en tabbladen</small></span>
             </button>
-            <label class="more-item more-toggle" id="simple-menu-item">
+            <label class="more-item more-toggle" id="simple-menu-item" hidden>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.5h6M5 9.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               <span>Simpele stand<small>Alleen het belangrijkste</small></span>
               <input type="checkbox" id="simple-menu" class="switch" aria-label="Simpele stand">
@@ -1932,7 +1966,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
       </details>
       <details class="yp-more" id="ps-card"><summary>Loonstroken</summary>
         <p class="small muted" data-manual="Vul je loonstrook zelf in. Alleen de bedragen worden bewaard (geen naam, BSN of werkgever). Loonstroken tellen alleen mee hier bij Inkomsten; de rest van de app rekent met wat je invoert.">Voeg je loonstrook toe als PDF of vul hem zelf in. Het bestand wordt hier gelezen en niet bewaard; alleen de bedragen blijven (geen naam, BSN of werkgever). Loonstroken tellen alleen mee hier bij Inkomsten; de rest van de app rekent met je bankafschriften.</p>
-          <div class="row"><label class="pillbtn ps-pick">PDF's kiezen<input type="file" id="ps-file" multiple accept=".pdf,application/pdf,.txt,text/plain" aria-label="Kies een of meer loonstroken"></label><button class="quiet small" id="ps-manual">Zelf invullen</button></div></div>
+          <div class="row"><label class="pillbtn ps-pick">PDF's kiezen<input type="file" id="ps-file" multiple accept=".pdf,application/pdf,.txt,text/plain" aria-label="Kies een of meer loonstroken"></label><button class="quiet small" id="ps-manual">Zelf invullen</button></div>
         <form class="ps-form" id="ps-form" hidden>
           <p class="small ps-src" id="ps-src"></p>
           <label>Soort strook<select id="ps-type"><option value="month">Per maand</option><option value="week">Per week</option><option value="4week">Per 4 weken</option></select></label>
@@ -2071,8 +2105,12 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 
   <!-- ================= INSTELLINGEN ================= -->
   <main class="view" id="view-instellingen" data-view="instellingen" hidden>
+    <div class="set-shell" id="set-shell">
+    <nav class="set-nav" id="set-nav" aria-label="Instellingen"></nav>
+    <div class="set-page">
+    <button type="button" class="quiet set-back" id="set-back">‹ Instellingen</button>
     <div class="grid">
-      <section class="card span-7" aria-labelledby="set-mode-h">
+      <section class="card span-7" aria-labelledby="set-mode-h" data-set="mode">
         <div class="card-head"><div><h2 id="set-mode-h">Modus</h2><p class="small muted">Hoe je je geld bijhoudt en wat de AI mag zien. Wat je al hebt, blijft staan als je wisselt.</p></div></div>
         <div class="set-modes" role="radiogroup" aria-label="Modus" id="more-mode">
           <label><input type="radio" name="aimode-m" value="full"><span><b>✨ Volledige AI</b><small>Je leest je afschrift in en de AI leest het helemaal, voor de beste indeling.</small></span></label>
@@ -2080,10 +2118,10 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
           <label><input type="radio" name="aimode-m" value="manual"><span><b>✍️ Handmatig</b><small>Geen bestanden en geen AI: je voert alles zelf in.</small></span></label>
         </div>
       </section>
-      <section class="card span-5" aria-labelledby="set-parts-h">
+      <section class="card span-5" aria-labelledby="set-parts-h" data-set="parts">
         <div class="card-head"><div><h2 id="set-parts-h">Onderdelen</h2><p class="small muted">Zet uit wat je niet gebruikt. Wat je hebt ingevuld, blijft bewaard.</p></div></div>
         <div class="set-toggles">
-            <label class="more-item more-toggle">
+            <label class="more-item more-toggle" hidden>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.5h6M5 9.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               <span>Simpele stand<small>Alleen Overzicht, Transacties en Planning</small></span>
               <input type="checkbox" id="simple-on" class="switch" aria-label="Simpele stand">
@@ -2100,15 +2138,15 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
             </label>
         </div>
       </section>
-      <section class="card span-7" aria-labelledby="set-skin-h">
+      <section class="card span-7" aria-labelledby="set-skin-h" data-set="skin">
         <div class="card-head"><div><h2 id="set-skin-h">Stijl</h2><p class="small muted">Nu: <b id="skin-name">Ochtendlicht</b></p></div></div>
         <div class="set-skins" id="set-skins" role="radiogroup" aria-label="Stijl"></div>
       </section>
-      <section class="card span-5" aria-labelledby="set-tabs-h">
+      <section class="card span-5" aria-labelledby="set-tabs-h" data-set="tabs">
         <div class="card-head"><div><h2 id="set-tabs-h">Tabbladen</h2><p class="small muted">Zet ze in je eigen volgorde met ▲ ▼ en zet uit wat je niet gebruikt. Assistent, Gegevens en Instellingen vind je onder ⋯ bovenaan.</p></div></div>
         <div class="tabs-inline" id="tabs-menu" role="group" aria-label="Tabbladen indelen"></div>
       </section>
-      <section class="card span-12" aria-labelledby="set-plant-h">
+      <section class="card span-12" aria-labelledby="set-plant-h" data-set="plant">
         <div class="card-head"><div><h2 id="set-plant-h">🌱 Spaarplant</h2><p class="small muted">Bepaal zelf wanneer je plant een bloem, vlinder, bij, fonkelingen en de zon krijgt, en wat er gebeurt als je meer uitgeeft dan er binnenkomt.</p></div></div>
         <div class="pl-set">
           <div class="pl-form" id="pl-form"></div>
@@ -2119,7 +2157,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
           </div>
         </div>
       </section>
-      <section class="card span-12" aria-labelledby="set-test-h">
+      <section class="card span-12" aria-labelledby="set-test-h" data-set="test">
         <div class="card-head"><div><h2 id="set-test-h">🧪 Testversie</h2><p class="small muted">Probeer alles uit met verzonnen gegevens: invoeren, afschriften inlezen, wisselen van modus. Je echte gegevens blijven apart en worden niet aangeraakt. Wat je in de testversie doet, blijft alleen op dit apparaat en gaat niet naar je Claude-account.</p></div></div>
         <label class="more-item more-toggle set-test">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4M6.5 2v4.2L3 12.5A1.2 1.2 0 0 0 4 14.3h8a1.2 1.2 0 0 0 1-1.8L9.5 6.2V2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.6 10h6.8" stroke="currentColor" stroke-width="1.4"/></svg>
@@ -2128,7 +2166,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
         </label>
         <div class="row" id="test-tools" hidden style="margin-top:10px"><button type="button" class="quiet small" id="test-reset">Opnieuw beginnen met nieuwe testgegevens</button></div>
       </section>
-      <section class="card span-12" aria-labelledby="set-more-h">
+      <section class="card span-12" aria-labelledby="set-more-h" data-set="more">
         <div class="card-head"><div><h2 id="set-more-h">Verder</h2></div></div>
         <div class="row">
           <button type="button" id="set-intro">Introductie bekijken</button>
@@ -2136,6 +2174,8 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
           <button type="button" id="set-xl">Exporteren naar Excel</button>
         </div>
       </section>
+    </div>
+    </div>
     </div>
   </main>
 
@@ -3184,7 +3224,7 @@ function renderModeLine() {
   if (!aiModeChosen) return;
   const what = { privacy: "de AI ziet alleen regels zonder namen en rekeningnummers", full: "de AI leest je hele afschrift", manual: "je voert alles zelf in, zonder bestanden en zonder AI" }[aiMode];
   const b = el("button", { type: "button", className: "quiet small", textContent: "Wijzigen" });
-  b.onclick = e => { e.stopPropagation(); go(SET_TAB); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); setTimeout(() => { const r = document.querySelector('input[name="aimode-m"]:checked'); if (r) r.focus(); }, 200); };
+  b.onclick = e => { e.stopPropagation(); setSec = "mode"; applySetSec(); go(SET_TAB); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); setTimeout(() => { const r = document.querySelector('input[name="aimode-m"]:checked'); if (r) r.focus(); }, 200); };
   line.replaceChildren(el("span", {}, "Modus: ", el("b", { textContent: AI_MODES[aiMode] }), ` · ${what}`), b);
 }
 document.querySelectorAll('input[name="aimode"]').forEach(r => r.onchange = () => setAIMode(r.value, false));
@@ -3954,6 +3994,7 @@ function showView() {
   if (v === "budget" && !budgetOn) v = "overzicht";
   if (tabHidden(v)) v = firstTab();
   document.querySelectorAll("main.view").forEach(m => m.hidden = m.dataset.view !== v);
+  if (v === "instellingen") { try { applySetSec(); } catch (e) { /* still starting up */ } }
   document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   // on a phone the tab bar scrolls sideways: keep the open tab in view
   const cur = document.querySelector(`.tabs a[data-view="${v}"]`), bar = cur && cur.closest(".tabs");
@@ -5469,7 +5510,41 @@ function renderPlans(first) {
   });
 }
 const money = v => (v < 0 ? "−" : "") + fmt(Math.abs(v));
+// ================= cards you rarely need fold to one line; open them with a button =================
+// folded by default while they are empty; what you choose is remembered on this device
+const FOLD_CARDS = {
+  "oc-card": () => "Hoe je echte maanden uitpakten tegen je planning",
+  "buy-card": () => "Reken uit of een aankoop past",
+  "ai-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
+  "pl-h": () => plans.length ? `${plans.length} ${plans.length === 1 ? "post" : "posten"} gepland` : "Nog niets gepland",
+  "goal-h": () => goals.length ? `${goals.length} ${goals.length === 1 ? "doel" : "doelen"}` : "Nog geen spaardoel",
+};
+const FOLD_USED = { "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
+var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-folds") || "{}") || {}; } catch (e) { return {}; } })();
+function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
+function applyFolds() {
+  Object.keys(FOLD_CARDS).forEach(k => {
+    const c = document.getElementById(k) && document.getElementById(k).matches("section.card") ? document.getElementById(k) : document.querySelector(`section.card[aria-labelledby="${k}"]`);
+    if (!c) return;
+    const head = c.querySelector(":scope > .card-head"), first = head && head.firstElementChild; if (!head || !first) return;
+    let btn = head.querySelector(":scope > .fold-btn"), sum = first.querySelector(".fold-sum");
+    if (!btn) {
+      btn = el("button", { type: "button", className: "quiet small fold-btn" }); head.append(btn);
+      sum = el("span", { className: "fold-sum" }); first.querySelector("h2").after(sum);
+      const toggle = () => { folds[k] = !isFolded(k); try { localStorage.setItem(STORE + "-folds", JSON.stringify(folds)); } catch (e) {} applyFolds();
+        if (!folds[k]) { const f = c.querySelector(":scope > :not(.card-head):not(.card-hide)"); if (f) { c.classList.add("unfolding"); setTimeout(() => c.classList.remove("unfolding"), 450); } } };
+      btn.onclick = e => { e.stopPropagation(); toggle(); };
+      head.onclick = e => { if (c.classList.contains("folded") && !e.target.closest("button, a, input, select, label")) toggle(); };
+    }
+    const f = isFolded(k), name = first.querySelector("h2").textContent.replace(/^AI/, "");
+    c.classList.toggle("folded", f);
+    sum.textContent = FOLD_CARDS[k]();
+    btn.textContent = f ? "Openen ▾" : "Inklappen ▴";
+    btn.setAttribute("aria-expanded", String(!f)); btn.setAttribute("aria-label", (f ? "Open " : "Klap in: ") + name);
+  });
+}
 function renderPlanning() {
+  applyFolds();
   renderAssets(); renderAlts();
   if (!txs.length) {
     $("yp-sub").textContent = say("Voeg eerst een afschrift toe. De planning rekent met wat er normaal binnenkomt en uitgaat.");
@@ -7166,7 +7241,7 @@ $("more-btn").onclick = e => {
 };
 ["xl-btn", "install"].forEach(id => $(id).addEventListener("click", () => closeMore()));
 $("set-btn").dataset.go = "instellingen";
-$("set-btn").addEventListener("click", () => { closeMore(); go(SET_TAB); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); });
+$("set-btn").addEventListener("click", () => { closeMore(); setSec = null; applySetSec(); go(SET_TAB); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); });
 ["as-btn", "gg-btn"].forEach(id => $(id).addEventListener("click", () => { closeMore(); go($(id).dataset.go); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); }));
 $("cards-item").addEventListener("click", () => { closeMore(); setEditCards(!document.body.classList.contains("edit-cards")); });
 // what the menu shows depends on the mode and on where you are
@@ -7179,6 +7254,54 @@ function renderMoreMenu() {
   const v = (document.querySelector(".tabs a[aria-current]") || {}).dataset;
   ["as-btn", "gg-btn", "set-btn"].forEach(id => { const on = v && v.view === $(id).dataset.go; if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); });
 }
+// ================= Instellingen like a phone: a list of groups; tap one and it opens on its own page =================
+var setSec = null;
+const PLANT_NAMES = { easy: "Makkelijk", normal: "Normaal", ambitious: "Ambitieus", own: "Eigen" };
+const SET_ROWS = () => [
+  [["simple", "🍃", "#19a273", "Simpele stand", null, null, true]],
+  [["mode", "🧭", "#2f4fd1", "Modus", () => AI_MODES[aiMode]],
+   ["parts", "🧩", "#19a273", "Onderdelen", () => [budgetOn && "Budget", whatIfOn && "Wat-als"].filter(Boolean).join(" · ") || "Alles uit"],
+   ["skin", "🎨", "#e0568a", "Stijl", () => $("skin-name").textContent],
+   ["tabs", "🗂️", "#f08a24", "Tabbladen", () => `${tabOrder().filter(v => !MENU_TABS.includes(v) && !tabHidden(v) && (v !== "budget" || budgetOn)).length} aan`]],
+  [["plant", "🌱", "#3aa35b", "Spaarplant", () => { try { return PLANT_NAMES[plantCfg().preset] || ""; } catch (e) { return ""; } }],
+   ["test", "🧪", "#7a5af0", "Testversie", () => testMode ? "Aan" : "Uit"]],
+  [["intro", "👋", "#0aa2c0", "Introductie bekijken", null, () => $("set-intro").click()],
+   ["store", "💾", "#5b6680", "Opslag en back-up", null, () => $("set-store").click()],
+   ["xl", "📊", "#1e8e4f", "Exporteren naar Excel", null, () => $("set-xl").click()]]
+].map(g => g.filter(r => !(GK_APP && (r[0] === "mode" || r[0] === "test")))).filter(g => g.length);
+const setWide = () => !!(window.matchMedia && matchMedia("(min-width: 900px)").matches);
+function setCurrent() {
+  const pages = SET_ROWS().flat().filter(r => !r[5] && !r[6]).map(r => r[0]);
+  return setSec && pages.includes(setSec) ? setSec : setWide() ? pages[0] : null;
+}
+function renderSetNav() {
+  const nav = $("set-nav"); if (!nav) return;
+  const cur = setCurrent();
+  nav.replaceChildren(...SET_ROWS().map(g => el("div", { className: "set-group" }, ...g.map(([k, ic, col, label, val, act, sw]) => {
+    if (sw) { // a switch right in the list, like Vliegtuigmodus on a phone
+      const inp = el("input", { type: "checkbox", className: "switch", checked: simpleOn(), "aria-label": label });
+      inp.onchange = () => { setSimple(inp.checked); showToast(simpleMsg(inp.checked)); renderSetNav(); };
+      return el("label", { className: "set-row set-sw" }, el("span", { className: "si2", style: `background:color-mix(in srgb, ${col} 16%, transparent)`, "aria-hidden": "true", textContent: ic }),
+        el("span", {}, label, el("small", { textContent: "Alleen Overzicht, Transacties en Planning" })), inp); }
+    const b = el("button", { type: "button", className: "set-row", "aria-current": String(!act && k === cur) },
+      el("span", { className: "si2", style: `background:color-mix(in srgb, ${col} 16%, transparent)`, "aria-hidden": "true", textContent: ic }),
+      el("span", { textContent: label }), el("span", { className: "sv", textContent: val ? val() : "" }), el("span", { className: "chev", "aria-hidden": "true", textContent: "›" }));
+    b.dataset.k = k;
+    b.onclick = e => { if (act) { e.stopPropagation(); act(); return; } setSec = k; applySetSec(); if (!setWide()) scrollTo({ top: 0, behavior: "auto" }); const h = document.querySelector(`#view-instellingen section[data-set="${k}"] h2`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+    return b; }))));
+}
+function applySetSec() {
+  const sh = $("set-shell"); if (!sh) return;
+  const cur = setCurrent();
+  sh.toggleAttribute("data-open", !!cur);
+  document.querySelectorAll("#view-instellingen section[data-set]").forEach(c => c.hidden = c.dataset.set !== cur);
+  renderSetNav();
+}
+$("set-back").onclick = () => { const was = setSec; setSec = null; applySetSec(); scrollTo({ top: 0, behavior: "auto" }); const r = document.querySelector(`#set-nav .set-row[data-k="${was}"]`); if (r) r.focus(); };
+// the values in the list follow what you change on a page
+$("view-instellingen").addEventListener("change", () => setTimeout(renderSetNav, 0));
+$("view-instellingen").addEventListener("click", e => { if (!e.target.closest("#set-nav")) setTimeout(renderSetNav, 0); });
+if (window.matchMedia) matchMedia("(min-width: 900px)").addEventListener("change", applySetSec);
 $("set-intro").onclick = () => showIntro(0);
 $("set-store").onclick = () => { go("gegevens"); setTimeout(() => { const h = $("store-h"); if (h) h.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 120); };
 $("set-xl").onclick = e => { e.stopPropagation(); scrollTo({ top: 0, behavior: "auto" }); $("xl-btn").click(); };
