@@ -1,28 +1,41 @@
-Geldkompas voor iPhone (alleen Handmatig)
-=========================================
+Geldkompas: de app voor iPhone, Android en computer
+===================================================
 
 Deze map is de complete app. Er zit geen AI in en er gaat niets naar internet:
-alles wat je invoert blijft op de telefoon.
+alles wat je invoert blijft op je eigen apparaat. Je kiest bij de start zelf:
+- Automatisch: je zet je bankafschrift erin (CSV, PDF, Excel, CAMT.053, MT940
+  of ZIP) en het wordt op het apparaat zelf gelezen en ingedeeld.
+- Handmatig: je voert je uitgaven en inkomsten zelf in.
+Je kunt dit later altijd wisselen bij Instellingen > Modus.
 
-Een iPhone kan een app alleen installeren vanaf een https-adres. Zet deze map dus
-eerst online (gratis), daarna installeer je hem vanuit Safari.
+1. Het adres
+   De app moet op een https-adres staan om te kunnen installeren. Deze map staat
+   op GitHub Pages: https://ibostar1.github.io/geldkompas-app/
+   Alternatief: sleep de map in https://app.netlify.com/drop of zet hem op een
+   andere https-webhost.
 
-1. Online zetten (eenmalig, ca. 2 minuten)
-   - Ga op een computer naar https://app.netlify.com/drop
-   - Sleep de hele map "geldkompas-ios" erin.
-   - Je krijgt een adres, bijvoorbeeld https://iets-moois-123.netlify.app
-     (maak een gratis account aan; zonder account kan het adres na korte tijd verlopen).
-   Alternatief: GitHub Pages of elke andere https-webhost.
-
-2. Installeren op de iPhone
-   - Open dat adres in Safari (niet Chrome).
-   - Tik op Deel (vierkantje met pijl omhoog) > Zet op beginscherm > Voeg toe.
-   - Geldkompas staat nu als app op je beginscherm, schermvullend en werkt ook offline.
+2. Installeren
+   iPhone / iPad (Safari, niet Chrome):
+   - Open het adres, tik op Deel (vierkantje met pijl omhoog) > Zet op
+     beginscherm > Voeg toe.
+   Android (Chrome):
+   - Open het adres en tik in de app op ... > Installeer als app,
+     of in Chrome op het menu (drie puntjes) > App installeren.
+   Computer (Chrome of Edge):
+   - Open het adres en klik in de app op ... > Installeer als app,
+     of op het installeer-icoon rechts in de adresbalk.
+   Mac met Safari:
+   - Archief > Voeg toe aan Dock.
+   Firefox kan de app gewoon als website gebruiken, maar niet installeren.
+   Na installeren opent Geldkompas in een eigen venster en werkt hij ook offline.
 
 3. Goed om te weten
-   - Elke telefoon heeft zijn eigen gegevens. Het adres delen met iemand anders
-     (bijv. Paul) is veilig: hij ziet alleen wat hij zelf invoert.
-   - Maak af en toe een back-up via Gegevens > Back-up maken.
-   - Verwijder je de app van het beginscherm, dan zijn de gegevens weg.
+   - Elk apparaat en elke browser heeft zijn eigen gegevens. Telefoon en computer
+     worden niet vanzelf gelijk gehouden. Overzetten doe je met een back-up:
+     Gegevens > Back-up maken op het ene apparaat, Back-up terugzetten op het andere.
+   - Het adres delen met iemand anders is veilig: diegene ziet alleen wat hij of
+     zij zelf invoert.
+   - Maak af en toe een back-up. Verwijder je de app of wis je de browsergegevens,
+     dan zijn je gegevens weg.
    - Nieuwe versie? Vervang de bestanden op dezelfde plek; de app haalt de update
      vanzelf op als hij met internet opent.
