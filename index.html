@@ -1466,9 +1466,16 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 .qa-amt:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
 .qa-amt span { font-size: 1.5rem; color: var(--muted); font-family: var(--num-font) }
 .qa-amt input { flex: 1; width: 0; min-width: 0; border: 0; outline: 0; background: transparent; padding: 6px 0; font-size: 1.8rem; font-family: var(--num-font); font-variant-numeric: tabular-nums; color: var(--fg) }
-.qa-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px }
-.qa-cats button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); box-shadow: none; font-size: 0.74rem; font-weight: 500; line-height: 1.2; text-align: center; color: var(--fg) }
-.qa-cats button i { font-style: normal; font-size: 1.25rem }
+.qa-cats { display: flex; flex-wrap: wrap; gap: 6px }
+.qa-more { border-top: 1px solid var(--line); padding-top: 8px }
+.qa-more > summary { display: flex; align-items: baseline; gap: 8px; cursor: pointer; list-style: none; font-weight: 600; font-size: 0.9rem; color: var(--accent); padding: 4px 0 }
+.qa-more > summary::-webkit-details-marker { display: none }
+.qa-more > summary::after { content: "›"; margin-left: auto; transition: transform .15s; color: var(--muted) }
+.qa-more[open] > summary::after { transform: rotate(90deg) }
+.qa-more > summary small { color: var(--muted); font-weight: 500; font-size: 0.8rem }
+.qa-more[open] { display: grid; gap: 10px }
+.qa-cats button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px !important; border-radius: 999px !important; min-height: 0; border: 1px solid var(--line); background: var(--surface); box-shadow: none; font-size: 0.74rem; font-weight: 500; line-height: 1.2; text-align: center; color: var(--fg) }
+.qa-cats button i { font-style: normal; font-size: 1rem } .qa-cats button.qa-catmore { color: var(--accent); font-weight: 600; border-style: dashed }
 .qa-cats button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 650 }
 .qa-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px }
 .qa-row > * { min-width: 0 }
@@ -1819,8 +1826,10 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </div>
       <label class="qa-amt"><span aria-hidden="true">€</span><input id="qa-amt" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Bedrag in euro"></label>
       <div class="qa-cats" id="qa-cats" role="group" aria-label="Categorie"></div>
+      <details class="qa-more" id="qa-more"><summary><span>Meer opties</span><small id="qa-more-s">Vandaag · niet herhalen</small></summary>
       <div class="qa-row"><input type="date" id="qa-date" aria-label="Datum"><input type="text" id="qa-desc" maxlength="80" placeholder="Omschrijving (mag leeg)" aria-label="Omschrijving"></div>
       <label class="qa-rep"><span>Herhalen</span><select id="qa-rep" aria-label="Herhalen"><option value="0">Niet herhalen</option><option value="1">Elke maand</option><option value="3">Elk kwartaal</option><option value="12">Elk jaar</option></select><small id="qa-rep-sub">Een vaste post (huur, salaris, verzekering): Geldkompas boekt hem daarna zelf, telkens op deze dag.</small></label>
+      </details>
       <p class="qa-msg" id="qa-msg" role="status"></p>
       <div class="qa-actions"><button type="button" class="quiet" id="qa-done">Klaar</button><button type="submit" class="primary" id="qa-submit">Toevoegen</button></div>
     </form>
@@ -6416,7 +6425,7 @@ function openBig(t) {
   bigCalc(); if (!d.open) d.showModal(); d.scrollTop = 0;
 }
 $("big-x").onclick = () => $("big-dlg").close();
-$("big-dlg").addEventListener("click", e => { const d = e.currentTarget; if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
+// the calculators close only with ✕ (or Esc): a tap next to the window must not end your sums
 $("big-dlg").addEventListener("close", () => { const t = bigTool; bigTool = null; bigSave(); const b = t && document.querySelector(`.bigx[data-big="${t}"]`); if (b) b.focus({ preventScroll: true }); });
 function renderPlanning() {
   applyFolds();
@@ -9240,11 +9249,27 @@ function renderManPanel() {
   }) : [el("li", { className: "muted small empty", textContent: "Nog geen vaste posten." })]));
 }
 // ---------- the sheet ----------
+// the categories you use most (in your own entries and statements), else the usual ones
+var qaCatsAll = false;
+function qaTopCats(t, cats) {
+  const n = {}; if (!isSample) txs.forEach(x => { if ((x.amount < 0) === (t === "out") && cats.includes(x.cat)) n[x.cat] = (n[x.cat] || 0) + 1; });
+  const base = t === "out" ? ["Boodschappen", "Uit eten & bezorging", "Vervoer", "Winkelen", "Wonen", "Vrije tijd", "Abonnementen", "Zorg"] : INCOME_CATS;
+  return [...cats].sort((a, b) => (n[b] || 0) - (n[a] || 0) || (base.includes(b) - base.includes(a)) || cats.indexOf(a) - cats.indexOf(b)).slice(0, 8);
+}
+function qaMoreSum() {
+  const d = $("qa-date").value, today = isoDay(new Date()), rep = +$("qa-rep").value || 0, desc = $("qa-desc").value.trim();
+  const dl = d === today ? "Vandaag" : d ? new Date(d + "T12:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) : "Geen datum";
+  $("qa-more-s").textContent = [dl, rep ? { 1: "elke maand", 3: "elk kwartaal", 12: "elk jaar" }[rep] : "niet herhalen", desc ? `“${desc.slice(0, 18)}${desc.length > 18 ? "…" : ""}”` : ""].filter(Boolean).join(" · ");
+}
+["qa-date", "qa-rep", "qa-desc"].forEach(id => $(id).addEventListener("input", qaMoreSum));
+$("qa-rep").addEventListener("change", qaMoreSum);
 function setQAType(t) {
   qaType = t; document.querySelectorAll(".qa-type button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
   const cats = t === "out" ? EXPENSE_CATS : INCOME_CATS;
   if (!cats.includes(qaCat)) qaCat = "";
-  $("qa-cats").replaceChildren(...cats.map(c => { const b = el("button", { type: "button", "aria-pressed": String(c === qaCat) }, el("i", { textContent: CAT_ICON[c] || "•" }), c); b.onclick = () => { qaCat = c; $("qa-cats").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); qaMsg(""); }; return b; }));
+  const top = qaTopCats(t, cats), show = qaCatsAll || cats.length <= 9 ? cats : cats.filter(c => top.includes(c) || c === qaCat);
+  $("qa-cats").replaceChildren(...show.map(c => { const b = el("button", { type: "button", "aria-pressed": String(c === qaCat) }, el("i", { textContent: CAT_ICON[c] || "•" }), c); b.onclick = () => { qaCat = c; $("qa-cats").querySelectorAll("button:not(.qa-catmore)").forEach(x => x.setAttribute("aria-pressed", String(x === b))); qaMsg(""); }; return b; }),
+    ...(show.length < cats.length ? [Object.assign(el("button", { type: "button", className: "qa-catmore", textContent: `Meer (${cats.length - show.length})` }), { onclick: () => { qaCatsAll = true; setQAType(qaType); } })] : []));
 }
 function qaMsg(text, cls, undo) {
   const m = $("qa-msg"); m.className = "qa-msg" + (cls ? " " + cls : ""); m.replaceChildren(text);
@@ -9252,7 +9277,7 @@ function qaMsg(text, cls, undo) {
 }
 function fillFromFav(f) {
   showQATab("qa-one"); setQAType(f.amt < 0 ? "out" : "in"); qaCat = f.cat; setQAType(qaType);
-  $("qa-desc").value = f.desc; $("qa-amt").value = fmt(Math.abs(f.amt)).replace(/[€\s]/g, "");
+  $("qa-desc").value = f.desc; $("qa-amt").value = fmt(Math.abs(f.amt)).replace(/[€\s]/g, ""); qaMoreSum();
   $("qa-amt").focus(); $("qa-amt").select();
 }
 function showQATab(id) {
@@ -9278,7 +9303,8 @@ function openQA(tab, edit) {
       $("qa-date").value = `${m}-${pad2(dayIn(m, r.day))}`; $("qa-rep").value = String(every);
     }
   }
-  setQAType(qaType);
+  qaCatsAll = false; setQAType(qaType);
+  $("qa-more").open = !!qaEdit || $("qa-rep").value !== "0"; qaMoreSum();
   $("qa-fav").replaceChildren(...(isSample ? [] : favButtons(fillFromFav)));
   const ms = []; for (let i = 0; i < 13; i++) ms.push(addMonths(ymNow(), -i));
   $("qa-m").replaceChildren(...ms.map(m => el("option", { value: m, textContent: monthLabel(m) })));
@@ -9332,13 +9358,13 @@ $("qa-one").onsubmit = e => {
   currentMonth = monthKey(date); save(); render();
   qaMsg(`✓ Toegevoegd: ${CAT_ICON[qaCat] || ""} ${desc} ${fmt(amt)}${rec ? " · " + everyText(every) : ""}.${keptAs(t)}`, "", () => {
     txs = txs.filter(x => x !== t && !(rec && x.rec === rec.id)); if (rec) extra.recurring = recurring().filter(x => x.id !== rec.id); save(); render(); });
-  $("qa-amt").value = ""; $("qa-desc").value = ""; $("qa-rep").value = "0"; qaCat = ""; setQAType(qaType);
+  $("qa-amt").value = ""; $("qa-desc").value = ""; $("qa-rep").value = "0"; qaCat = ""; setQAType(qaType); qaMoreSum();
   $("qa-fav").replaceChildren(...favButtons(fillFromFav)); $("qa-amt").focus();
 };
 document.querySelectorAll(".qa-type button").forEach(b => b.onclick = () => { setQAType(b.dataset.t); qaMsg(""); });
 document.querySelectorAll(".qa-seg button").forEach(b => b.onclick = () => showQATab(b.dataset.qa));
 $("qa-close").onclick = closeQA; $("qa-done").onclick = closeQA; $("qa-mcancel").onclick = closeQA;
-$("qa").addEventListener("click", e => { if (e.target === $("qa")) closeQA(); }); // a click on the dark backdrop
+// a tap next to the window does not close it: what you typed stays (close with ✕ or Klaar)
 // the + : a small menu above it, so you choose what to add
 const FAB_ICONS = {
   pay: '<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11.5 10.6 3.9a1.4 1.4 0 0 1 2 2L5 13.5 2.5 14z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
