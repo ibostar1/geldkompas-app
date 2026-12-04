@@ -810,8 +810,31 @@ body.edit-cards .dragging { opacity: .45 }
 .bud-kpi small { font-size: 0.8rem; color: var(--muted) }
 .bud-follow { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 8px; border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 0.9rem; cursor: pointer }
 .bud-follow input { margin-top: 3px; accent-color: var(--accent) }
+.bud-alert, .bud-tips { display: grid; gap: 6px; padding: 12px 14px; margin: 0 0 12px; border-radius: 14px; font-size: 0.9rem }
+.bud-alert[hidden], .bud-tips[hidden] { display: none }
+.bud-alert { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent) }
+.bud-tips { background: var(--surface-2) }
+.bud-alert p, .bud-tips p { margin: 0 }
+.bud-tip { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap }
+.bud-tip p { flex: 1 1 240px }
+.bud-tip button { white-space: nowrap }
+.bud-nm { all: unset; box-sizing: border-box; display: block; cursor: pointer; min-width: 0; border-radius: 6px }
+.bud-row .bud-nm:hover, .bud-row .bud-nm:active { background: none; box-shadow: none; transform: none }
+.bud-nm:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.bud-nt { display: inline-flex; align-items: center; gap: 6px }
+.bud-car { font-weight: 400; color: var(--muted); transition: transform .2s; display: inline-block }
+.bud-row.open .bud-car { transform: rotate(90deg) }
+.bud-hist { display: inline-flex; gap: 3px; margin-top: 4px }
+.bud-hist i { width: 14px; height: 5px; border-radius: 3px; background: var(--line-strong) }
+.bud-hist i.hit { background: var(--in) }
+.bud-hist i.miss { background: var(--out) }
+.bud-tx { grid-column: 2 / -1; display: grid; gap: 4px; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); font-size: 0.85rem }
+.bud-txr { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px }
+.bud-txd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bud-txr .out { font-variant-numeric: tabular-nums }
 .bud-follow small { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px }
-@media (max-width: 640px) { .bud-row { grid-template-columns: 10px minmax(0, 1fr) 100px } .bud-row .bud-bar { grid-column: 2 / -1; order: 5 } .bud-row .sp { display: none } .bud-row .why { order: 6 } }
+@media (max-width: 640px) { .bud-row { grid-template-columns: 10px minmax(0, 1fr) 100px } .bud-row .bud-bar { grid-column: 2 / -1; order: 5 } .bud-row .sp { display: none } .bud-row .why { order: 6 } .bud-tx { order: 7 } .bud-txr { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px } }
+.tm-sub { font-size: 0.75rem; flex-basis: 100% } .tm-name:has(.tm-sub) { flex-wrap: wrap; row-gap: 0 } .tm-row.off .tm-sub { text-decoration: none }
 
 /* ---------- assistant ---------- */
 .chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; min-height: 520px }
@@ -917,6 +940,7 @@ body.edit-cards .dragging { opacity: .45 }
   /* charts keep readable text: they scroll sideways inside their card instead of shrinking */
   .chart { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin }
   .chart > svg { min-width: 560px }
+  #chart > svg { min-width: 0 }
   .tabs.more { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent) }
   .card-head { gap: 10px }
   .yp-kpis { width: 100% }
@@ -1884,6 +1908,8 @@ details.yp-more.yt-in-card > summary { display: none }
         <div class="row"><button class="primary" id="bud-auto">Automatisch instellen</button><button class="ai-btn" id="bud-ai"><span class="ai-mark">AI</span>Voorstel</button><button class="quiet" id="bud-clear">Wissen</button></div>
       </div>
       <div class="bud-sum" id="bud-sum"></div>
+      <div class="bud-alert" id="bud-alert" role="status" hidden></div>
+      <div class="bud-tips" id="bud-tips" hidden></div>
       <label class="bud-follow"><input type="checkbox" id="bud-follow"> <span>Houd mijn budget automatisch bij<small>Na elke nieuwe maand rekent Geldkompas je budget opnieuw uit op basis van je laatste drie maanden. Pas je zelf een bedrag aan, dan stopt dit.</small></span></label>
       <div class="budget" id="budget"></div>
       <p class="small muted ai-note" id="bud-note"></p>
@@ -2448,6 +2474,7 @@ const eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" 
 const eur0 = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const fmt = n => eur.format(n);
 const signed = n => n < 0 ? "−" + fmt(-n) : (n > 0 ? "+" : "") + fmt(n);
+const MON3 = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const MONTHS = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
 const monthKey = d => d.slice(0, 7);
 const monthLabel = k => { const [y, m] = k.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
@@ -4713,7 +4740,8 @@ function renderChart(list, days) {
     : [el("span", {}, el("i", { style: "background:var(--in)" }), "Grootste bijschrijvingen"), el("span", {}, el("i", { style: "background:var(--out)" }), "Grootste afschrijvingen")]));
   if (!pts.length) { box.append(el("p", { className: "muted", textContent: "Nog geen uitgaven deze maand." })); return; }  // the chart keeps a height that suits the screen: about a third of it, whatever the card's width
   const bw = box.clientWidth || 400, hpx = Math.max(170, Math.min(280, (window.innerHeight || 800) * 0.3));
-  const W = 500, H = Math.round(Math.max(170, Math.min(360, W * hpx / Math.max(bw, 300)))), L = 60, R = 12, T = 16, B = 30;
+  // on a phone the chart is drawn at its real width, so the text stays readable and nothing needs side-scrolling
+  const W = Math.max(300, Math.min(500, bw)), H = Math.round(Math.max(170, Math.min(360, W * hpx / Math.max(bw, 300)))), L = 60, R = 12, T = 16, B = 30;
   let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v), ...(typ || []));
   if (!anchor || lo <= 0 || lo < (hi - lo)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
   const step = niceStep((hi - lo) / 4 || 100); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
@@ -4727,8 +4755,20 @@ function renderChart(list, days) {
     svg.append(S("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": Math.abs(v) < 1e-9 ? "" : "2 4" }));
     svg.append(S("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end" }, eur0.format(v || 0)));
   }
-  const every = n > 20 ? 7 : n > 10 ? 3 : 1;
-  pts.forEach(p => { if (p.i % every === 0) { const [, mo, dd] = p.k.split("-"); svg.append(S("text", { x: x(p.i), y: H - 8, "text-anchor": "middle" }, `${+dd} ${MONTHS[+mo - 1].slice(0, 3)}`)); } });
+  // the x axis: a few dates for a month, one label per month (or per few months) for longer periods, never more than about seven
+  let xEdge = -Infinity; // labels never touch: one that would run into the previous one is left out
+  const xlab = (i, t) => { const anc = i === 0 && n > 1 ? "start" : i === n - 1 && n > 1 ? "end" : "middle", w = t.length * 5.8, x0 = anc === "start" ? x(i) : anc === "end" ? x(i) - w : x(i) - w / 2;
+    if (x0 < xEdge + 6 || x0 + w > W) return; xEdge = x0 + w; svg.append(S("text", { x: x(i), y: H - 8, "text-anchor": anc }, t)); };
+  if (n > 62) {
+    const starts = keys.map((k, i) => ({ k, i })).filter(o => o.k.endsWith("-01") || o.i === 0 && +o.k.slice(8) <= 3);
+    const multiYear = keys[0].slice(0, 4) !== keys[n - 1].slice(0, 4), per = Math.ceil(starts.length / (W < 420 ? 5 : 7));
+    let yr = null;
+    starts.filter((o, j) => j % per === 0 && x(o.i) < W - R - 14).forEach(o => { const mo = +o.k.slice(5, 7), y4 = o.k.slice(0, 4);
+      const lab = MON3[mo - 1] + (multiYear && y4 !== yr ? " '" + o.k.slice(2, 4) : ""); const before = xEdge; xlab(o.i, lab); if (xEdge !== before) yr = y4; else if (lab.length > 3) xlab(o.i, MON3[mo - 1]); });
+  } else {
+    const every = Math.max(1, Math.ceil(n / (W < 420 ? 5 : 7)));
+    keys.forEach((k, i) => { if (i % every === 0) { const [, mo, dd] = k.split("-"); xlab(i, `${+dd} ${MON3[+mo - 1]}`); } });
+  }
   const line = pts.map((p, j) => `${j ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join("");
   const an = animateNow ? (cls, delay) => ({ class: cls, style: `animation-delay:${delay}s` }) : () => ({});
   const base = y(Math.max(lo, Math.min(hi, 0)));
@@ -5101,6 +5141,14 @@ function applyAutoBudgets(quiet) {
   if (!quiet) $("bud-note").textContent = `Budget ingesteld op basis van ${a.basis.map(monthLabel).join(", ")}. Pas gerust een bedrag aan.`;
   return Object.keys(a.budgets).length;
 }
+// fixed costs come once a month: they are never "ahead of schedule"
+var BUD_FIX = ["Wonen", "Energie & water", "Verzekeringen", "Belastingen", "Abonnementen", "Kinderen & onderwijs"];
+var budOpen = new Set();
+function budSet(c, v, msg) {
+  const before = { b: { ...budgets }, w: { ...budgetWhy }, a: budgetAuto };
+  budgets[c] = Math.round(v); delete budgetWhy[c]; budgetAuto = false; saveBudget(); renderBudget(); renderCategories();
+  showToast(msg, () => { budgets = before.b; budgetWhy = before.w; budgetAuto = before.a; saveBudget(); renderBudget(); renderCategories(); });
+}
 function renderBudget() {
   const box = $("budget"); box.replaceChildren();
   if (budgetAuto && txs.length && !isSample) { const a = autoBudgets(); if (a) { budgets = a.budgets; budgetWhy = a.why; } }
@@ -5111,15 +5159,29 @@ function renderBudget() {
   const [y, mo] = m.split("-").map(Number), days = new Date(y, mo, 0).getDate();
   const running = m === ymNow(), day = running ? new Date().getDate() : days, frac = day / days, left = days - day;
   $("bud-sub").textContent = `${monthLabel(m)}${running ? ` · dag ${day} van ${days}` : ""} · wat je uitgaf tegenover je budget` + (isMonth(currentMonth) && currentMonth !== m ? " (de gekozen maand heeft nog geen gegevens)" : "");
+  // the three months before this one: how did each category do?
+  const prevMs = [...new Set(txs.map(t => monthKey(t.date)))].filter(x => x < m).sort().slice(-3);
+  const prev = prevMs.map(x => ({ m: x, s: stats(txs.filter(t => monthKey(t.date) === x)) }));
+  const avgOf = c => prev.length ? prev.reduce((a, p) => a + (p.s.cm[c] || 0), 0) / prev.length : 0;
+  const avgInc = prev.length ? prev.reduce((a, p) => a + p.s.inc, 0) / prev.length : s.inc;
   const cats = EXPENSE_CATS.filter(c => c !== "Sparen & beleggen" && ((s.cm[c] || 0) > 0 || budgets[c] > 0));
+  const alert = $("bud-alert"), tips = $("bud-tips"); alert.replaceChildren(); tips.replaceChildren(); alert.hidden = tips.hidden = true;
   if (!cats.length) { $("bud-sum").replaceChildren(); box.append(el("p", { className: "muted", textContent: say("Nog geen uitgaven. Voeg een afschrift toe en klik daarna op Automatisch instellen.") })); return; }
-  let tSpent = 0, tBud = 0, over = 0, ahead = 0;
+  let tSpent = 0, tBud = 0, tFc = 0, over = 0, ahead = 0;
+  // where you will probably end up: what you spent so far, plus the rest of the month as usual (one big shop does not repeat itself)
+  const forecast = (c, spent, bud) => {
+    if (!running) return spent;
+    const ref = avgOf(c) || bud;
+    if (BUD_FIX.includes(c)) return Math.max(spent, ref);
+    return ref ? spent + (1 - frac) * ref : spent / frac;
+  };
   const rows = cats.map(c => {
     const spent = s.cm[c] || 0, bud = +budgets[c] || 0; tSpent += spent; tBud += bud;
-    const ratio = bud ? spent / bud : 0, pace = bud * frac;
-    const state = !bud ? "none" : spent > bud ? "over" : running && spent > pace * 1.15 && spent - pace > 10 ? "ahead" : "ok";
+    const ratio = bud ? spent / bud : 0, pace = bud * frac, fc = forecast(c, spent, bud); tFc += fc;
+    const state = !bud ? "none" : spent > bud ? "over" : running && !BUD_FIX.includes(c) && spent > pace * 1.15 && spent - pace > 10 ? "ahead" : "ok";
     if (state === "over") over++; if (state === "ahead") ahead++;
-    return { c, spent, bud, ratio, state };
+    const hist = prev.map(p => ({ m: p.m, v: p.s.cm[c] || 0 }));
+    return { c, spent, bud, ratio, state, fc, hist };
   }).sort((a, b) => ({ over: 0, ahead: 1, ok: 2, none: 3 }[a.state] - { over: 0, ahead: 1, ok: 2, none: 3 }[b.state]) || b.spent - a.spent);
   for (const r of rows) {
     const dot = el("span", { className: "dot" }); dot.style.background = COLORS[r.c];
@@ -5127,26 +5189,67 @@ function renderBudget() {
     fill.style.width = r.bud ? Math.min(100, r.ratio * 100) + "%" : "0%";
     fill.style.background = !r.bud ? "var(--line-strong)" : r.state === "over" ? "var(--out)" : r.state === "ahead" ? "var(--warn)" : "var(--in)";
     bar.append(fill);
-    if (r.bud && running) { const tick = el("i", { className: "pace", title: `Tempo: na ${day} dagen hoort ${fmt(r.bud * frac)} uitgegeven te zijn` }); tick.style.left = (frac * 100) + "%"; bar.append(tick); }
+    if (r.bud && running && !BUD_FIX.includes(r.c)) { const tick = el("i", { className: "pace", title: `Tempo: na ${day} dagen hoort ${fmt(r.bud * frac)} uitgegeven te zijn` }); tick.style.left = (frac * 100) + "%"; bar.append(tick); }
     const inp = el("input", { type: "number", min: "0", step: "5", value: r.bud || "", placeholder: "budget", "aria-label": "Maandbudget " + r.c });
     inp.onchange = () => { const v = parseFloat(inp.value); if (v > 0) budgets[r.c] = Math.round(v); else delete budgets[r.c]; delete budgetWhy[r.c]; budgetAuto = false; saveBudget(); renderBudget(); renderCategories(); };
     const rest = r.bud - r.spent;
-    const note = !r.bud ? "Geen budget" : r.state === "over" ? `${fmt(-rest)} boven budget` : r.state === "ahead" ? `Loopt voor op schema · nog ${fmt(rest)}` : running && left > 0 ? `Nog ${fmt(rest)} · ${fmt(rest / left)} per dag` : `${fmt(rest)} over`;
-    const row = el("div", { className: "bud-row st-" + r.state }, dot, el("span", { className: "nm" }, r.c, el("small", { textContent: note })), bar,
+    const note = !r.bud ? "Geen budget" : r.state === "over" ? `${fmt(-rest)} boven budget` : r.state === "ahead" ? `Loopt voor · verwacht ${eur0.format(r.fc)}` : running && left > 0 && !BUD_FIX.includes(r.c) ? `Nog ${fmt(rest)} · ${fmt(rest / left)} per dag` : `${fmt(rest)} over`;
+    // last months at a glance: a green mark when it fit the current budget, red when it did not
+    const hist = r.hist.length ? el("span", { className: "bud-hist", title: "Vorige maanden tegenover je huidige budget" }, ...r.hist.map(h => el("i", {
+      className: !r.bud ? "" : h.v > r.bud ? "miss" : "hit", title: `${MONTHS[+h.m.slice(5) - 1]}: ${fmt(h.v)}${r.bud ? (h.v > r.bud ? " · boven budget" : " · binnen budget") : ""}` }))) : null;
+    const open = budOpen.has(r.c);
+    const nm = el("button", { type: "button", className: "nm bud-nm", "aria-expanded": String(open), title: "Toon de grootste uitgaven deze maand" }, el("span", { className: "bud-nt" }, r.c, el("b", { className: "bud-car", textContent: "›" })), el("small", { textContent: note }), hist);
+    nm.onclick = () => { open ? budOpen.delete(r.c) : budOpen.add(r.c); renderBudget(); };
+    const row = el("div", { className: "bud-row st-" + r.state + (open ? " open" : "") }, dot, nm, bar,
       el("span", { className: "sp " + (r.state === "over" ? "out" : ""), textContent: fmt(r.spent) + (r.bud ? ` / ${eur0.format(r.bud)}` : "") }), inp);
     if (budgetWhy[r.c]) row.append(el("span", { className: "why", textContent: budgetWhy[r.c] }));
+    if (open) {
+      const top = list.filter(t => t.cat === r.c && t.amount < 0).sort((a, b) => a.amount - b.amount);
+      const tx = el("div", { className: "bud-tx" }, ...(top.length ? top.slice(0, 5).map(t => el("div", { className: "bud-txr" }, el("span", { className: "muted", textContent: String(+t.date.slice(8, 10)) + " " + MONTHS[+t.date.slice(5, 7) - 1].slice(0, 3) }), el("span", { className: "bud-txd", textContent: t.desc }), el("span", { className: "out", textContent: fmt(-t.amount) })))
+        : [el("span", { className: "muted", textContent: "Deze maand nog niets in deze categorie." })]),
+        top.length > 5 ? el("span", { className: "muted small", textContent: `en nog ${top.length - 5} andere` }) : null,
+        r.hist.length ? el("span", { className: "muted small", textContent: `Gewoonlijk ${fmt(avgOf(r.c))} per maand (gemiddelde van ${r.hist.length} ${r.hist.length === 1 ? "maand" : "maanden"}).` }) : null);
+      row.append(tx);
+    }
     box.append(row);
   }
   box.append(el("div", { className: "bud-row total" }, el("span"), el("span", { className: "nm", textContent: "Totaal" }), el("span"),
     el("span", { className: "sp " + (tBud && tSpent > tBud ? "out" : ""), textContent: fmt(tSpent) }), el("span", { className: "sp", textContent: tBud ? eur0.format(tBud) : "–" })));
-  // the headline: how much is left, and what needs attention
+  // the headline: how much is left, where the month is heading, and what your budget leaves over
   const restTot = tBud - tSpent;
   const kpi = (label, value, cls, sub) => el("div", { className: "bud-kpi" }, el("span", { className: "label", textContent: label }), el("strong", { className: cls || "", textContent: value }), sub ? el("small", { textContent: sub }) : null);
+  const keep = avgInc - tBud;
   $("bud-sum").replaceChildren(...(tBud ? [
     kpi(running ? "Nog te besteden" : restTot >= 0 ? "Binnen budget gebleven" : "Boven budget", fmt(Math.abs(restTot)), restTot >= 0 ? "in" : "out", running && left > 0 && restTot > 0 ? `${fmt(restTot / left)} per dag, nog ${left} ${left === 1 ? "dag" : "dagen"}` : `${fmt(tSpent)} van ${fmt(tBud)}`),
-    kpi("Boven budget", String(over), over ? "out" : "in", over ? rows.filter(r => r.state === "over").map(r => r.c).slice(0, 3).join(", ") : "geen enkele categorie"),
-    ...(running ? [kpi("Loopt voor op schema", String(ahead), ahead ? "warn" : "in", ahead ? rows.filter(r => r.state === "ahead").map(r => r.c).slice(0, 3).join(", ") : "alles op tempo")] : []),
+    running ? kpi("Verwachting eind van de maand", eur0.format(tFc), tFc > tBud * 1.02 ? "warn" : "in", tFc > tBud ? `${eur0.format(tFc - tBud)} boven je budget, als je de rest van de maand gewoon doorgaat` : `${eur0.format(tBud - tFc)} binnen je budget, als je de rest van de maand gewoon doorgaat`)
+      : kpi("Boven budget", String(over), over ? "out" : "in", over ? rows.filter(r => r.state === "over").map(r => r.c).slice(0, 3).join(", ") : "geen enkele categorie"),
+    avgInc > 0 ? kpi("Na je budget houd je over", eur0.format(keep), keep >= avgInc * 0.1 ? "in" : keep >= 0 ? "warn" : "out", `${Math.round(keep / avgInc * 100)}% van je inkomen (gewoonlijk ${eur0.format(avgInc)})`) : null,
   ] : [el("p", { className: "muted", style: "margin:0", textContent: "Nog geen budget. Met Automatisch instellen krijg je meteen een budget dat past bij wat je gewoonlijk uitgeeft." })]));
+  // what needs attention now
+  const warn = rows.filter(r => r.bud && (r.state === "over" || r.state === "ahead" || (running && r.fc > r.bud * 1.05 && r.fc - r.bud > 10))).slice(0, 3);
+  if (warn.length) {
+    alert.append(el("strong", { textContent: "Let op" }), ...warn.map(r => el("p", {},
+      el("b", { textContent: r.c + ": " }),
+      r.state === "over" ? `al ${fmt(r.spent - r.bud)} boven je budget van ${eur0.format(r.bud)}.` + (running && r.fc > r.spent + 5 ? ` Verwachting voor de hele maand: ${eur0.format(r.fc)}.` : "")
+        : `als je gewoon doorgaat, eindig je op ${eur0.format(r.fc)}; je budget is ${eur0.format(r.bud)}.` + (running && left > 0 && r.bud > r.spent ? ` Om binnen te blijven: hooguit ${fmt((r.bud - r.spent) / left)} per dag.` : ""))));
+    alert.hidden = false;
+  }
+  // budgets that do not match real life: always missed, or always far too roomy
+  const rnd = v => v >= 50 ? Math.round(v / 5) * 5 : Math.round(v);
+  const tipRows = prev.length < 2 ? [] : rows.filter(r => r.bud && r.hist.length === prev.length).map(r => {
+    const avg = avgOf(r.c);
+    if (r.hist.every(h => h.v > r.bud * 1.03) && rnd(avg) > r.bud) return { r, to: rnd(avg), text: `Al ${r.hist.length} maanden boven budget, gemiddeld ${eur0.format(avg)}. Een haalbaar budget werkt beter.`, btn: `Zet op ${eur0.format(rnd(avg))}` };
+    if (!BUD_FIX.includes(r.c) && r.hist.every(h => h.v < r.bud * 0.75) && r.bud - rnd(avg * 1.1) >= 10) return { r, to: rnd(avg * 1.1), text: `Je blijft er steeds ruim onder, gemiddeld ${eur0.format(avg)}. Verlaag het en houd ${eur0.format(r.bud - rnd(avg * 1.1))} per maand vrij voor sparen.`, btn: `Verlaag naar ${eur0.format(rnd(avg * 1.1))}` };
+    return null;
+  }).filter(Boolean).slice(0, 3);
+  if (tipRows.length) {
+    tips.append(el("strong", { textContent: "Slimmer budget" }), ...tipRows.map(t => {
+      const b = el("button", { type: "button", className: "small", textContent: t.btn });
+      b.onclick = () => budSet(t.r.c, t.to, `${t.r.c}: budget nu ${eur0.format(t.to)}.`);
+      return el("div", { className: "bud-tip" }, el("p", {}, el("b", { textContent: t.r.c + ": " }), t.text), b);
+    }));
+    tips.hidden = false;
+  }
 }
 $("bud-clear").onclick = () => { budgets = {}; budgetWhy = {}; budgetAuto = false; saveBudget(); renderBudget(); renderCategories(); $("bud-note").textContent = "Budget gewist."; };
 $("bud-auto").onclick = () => {
@@ -7826,7 +7929,6 @@ function renderMoreMenu() {
 var setSec = null;
 const PLANT_NAMES = { easy: "Makkelijk", normal: "Normaal", ambitious: "Ambitieus", own: "Eigen" };
 // rows: [key, icon, colour, label, value, action (opens elsewhere), switch]; a group starts with its title
-const budgetSw = { get: () => budgetOn, set: v => { const c = $("budget-on"); c.checked = v; c.onchange({ target: c }); }, sub: "Tabblad Budget en budgetten in je overzicht" };
 const simpleSw = { get: () => simpleOn(), set: v => { setSimple(v); showToast(simpleMsg(v)); }, sub: "Alleen Overzicht, Transacties en Planning" };
 const SET_ROWS = () => [
   ["Weergave",
@@ -7835,10 +7937,8 @@ const SET_ROWS = () => [
    ["tabs", "🗂️", "#f08a24", "Tabbladen", () => `${tabOrder().filter(v => !MENU_TABS.includes(v) && !tabHidden(v) && (v !== "budget" || budgetOn)).length} aan`],
    ["cards", "👁️", "#c0560a", "Kaarten aanpassen", null, () => { go("overzicht"); setEditCards(true); scrollTo({ top: 0, behavior: "auto" }); }],
    ["plant", "🌱", "#3aa35b", "Spaarplant", () => { try { return PLANT_NAMES[plantCfg().preset] || ""; } catch (e) { return ""; } }]],
-  ["Zo werk je",
-   ["mode", "🧭", "#2f4fd1", "Modus", () => AI_MODES[aiMode]],
-   ["budget", "📊", "#1e8e4f", "Budget gebruiken", null, null, budgetSw]],
   ["Je gegevens",
+   ["mode", "🧭", "#2f4fd1", "Modus", () => AI_MODES[aiMode]],
    ["store", "🔒", "#5b6680", "Privacy en opslag", () => privText(), () => $("set-store").click()],
    ["xl", "📗", "#1e8e4f", "Exporteren naar Excel"],
    ["test", "🧪", "#7a5af0", "Voorbeeld bekijken", () => testMode ? "Aan" : "Uit"]],
@@ -9060,9 +9160,11 @@ function renderTabsMenu() {
       b.onclick = e => { e.stopPropagation(); const o = order.slice(); [o[i], o[j]] = [o[j], o[i]]; tabPrefs.order = [...o, ...MENU_TABS]; saveTabs(); const again = $("tabs-menu").querySelectorAll(".tm-row")[j]; if (again) { const bb = again.querySelectorAll(".tm-mv button")[d < 0 ? 0 : 1]; if (bb && !bb.disabled) bb.focus(); } };
       mv.append(b); });
     const keep = v === TAB_KEEP || v === SET_TAB, sw = el("input", { type: "checkbox", className: "switch", checked: !tabHidden(v), disabled: keep || (v === AI_TAB && aiMode === "manual") || (simpleOn() && SIMPLE_HIDE.includes(v)), "aria-label": name(v) + " tonen", title: keep ? (v === SET_TAB ? "Instellingen blijft altijd zichtbaar" : say("Gegevens blijft altijd zichtbaar: hier voeg je je afschriften toe")) : v === AI_TAB && aiMode === "manual" ? "In Handmatig is er geen AI-assistent" : simpleOn() && SIMPLE_HIDE.includes(v) ? "Staat uit in de Simpele stand" : (tabHidden(v) ? "Toon " : "Verberg ") + name(v) });
-    sw.onchange = () => { tabPrefs.hidden = sw.checked ? tabPrefs.hidden.filter(x => x !== v) : [...new Set([...tabPrefs.hidden, v])]; saveTabs(); };
-    const extraNote = simpleOn() && SIMPLE_HIDE.includes(v) ? el("small", { className: "muted", textContent: " (Simpele stand)" }) : v === "budget" && !budgetOn ? el("small", { className: "muted", textContent: " (Budget staat uit)" }) : null;
-    return el("div", { className: "tm-row" + (tabHidden(v) ? " off" : "") }, mv, el("span", { className: "tm-name" }, icon, name(v), extraNote), sw);
+    if (v === "budget") sw.checked = budgetOn && !tabPrefs.hidden.includes("budget");
+    sw.onchange = () => { if (v === "budget") { if (sw.checked && tabPrefs.hidden.includes("budget")) { tabPrefs.hidden = tabPrefs.hidden.filter(x => x !== "budget"); try { localStorage.setItem(TAB_KEY, JSON.stringify(tabPrefs)); } catch (e) {} if (!isSample) { if (tabPrefs.order.length || tabPrefs.hidden.length) extra.tabs = normTabs(tabPrefs); else delete extra.tabs; } } const c = $("budget-on"); c.checked = sw.checked; c.onchange({ target: c }); return; }
+      tabPrefs.hidden = sw.checked ? tabPrefs.hidden.filter(x => x !== v) : [...new Set([...tabPrefs.hidden, v])]; saveTabs(); };
+    const extraNote = simpleOn() && SIMPLE_HIDE.includes(v) ? el("small", { className: "muted", textContent: " (Simpele stand)" }) : v === "budget" ? el("small", { className: "muted tm-sub", textContent: budgetOn ? "Ook je budgetten in het overzicht" : "Uit: je budgetten blijven bewaard" }) : null;
+    return el("div", { className: "tm-row" + (tabHidden(v) || (v === "budget" && !budgetOn) ? " off" : "") }, mv, el("span", { className: "tm-name" }, icon, name(v), extraNote), sw);
   });
   const reset = el("button", { type: "button", className: "quiet small", textContent: "Standaard herstellen" });
   reset.onclick = () => { tabPrefs = { order: [], hidden: TAB_OFF.slice() }; saveTabs(); };
@@ -9085,8 +9187,8 @@ applyBudgetOn();
 $("budget-on").onchange = e => {
   budgetOn = e.target.checked;
   try { localStorage.setItem(STORE + "-budget-on", budgetOn ? "1" : "0"); } catch (e2) {}
-  applyBudgetOn(); setStepTitles(); render(); showView(); renderTabsMenu();
-  showToast(budgetOn ? "Budget staat aan: het tabblad Budget is terug." : "Budget staat uit. Je budgetten blijven bewaard; zet het hier weer aan als je wilt.");
+  applyBudgetOn(); setStepTitles(); render(); showView(); renderTabsMenu(); if (typeof renderSetNav === "function") try { renderSetNav(); } catch (e3) {}
+  showToast(budgetOn ? "Budget staat aan: het tabblad Budget is terug." : "Budget staat uit. Je budgetten blijven bewaard; zet het weer aan bij Instellingen › Tabbladen.");
 };
 function setWhatIf(on) {
   whatIfOn = on; $("whatif-on").checked = on;
