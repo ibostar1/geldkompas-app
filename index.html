@@ -1448,6 +1448,8 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 .qa-msg button { margin-left: 8px; padding: 2px 8px; font-size: 0.78rem }
 .qa-actions { display: flex; justify-content: flex-end; gap: 8px }
 .big-tiles-t { margin: 16px 0 8px }
+@keyframes spFlash { 0% { box-shadow: 0 0 0 0 var(--accent-soft), var(--shadow) } 30% { box-shadow: 0 0 0 6px var(--accent-soft), var(--shadow) } 100% { box-shadow: 0 0 0 0 transparent, var(--shadow) } }
+#sp-card.sp-flash { animation: spFlash 1.1s var(--ease-out) }
 .big-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
 .bigx { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(140deg, var(--accent-soft), var(--surface-2) 70%); box-shadow: none; text-align: left; font-weight: 650; font-size: 0.95rem; line-height: 1.25; min-width: 0 }
 .bigx > i { font-style: normal; font-size: 1.7rem; line-height: 1; transition: transform .25s var(--ease-out) }
@@ -1458,7 +1460,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 @media (max-width: 560px) { .big-tiles { grid-template-columns: minmax(0, 1fr) } .bigx { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px } .bigx .arr { display: block } }
 .big-dlg { width: min(900px, calc(100vw - 24px)) }
 .big-sub { margin: 0; padding: 0 18px }
-.big-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start }
+.big-body { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start }
 .big-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; align-content: start }
 .big-form > .wide { grid-column: 1 / -1 }
 .big-f { display: grid; align-content: start; gap: 4px; font-size: 0.8rem; font-weight: 600; min-width: 0 }
@@ -1471,6 +1473,28 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 .big-in input.bad { color: var(--out) }
 .big-in i { font-style: normal; color: var(--muted); font-size: 0.85rem }
 .big-seg { grid-column: 1 / -1 }
+.big-more { border-top: 1px solid var(--line); padding-top: 8px }
+.big-more > summary, .big-why > summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--accent); list-style: none; padding: 4px 0 }
+.big-more > summary::-webkit-details-marker, .big-why > summary::-webkit-details-marker { display: none }
+.big-more > summary::before, .big-why > summary::before { content: "▸ "; display: inline-block; transition: transform .2s }
+.big-more[open] > summary::before, .big-why[open] > summary::before { transform: rotate(90deg) }
+.big-more > .big-form { margin-top: 10px }
+.big-why-b { display: grid; gap: 10px; margin-top: 8px }
+.big-hero { display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(140deg, var(--accent-soft), var(--surface) 75%) }
+.big-hero span { font-size: 0.85rem; color: var(--muted) } .big-hero b { font-family: var(--num-font); font-size: 2.2rem; line-height: 1.1 } .big-hero small { color: var(--muted); font-size: 0.76rem }
+.big-verdict { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 0.85rem }
+.big-verdict b { font-size: 0.98rem } .big-verdict.ok b { color: var(--in) } .big-verdict.no b { color: var(--out) }
+.big-q { margin: 0; font-weight: 650 }
+.big-peek { display: none }
+@media (max-width: 720px) { .big-peek:not([hidden]) { display: flex; position: sticky; bottom: 0; z-index: 3; width: 100%; justify-content: space-between; align-items: center; gap: 10px; border-radius: 0; border: 0; border-top: 1px solid var(--line); padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); background: var(--fg); color: var(--surface); font-weight: 650; text-align: left } }
+.big-mode { grid-column: 1 / -1 } .big-mode button { font-size: 0.84rem; padding: 9px 6px }
+.big-chips { display: flex; flex-wrap: wrap; gap: 6px } .big-chips span { padding: 6px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font-size: 0.8rem } .big-chips b { font-family: var(--num-font) }
+.big-say { margin: 0; font-size: 0.88rem; line-height: 1.45 }
+.big-ch { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px }
+.big-c { position: relative; display: grid; gap: 2px; justify-items: start; text-align: left; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); box-shadow: none; font-weight: 500 }
+.big-c[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft) }
+.big-c-n { font-size: 0.8rem; color: var(--muted); font-weight: 600 } .big-c b { font-family: var(--num-font); font-size: 1.2rem } .big-c small { font-size: 0.72rem; color: var(--muted); line-height: 1.3 }
+.big-c-b { position: absolute; top: -8px; right: 8px; font-style: normal; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--in); color: #fff }
 .big-fh { font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--line) }
 .big-fh:first-child { border-top: 0; padding-top: 0 }
 .big-cap { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line) }
@@ -2324,6 +2348,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
     <div class="qa-head big-head"><h2 id="big-h"></h2><button type="button" class="qa-x quiet" id="big-x" aria-label="Sluiten">✕</button></div>
     <p class="small muted big-sub" id="big-sub"></p>
     <div class="qa-body big-body"><div class="big-form" id="big-form"></div><div class="big-out" id="big-out" aria-live="polite"></div></div>
+    <button type="button" class="big-peek" id="big-peek" hidden></button>
   </dialog>
   <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button class="quiet" id="toast-undo">Ongedaan maken</button></div>
 
@@ -5741,9 +5766,9 @@ var LABEL_EXTRA = { none: 0, ab: 10000, ap: 20000, app: 30000 };
 function maxLoan(s) {
   const inc = (s.ink || 0) + (s.ink2 || 0); if (inc <= 0) return null;
   const toets = s.vast === "kort" ? Math.max(5, s.rente) : s.rente, q = woonquote(inc, toets);
-  const perMonth = Math.max(0, inc * q / 12 - (s.duo || 0) * 1.25), pay1 = annuity(1, toets, 360);
+  const debt = (s.duo || 0) * 1.25 + (s.lening || 0) + (s.limiet || 0) * 0.02, perMonth = Math.max(0, inc * q / 12 - debt), pay1 = annuity(1, toets, 360);
   const base = pay1 > 0 ? perMonth / pay1 : 0;
-  return { base, total: base + (LABEL_EXTRA[s.label] || 0), q, toets, perMonth, inc };
+  return { base, total: base + (LABEL_EXTRA[s.label] || 0), q, toets, perMonth, inc, debt, debtCost: pay1 > 0 ? Math.min(base, debt / pay1) : 0, pay1 };
 }
 function bigStat(label, v, opt = {}) { return el("div", { className: "big-stat" + (opt.hero ? " hero" : "") }, el("span", { textContent: label }), el("b", { className: opt.cls || "", textContent: v }), opt.sub ? el("small", { textContent: opt.sub }) : null); }
 // what this does to what you have left each month
@@ -5783,111 +5808,175 @@ function bigTable(cols, rows, best) {
     el("thead", {}, el("tr", {}, el("th", { textContent: "" }), ...cols.map((c, i) => el("th", { scope: "col", className: i === best ? "best" : "", textContent: c })))),
     el("tbody", {}, ...rows.map(([l, ...v]) => el("tr", {}, el("td", { textContent: l }), ...v.map((x, i) => el("td", { className: i === best ? "best" : "", textContent: x })))))));
 }
+function bigMore(kids, label) { const d = el("details", { className: "big-more wide" }, el("summary", { textContent: label || "Meer instellen" }), el("div", { className: "big-form" }, ...kids)); return d; }
+// a choice as big tappable cards: the answer per option, the best one marked
+function bigChoice(t, k, items, def) {
+  const st = bigIn(t); if (!items.some(i => i.k === st[k])) st[k] = def;
+  const box = el("div", { className: "big-ch", role: "radiogroup" });
+  items.forEach(i => { const b = el("button", { type: "button", role: "radio", className: "big-c" + (i.best ? " best" : ""), "aria-checked": String(st[k] === i.k) },
+      el("span", { className: "big-c-n", textContent: i.name }), el("b", { textContent: i.big }), el("small", { textContent: i.small || "" }), i.best ? el("i", { className: "big-c-b", textContent: i.best }) : null);
+    b.onclick = () => { st[k] = i.k; bigCalc(); bigSave(); }; box.append(b); });
+  return box;
+}
+function bigWhy(kids) { return el("details", { className: "big-why" }, el("summary", { textContent: "Hoe is dit berekend?" }), el("div", { className: "big-why-b" }, ...kids)); }
+function hypoMode() { return bigIn("hypo").mode === "huis" ? "huis" : "max"; }
+function hypoModeSeg() {
+  const box = el("div", { className: "qa-type big-seg big-mode", role: "tablist", "aria-label": "Wat wil je weten?" });
+  [["max", "💶 Hoeveel kan ik lenen?"], ["huis", "🏠 Een huis doorrekenen"]].forEach(([v, l]) => { const b = el("button", { type: "button", role: "tab", textContent: l, "aria-selected": String(hypoMode() === v), "aria-pressed": String(hypoMode() === v) });
+    b.onclick = () => { if (hypoMode() === v) return; bigIn("hypo").mode = v; bigSave(); openBig("hypo"); }; box.append(b); });
+  return box;
+}
 var BIG_FORM = {
-  hypo: () => [
-    bigHead("Wat kun je lenen?"),
-    bigNum("hypo", "ink", "Bruto jaarinkomen", 0, { pre: "€", hint: "Inclusief vakantiegeld; laat 0 als je dit wilt overslaan" }),
-    bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€", hint: "Telt volledig mee" }),
-    bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€", hint: "Het wettelijke maandbedrag bij DUO" }),
-    bigSel("hypo", "vast", "Rente vast", [["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"]], "lang", "Korter: er wordt gerekend met minstens 5%"),
-    bigSel("hypo", "label", "Energielabel", [["none", "C of lager"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
-    bigHead("Het huis"),
-    bigNum("hypo", "prijs", "Koopsom", 375000, { pre: "€" }),
-    bigNum("hypo", "eigen", "Eigen geld", 25000, { pre: "€", hint: "Spaargeld dat je erin stopt" }),
-    bigNum("hypo", "kk", "Kosten koper", 12000, { pre: "€", hint: "Ca. 2% overdrachtsbelasting (starters vaak 0%) plus notaris, taxatie en advies" }),
+  hypo: () => hypoMode() === "max" ? [
+    hypoModeSeg(),
+    bigNum("hypo", "ink", "Je bruto jaarinkomen", 0, { pre: "€", hint: "Met vakantiegeld en vaste extra's" }),
+    bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€", hint: "Leeg laten als je alleen koopt" }),
     bigNum("hypo", "rente", "Rente", 3.9, { suf: "%", max: 20 }),
-    bigNum("hypo", "jaar", "Looptijd", 30, { suf: "jaar", max: 40 }),
-    bigNum("hypo", "aftrek", "Renteaftrek", 37, { suf: "%", max: 50, hint: "Schatting; het echte voordeel hangt af van je inkomen" }),
-    bigSeg("hypo", "vorm", [["ann", "Annuïteit"], ["lin", "Lineair"]], "ann", "Soort hypotheek"),
-    bigNum("hypo", "woon", "Overige woonlasten", 300, { pre: "€", suf: "p/m", hint: "Energie, water, VvE, gemeente, opstalverzekering" }),
-    bigNum("hypo", "huur", "Huur die dan stopt", 0, { pre: "€", suf: "p/m" }),
-    bigMonth("hypo", "start", "Vanaf", 6)
+    bigSel("hypo", "vast", "Rente vast", [["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"]], "lang"),
+    bigNum("hypo", "eigen", "Eigen geld", 25000, { pre: "€", hint: "Voor de kosten koper en een deel van de koopsom" }),
+    bigSel("hypo", "starter", "Eerste huis en jonger dan 35?", [["ja", "Ja"], ["nee", "Nee"]], "ja", "Dan betaal je vaak geen overdrachtsbelasting"),
+    bigHead("Schulden"),
+    bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€", hint: "Het maandbedrag bij DUO" }),
+    bigNum("hypo", "lening", "Leningen en lease per maand", 0, { pre: "€", hint: "Persoonlijke lening, autolening, private lease" }),
+    bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet, ook als je hem niet gebruikt" }),
+    bigMore([bigSel("hypo", "label", "Energielabel van het huis", [["none", "C of lager / weet ik niet"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none")])
+  ] : [
+    hypoModeSeg(),
+    bigNum("hypo", "prijs", "Wat kost het huis?", 375000, { pre: "€" }),
+    bigNum("hypo", "eigen", "Eigen geld", 25000, { pre: "€" }),
+    bigNum("hypo", "ink", "Je bruto jaarinkomen", 0, { pre: "€", hint: "Om te zien of je genoeg kunt lenen" }),
+    bigNum("hypo", "rente", "Rente", 3.9, { suf: "%", max: 20 }),
+    bigMore([
+      bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€" }),
+      bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€" }),
+      bigNum("hypo", "lening", "Leningen en lease p/m", 0, { pre: "€" }),
+      bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet" }),
+      bigSel("hypo", "vast", "Rente vast", [["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"]], "lang"),
+      bigSel("hypo", "label", "Energielabel", [["none", "C of lager"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
+      bigNum("hypo", "kk", "Kosten koper", 12000, { pre: "€", hint: "Belasting, notaris, taxatie en advies" }),
+      bigNum("hypo", "jaar", "Looptijd", 30, { suf: "jaar", max: 40 }),
+      bigNum("hypo", "woon", "Energie, VvE en gemeente", 300, { pre: "€", suf: "p/m" }),
+      bigNum("hypo", "huur", "Huur die dan stopt", 0, { pre: "€", suf: "p/m" }),
+      bigNum("hypo", "aftrek", "Renteaftrek", 37, { suf: "%", max: 50 }),
+      bigMonth("hypo", "start", "Vanaf", 6),
+      bigSeg("hypo", "vorm", [["ann", "Annuïteit"], ["lin", "Lineair"]], "ann", "Soort hypotheek")
+    ])
   ],
   auto: () => [
-    bigNum("auto", "prijs", "Prijs van de auto", 25000, { pre: "€" }),
+    bigNum("auto", "prijs", "Wat kost de auto?", 25000, { pre: "€" }),
+    bigNum("auto", "lease", "Of lease per maand", 450, { pre: "€" }),
     bigNum("auto", "jaar", "Hoe lang rijd je erin?", 5, { suf: "jaar", max: 15 }),
-    bigNum("auto", "rest", "Waard na die tijd", 40, { suf: "%", max: 100, hint: "Van de nieuwprijs; vaak 35 tot 50% na 5 jaar" }),
-    bigNum("auto", "brand", "Brandstof of laden", 150, { pre: "€", suf: "p/m" }),
-    bigNum("auto", "verz", "Verzekering", 80, { pre: "€", suf: "p/m" }),
-    bigNum("auto", "mrb", "Wegenbelasting", 60, { pre: "€", suf: "p/m" }),
-    bigNum("auto", "onder", "Onderhoud en banden", 50, { pre: "€", suf: "p/m" }),
-    bigNum("auto", "aanbet", "Lenen: eigen geld vooraf", 5000, { pre: "€" }),
-    bigNum("auto", "rente", "Lenen: rente", 7.9, { suf: "%", max: 30 }),
-    bigNum("auto", "lease", "Private lease per maand", 450, { pre: "€", hint: "Meestal inclusief verzekering, belasting en onderhoud" }),
-    bigMonth("auto", "start", "Vanaf", 1)
+    bigMonth("auto", "start", "Vanaf", 1),
+    bigMore([
+      bigNum("auto", "brand", "Brandstof of laden", 150, { pre: "€", suf: "p/m" }),
+      bigNum("auto", "verz", "Verzekering", 80, { pre: "€", suf: "p/m" }),
+      bigNum("auto", "mrb", "Wegenbelasting", 60, { pre: "€", suf: "p/m" }),
+      bigNum("auto", "onder", "Onderhoud en banden", 50, { pre: "€", suf: "p/m" }),
+      bigNum("auto", "rest", "Waard na die tijd", 40, { suf: "%", max: 100 }),
+      bigNum("auto", "aanbet", "Lenen: eigen geld vooraf", 5000, { pre: "€" }),
+      bigNum("auto", "rente", "Lenen: rente", 7.9, { suf: "%", max: 30 })
+    ])
   ],
   uit: () => [
     bigText("uit", "naam", "Wat is het?", "Verbouwing"),
-    bigNum("uit", "bedrag", "Bedrag", 15000, { pre: "€" }),
+    bigNum("uit", "bedrag", "Hoeveel kost het?", 15000, { pre: "€" }),
     bigMonth("uit", "maand", "Wanneer?", 6),
     bigNum("uit", "gespaard", "Al apart gezet", 0, { pre: "€" }),
-    bigNum("uit", "rente", "Lenen: rente", 7.5, { suf: "%", max: 30 }),
-    bigNum("uit", "jaar", "Lenen: looptijd", 5, { suf: "jaar", max: 15 }),
-    bigNum("uit", "term", "Gespreid: termijnen", 12, { suf: "maanden", max: 60, wide: true, hint: "Zoals betalen in delen bij de winkel, zonder rente" })
+    bigMore([
+      bigNum("uit", "rente", "Lenen: rente", 7.5, { suf: "%", max: 30 }),
+      bigNum("uit", "jaar", "Lenen: looptijd", 5, { suf: "jaar", max: 15 }),
+      bigNum("uit", "term", "Gespreid: aantal maanden", 12, { suf: "mnd", max: 60 })
+    ])
   ]
 };
+function hypoMaxCalc() {
+  const s = bigIn("hypo"), ml = maxLoan(s);
+  if (!ml) return [el("div", { className: "big-hero" }, el("span", { textContent: "Hoeveel kun je lenen?" }), el("b", { textContent: "€ …" }), el("small", { textContent: "Vul je bruto jaarinkomen in." }))];
+  const L = ml.total, t = s.starter === "nee" ? 0.02 : 0, extra = 5000;
+  // what you can buy: the loan (at most the price) plus your own money, minus the costs of buying
+  let K = Math.max(0, (L + s.eigen - extra) / (1 + t)); const loanUsed = Math.min(L, K), kk = t * K + extra;
+  const r1k = n => Math.round(n / 1000) * 1000, bruto = loanUsed * annuity(1, s.rente, 360), aftrek = loanUsed * s.rente / 100 / 12 * (s.aftrek || 37) / 100;
+  const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Je kunt ongeveer lenen" }), el("b", { textContent: e0(r1k(L)) }),
+    el("small", { textContent: `tussen ${e0(Math.floor(L * 0.95 / 1000) * 1000)} en ${e0(Math.ceil(L * 1.05 / 1000) * 1000)}, afhankelijk van de geldverstrekker` }))];
+  out.push(el("div", { className: "big-stats" },
+    bigStat("Huis dat je kunt kopen", e0(Math.floor(K / 5000) * 5000), { sub: `met ${e0(s.eigen)} eigen geld; ${e0(kk)} gaat op aan kosten koper` }),
+    bigStat("Kost je dan per maand", e0(bruto - aftrek), { sub: `${e0(bruto)} bruto, min ongeveer ${e0(aftrek)} belastingvoordeel` })));
+  if (K < L - 500) out.push(el("p", { className: "big-warn", textContent: `Je eigen geld is te weinig voor de kosten koper (${e0(kk)}). Daardoor kun je maar een huis van ${e0(Math.floor(K / 5000) * 5000)} kopen.` }));
+  if (ml.debt > 0.5) out.push(el("p", { className: "big-say", textContent: `💳 Je schulden kosten je ongeveer ${e0(r1k(ml.debtCost))} leenruimte. Zonder schulden kon je ongeveer ${e0(r1k(L + ml.debtCost))} lenen.` }));
+  // what if: the rate a bit lower or higher, and alone
+  const alt = (o) => { const m = maxLoan(Object.assign({}, s, o)); return m ? r1k(m.total) : 0; };
+  const chips = el("div", { className: "big-chips" },
+    el("span", {}, `Bij ${String(Math.max(0.5, s.rente - 0.5)).replace(".", ",")}% rente: `, el("b", { textContent: e0(alt({ rente: Math.max(0.5, s.rente - 0.5) })) })),
+    el("span", {}, `Bij ${String(s.rente + 0.5).replace(".", ",")}% rente: `, el("b", { textContent: e0(alt({ rente: s.rente + 0.5 })) })),
+    s.ink2 > 0 ? el("span", {}, "Alleen jouw inkomen: ", el("b", { textContent: e0(alt({ ink2: 0 })) })) : null);
+  out.push(el("div", {}, el("p", { className: "big-q", style: "margin-bottom:6px", textContent: "En als…" }), chips));
+  const go = el("button", { type: "button", className: "primary", textContent: `Reken een huis van ${e0(Math.floor(K / 5000) * 5000)} door` });
+  go.onclick = () => { s.mode = "huis"; s.prijs = Math.floor(K / 5000) * 5000; s.kk = Math.round(kk); bigSave(); openBig("hypo"); };
+  out.push(el("div", { className: "big-act" }, go));
+  out.push(bigWhy([
+    el("p", { className: "big-note", textContent: `Van ${e0(ml.inc)} bruto mag ${(ml.q * 100).toFixed(1).replace(".", ",")}% naar je woonlasten: ${e0(ml.inc * ml.q / 12)} per maand. Dat percentage (de woonquote) hangt af van je inkomen en de rente.` }),
+    ml.debt > 0.5 ? el("p", { className: "big-note", textContent: `Daar gaat ${e0(ml.debt)} per maand af voor je schulden: je studieschuld telt zwaarder mee (× 1,25), leningen en lease met hun maandbedrag, en een limiet met 2% per maand. Er blijft ${e0(ml.perMonth)} per maand over.` }) : null,
+    el("p", { className: "big-note", textContent: `Dat bedrag wordt omgerekend naar een hypotheek over 30 jaar bij ${String(ml.toets).replace(".", ",")}% rente${s.vast === "kort" && s.rente < 5 ? " (bij een rentevaste periode korter dan 10 jaar wordt met minstens 5% gerekend)" : ""}${LABEL_EXTRA[s.label] ? `, plus ${e0(LABEL_EXTRA[s.label])} voor het energielabel` : ""}. Je leent nooit meer dan wat het huis waard is.` }),
+    el("p", { className: "big-note", textContent: "Een schatting volgens de Nibud-methode (2026), niet de officiële tabel. Leeftijd (AOW), een tijdelijk contract of zzp-inkomen en de geldverstrekker zelf kunnen het bedrag veranderen. Een adviseur rekent het precies uit." })].filter(Boolean)));
+  return out;
+}
 var BIG_CALC = {
   hypo: () => {
+    if (hypoMode() === "max") return hypoMaxCalc();
     const s = bigIn("hypo"), n = Math.max(1, Math.round(s.jaar * 12)), loan = Math.max(0, s.prijs + s.kk - s.eigen), lin = s.vorm === "lin", r = s.rente / 100 / 12, ann = annuity(loan, s.rente, n);
     let debt = loan, totR = 0, first = null; const yrs = [];
     for (let i = 0; i < n; i++) { const rent = debt * r, afl = lin ? loan / n : ann - rent; if (!first) first = { rent, afl }; totR += rent; debt -= afl; const y = Math.floor(i / 12); (yrs[y] = yrs[y] || { r: 0, a: 0 }); yrs[y].r += rent; yrs[y].a += afl; }
     const bruto = first ? first.rent + first.afl : 0, aftrek = first ? first.rent * s.aftrek / 100 : 0, netto = bruto - aftrek, totaal = netto + s.woon;
-    const out = [], ml = maxLoan(s);
+    const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Je huis kost je per maand ongeveer" }), el("b", { textContent: e0(totaal) }),
+      el("small", { textContent: `alles bij elkaar: hypotheek na belastingvoordeel en ${e0(s.woon)} voor energie, VvE en gemeente` }))];
+    // can you borrow it?
+    const ml = maxLoan(s);
     if (ml) {
-      const lo = Math.floor(ml.total * 0.95 / 1000) * 1000, hi = Math.ceil(ml.total * 1.05 / 1000) * 1000;
-      const fits = loan <= ml.total, buy = Math.max(0, Math.floor((ml.total + s.eigen - s.kk) / 1000) * 1000);
-      const use = el("button", { type: "button", className: "small", textContent: `Reken met een huis van ${e0(buy)}` });
-      use.onclick = () => { s.prijs = buy; const i = document.querySelector('#big-form input[data-k="prijs"]'); if (i) i.value = String(buy); bigCalc(); bigSave(); };
-      out.push(el("div", { className: "big-cap" + (fits ? " ok" : " no") },
-        el("span", { className: "big-cap-l", textContent: "Maximaal lenen, ongeveer" }),
-        el("b", { textContent: e0(Math.round(ml.total / 1000) * 1000) }),
-        el("small", { textContent: `tussen ${e0(lo)} en ${e0(hi)} · ${(ml.q * 100).toFixed(1).replace(".", ",")}% van ${e0(ml.inc)} mag naar je hypotheek (${e0(ml.perMonth)} per maand), getoetst op ${String(ml.toets).replace(".", ",")}% rente${LABEL_EXTRA[s.label] ? `, plus ${e0(LABEL_EXTRA[s.label])} voor het energielabel` : ""}` }),
-        el("p", { className: fits ? "big-note" : "big-warn", textContent: fits ? `✓ De ${e0(loan)} die je nodig hebt past hierbinnen; er is nog ongeveer ${e0(Math.round((ml.total - loan) / 1000) * 1000)} ruimte.` : `Je hebt ${e0(loan)} nodig: dat is ongeveer ${e0(Math.round((loan - ml.total) / 1000) * 1000)} meer dan je waarschijnlijk mag lenen.` }),
-        el("div", { className: "big-act" }, use)));
-    }
-    out.push(el("div", { className: "big-stats" },
-      bigStat("Woonlasten per maand", e0(totaal), { hero: true, sub: `${e0(netto)} netto hypotheek + ${e0(s.woon)} overige woonlasten${lin ? " · de eerste maand, daarna steeds lager" : ""}` }),
-      bigStat("Hypotheek", e0(loan)), bigStat("Bruto per maand", e0(bruto), { sub: `waarvan ${e0(first ? first.rent : 0)} rente` }),
-      bigStat("Renteaftrek terug", e0(aftrek), { cls: "in", sub: "per maand, geschat" }), bigStat(`Rente in ${s.jaar} jaar`, e0(totR))));
-    if (loan > s.prijs + 0.5) out.push(el("p", { className: "big-warn", textContent: `Je leent ${e0(loan - s.prijs)} meer dan de koopsom. Dat mag meestal niet: kosten koper betaal je uit eigen geld.` }));
-    if (s.eigen < s.kk) out.push(el("p", { className: "big-note", textContent: `Je hebt minstens ${e0(s.kk)} eigen geld nodig voor de kosten koper.` }));
-    // per year: what goes to interest and what pays off the loan
-    if (yrs.length && loan > 0) {
-      const W = 320, H = 96, bw = W / yrs.length, mx = Math.max(...yrs.map(y => y.r + y.a)) || 1, ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", `0 0 ${W} ${H + 14}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Per jaar: rente en aflossing");
-      const rect = (x, y, w, h, c) => { const e = document.createElementNS(ns, "rect"); Object.entries({ x, y, width: Math.max(0.5, w), height: Math.max(0, h), rx: Math.min(2, w / 3), fill: c }).forEach(([k, v]) => e.setAttribute(k, v)); svg.append(e); };
-      yrs.forEach((y, i) => { const ha = y.a / mx * H, hr = y.r / mx * H, x = i * bw + bw * 0.15, w = bw * 0.7; rect(x, H - ha, w, ha, "var(--accent)"); rect(x, H - ha - hr, w, hr, "#e0a23b"); });
-      [0, yrs.length - 1].forEach((i, j) => { const tx = document.createElementNS(ns, "text"); tx.setAttribute("x", j ? W : 0); tx.setAttribute("y", H + 12); tx.setAttribute("font-size", "10"); tx.setAttribute("fill", "currentColor"); tx.setAttribute("text-anchor", j ? "end" : "start"); tx.textContent = `jaar ${i + 1}`; svg.append(tx); });
-      out.push(el("div", { className: "big-chart" }, el("div", { className: "big-leg" }, el("span", {}, el("i", { style: "background:#e0a23b" }), "Rente"), el("span", {}, el("i", { style: "background:var(--accent)" }), "Aflossing"), el("span", { textContent: lin ? "Lineair: je lasten dalen elk jaar" : "Annuïteit: elke maand hetzelfde bruto bedrag" })), svg));
-    }
+      const fits = loan <= ml.total, can = Math.round(ml.total / 1000) * 1000, buy = Math.max(0, Math.floor((ml.total + s.eigen - s.kk) / 1000) * 1000);
+      const v = el("div", { className: "big-verdict " + (fits ? "ok" : "no") }, el("b", { textContent: fits ? "✓ Dit kun je waarschijnlijk lenen" : "✗ Waarschijnlijk te duur" }),
+        el("span", { textContent: `Je kunt ongeveer ${e0(can)} lenen; voor dit huis heb je ${e0(loan)} nodig.` }));
+      if (!fits || buy > s.prijs + 5000) { const u = el("button", { type: "button", className: "small", textContent: fits ? `Je kunt tot ongeveer ${e0(buy)} kijken` : `Reken met een huis van ${e0(buy)}` });
+        u.onclick = () => { s.prijs = buy; const i = document.querySelector('#big-form input[data-k="prijs"]'); if (i) i.value = String(buy); bigCalc(); bigSave(); }; v.append(u); }
+      out.push(v);
+    } else out.push(el("p", { className: "big-note", textContent: "Vul je bruto jaarinkomen in om te zien of je dit kunt lenen." }));
+    if (loan > s.prijs + 0.5) out.push(el("p", { className: "big-warn", textContent: `Let op: je leent ${e0(loan - s.prijs)} meer dan de koopsom. Kosten koper moet je meestal zelf betalen.` }));
     out.push(...[].concat(bigEffect("hypo", totaal, s.huur)));
-    out.push(el("p", { className: "big-note", textContent: "Het maximale bedrag is een schatting volgens de Nibud-methode van 2026, niet de officiële tabel. Je echte leenruimte hangt ook af van je leeftijd, schulden, vast contract en de geldverstrekker. Gebruik het om mee te rekenen; een adviseur rekent het precies uit." }));
     out.push(bigActions("hypo", () => ({ plans: [
       { name: "🏠 Woonlasten koophuis", amount: Math.round(totaal), kind: "out", month: s.start, repeat: "monthly", until: addMonths(s.start, n - 1) },
       ...(s.huur > 0 ? [{ name: "🏠 Huur stopt", amount: Math.round(s.huur), kind: "in", month: s.start, repeat: "monthly" }] : []),
       ...(s.eigen > 0 ? [{ name: "🏠 Eigen geld en kosten koper", amount: Math.round(s.eigen), kind: "out", month: s.start, repeat: "once" }] : [])] }), "Je huis"));
+    // the details, for who wants them
+    const why = [el("div", { className: "big-stats" },
+      bigStat("Hypotheek", e0(loan), { sub: `koopsom + ${e0(s.kk)} kosten koper − eigen geld` }), bigStat("Bruto per maand", e0(bruto), { sub: `waarvan ${e0(first ? first.rent : 0)} rente` }),
+      bigStat("Belastingvoordeel", e0(aftrek), { cls: "in", sub: `per maand, ${s.aftrek}% van de rente` }), bigStat(`Rente in ${s.jaar} jaar`, e0(totR)))];
+    if (ml) why.push(el("p", { className: "big-note", textContent: `Leenbedrag: ${(ml.q * 100).toFixed(1).replace(".", ",")}% van ${e0(ml.inc)} mag naar je hypotheek (${e0(ml.perMonth)} per maand), getoetst op ${String(ml.toets).replace(".", ",")}% rente over 30 jaar${LABEL_EXTRA[s.label] ? `, plus ${e0(LABEL_EXTRA[s.label])} voor het energielabel` : ""}. Een schatting volgens de Nibud-methode, niet de officiële tabel.` }));
+    if (yrs.length && loan > 0) {
+      const W = 320, H = 80, bw = W / yrs.length, mx = Math.max(...yrs.map(y => y.r + y.a)) || 1, ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Per jaar: rente en aflossing");
+      const rect = (x, y, w, h, c) => { const e = document.createElementNS(ns, "rect"); Object.entries({ x, y, width: Math.max(0.5, w), height: Math.max(0, h), rx: Math.min(2, w / 3), fill: c }).forEach(([k, v]) => e.setAttribute(k, v)); svg.append(e); };
+      yrs.forEach((y, i) => { const ha = y.a / mx * H, hr = y.r / mx * H, x = i * bw + bw * 0.15, w = bw * 0.7; rect(x, H - ha, w, ha, "var(--accent)"); rect(x, H - ha - hr, w, hr, "#e0a23b"); });
+      why.push(el("div", { className: "big-chart" }, el("div", { className: "big-leg" }, el("span", {}, el("i", { style: "background:#e0a23b" }), "Rente"), el("span", {}, el("i", { style: "background:var(--accent)" }), "Aflossing"), el("span", { textContent: `per jaar, jaar 1 – ${yrs.length}` })), svg));
+    }
+    why.push(el("p", { className: "big-note", textContent: "Je echte leenruimte hangt ook af van je leeftijd, schulden, contract en de geldverstrekker. Gebruik dit om mee te rekenen; een adviseur rekent het precies uit." }));
+    out.push(bigWhy(why));
     return out;
   },
   auto: () => {
     const s = bigIn("auto"), n = Math.max(1, Math.round(s.jaar * 12)), restw = s.prijs * s.rest / 100, run = s.brand + s.verz + s.mrb + s.onder;
     const P = Math.max(0, s.prijs - s.aanbet), lm = annuity(P, s.rente, n), aanbet = Math.min(s.aanbet, s.prijs);
     const F = {
-      cash: { name: "Contant", pre: s.prijs, pm: run, tot: s.prijs - restw + run * n, extra: 0 },
+      cash: { name: "Contant kopen", pre: s.prijs, pm: run, tot: s.prijs - restw + run * n, extra: 0 },
       loan: { name: "Lenen", pre: aanbet, pm: lm + run, tot: aanbet + lm * n - restw + run * n, extra: lm * n - P },
       lease: { name: "Private lease", pre: 0, pm: s.lease + s.brand, tot: (s.lease + s.brand) * n, extra: 0 }
-    }, keys = ["cash", "loan", "lease"], best = keys.reduce((b, k, i) => F[k].tot < F[keys[b]].tot ? i : b, 0);
-    const st = bigIn("auto"); if (!keys.includes(st.keuze)) st.keuze = keys[best];
+    }, keys = ["cash", "loan", "lease"], best = keys.reduce((b, k) => F[k].tot < F[b].tot ? k : b, "cash");
+    const st = bigIn("auto"); if (!keys.includes(st.keuze)) st.keuze = best;
+    const out = [el("p", { className: "big-q", textContent: "Wat kost het je echt per maand?" }),
+      bigChoice("auto", "keuze", keys.map(k => ({ k, name: F[k].name, big: e0(F[k].tot / n), small: k === "lease" ? "alles inbegrepen" : k === "cash" ? `eerst ${e0(s.prijs)} betalen` : `${e0(aanbet)} vooraf, dan lenen`, best: k === best ? "Goedkoopst" : "" })), best)];
     const c = F[st.keuze];
-    const out = [bigTable(keys.map(k => F[k].name), [
-      ["Vooraf", ...keys.map(k => e0(F[k].pre))],
-      ["Per maand betalen", ...keys.map(k => e0(F[k].pm))],
-      ["Rente", ...keys.map(k => F[k].extra > 0.5 ? e0(F[k].extra) : "–")],
-      ["Auto is daarna waard", ...keys.map(k => k === "lease" ? "–" : e0(restw))],
-      ["Echte kosten per maand", ...keys.map(k => e0(F[k].tot / n))]], best),
-      el("p", { className: "big-note", textContent: `Echte kosten = alles wat je in ${s.jaar} jaar betaalt, min wat de auto daarna nog waard is. Bij lease ben je geen eigenaar; bij kopen houd je de auto.` }),
-      el("div", { className: "big-f" }, el("span", { textContent: "Welke zet je in je planning?" }), bigSeg("auto", "keuze", keys.map(k => [k, F[k].name]), keys[best], "Welke vorm")),
-      ...[].concat(bigEffect("auto", c.pm))];
-    if (st.keuze === "cash" && s.prijs > 0) out.push(el("p", { className: "big-note", textContent: `In ${monthLabel(s.start)} gaat er ${e0(s.prijs)} van je spaargeld af.` }));
+    out.push(el("p", { className: "big-say", textContent: st.keuze === "cash" ? `Je betaalt ${e0(s.prijs)} in één keer, daarna ${e0(c.pm)} per maand om te rijden. Na ${s.jaar} jaar is de auto nog ongeveer ${e0(restw)} waard.`
+      : st.keuze === "loan" ? `Je betaalt ${e0(aanbet)} vooraf en daarna ${e0(c.pm)} per maand (lening en rijden). De lening kost ${e0(c.extra)} rente.`
+      : `Je betaalt ${e0(c.pm)} per maand (lease en brandstof). Na ${s.jaar} jaar lever je de auto in.` }));
+    out.push(...[].concat(bigEffect("auto", c.pm)));
     out.push(bigActions("auto", () => {
       const until = addMonths(s.start, n - 1), l = [];
       if (st.keuze === "cash") { l.push({ name: "🚗 Auto kopen", amount: Math.round(s.prijs), kind: "out", month: s.start, repeat: "once" }); if (run > 0) l.push({ name: "🚗 Rijkosten", amount: Math.round(run), kind: "out", month: s.start, repeat: "monthly", until }); }
@@ -5895,33 +5984,37 @@ var BIG_CALC = {
       else l.push({ name: "🚗 Private lease en brandstof", amount: Math.round(s.lease + s.brand), kind: "out", month: s.start, repeat: "monthly", until });
       return { plans: l };
     }, "Je auto"));
+    out.push(bigWhy([bigTable(keys.map(k => F[k].name), [
+      ["Vooraf", ...keys.map(k => e0(F[k].pre))],
+      ["Per maand betalen", ...keys.map(k => e0(F[k].pm))],
+      ["Rente", ...keys.map(k => F[k].extra > 0.5 ? e0(F[k].extra) : "–")],
+      ["Daarna nog waard", ...keys.map(k => k === "lease" ? "–" : e0(restw))],
+      ["Echt per maand", ...keys.map(k => e0(F[k].tot / n))]], keys.indexOf(best)),
+      el("p", { className: "big-note", textContent: `"Echt per maand" is alles wat je in ${s.jaar} jaar betaalt, min wat de auto daarna nog waard is, gedeeld door ${n} maanden. Rijkosten: ${e0(run)} per maand (brandstof, verzekering, belasting, onderhoud); pas ze aan onder Meer instellen.` })]));
     return out;
   },
   uit: () => {
     const s = bigIn("uit"), now = ymNow(), need = Math.max(0, s.bedrag - s.gespaard), nSave = Math.max(1, monthsBetween(now, s.maand)), nL = Math.max(1, Math.round(s.jaar * 12)), nT = Math.max(1, Math.round(s.term));
-    const lm = annuity(need, s.rente, nL);
+    const lm = annuity(need, s.rente, nL), name = s.naam || "Grote uitgave";
     const F = {
-      now: { name: "Ineens", pm: 0, extra: 0, when: monthLabel(s.maand) },
-      save: { name: "Eerst sparen", pm: need / nSave, extra: 0, when: `${nSave} mnd vooraf` },
-      loan: { name: "Lenen", pm: lm, extra: lm * nL - need, when: `${nL} mnd achteraf` },
-      split: { name: "Gespreid", pm: need / nT, extra: 0, when: `${nT} mnd achteraf` }
-    }, keys = ["now", "save", "loan", "split"];
+      save: { name: "Eerst sparen", pm: need / nSave, extra: 0, small: `${nSave} maanden, geen rente` },
+      now: { name: "Ineens betalen", pm: 0, extra: 0, small: `in ${monthLabel(s.maand)}` },
+      split: { name: "Gespreid", pm: need / nT, extra: 0, small: `${nT} maanden achteraf` },
+      loan: { name: "Lenen", pm: lm, extra: lm * nL - need, small: `${nL} maanden, ${e0(lm * nL - need)} rente` }
+    }, keys = ["save", "now", "split", "loan"];
     const st = bigIn("uit"); if (!keys.includes(st.keuze)) st.keuze = "save";
-    const c = F[st.keuze], name = s.naam || "Grote uitgave";
-    const out = [bigTable(keys.map(k => F[k].name), [
-      ["Wanneer", ...keys.map(k => F[k].when)],
-      ["Per maand", ...keys.map(k => F[k].pm > 0.5 ? e0(F[k].pm) : "–")],
-      ["Extra kosten", ...keys.map(k => F[k].extra > 0.5 ? e0(F[k].extra) : "–")],
-      ["Totaal", ...keys.map(k => e0(s.gespaard + need + F[k].extra))]], -1),
-      el("div", { className: "big-f" }, el("span", { textContent: "Hoe wil je het doen?" }), bigSeg("uit", "keuze", keys.map(k => [k, F[k].name]), "save", "Hoe betaal je"))];
-    // can your savings take it, in that month?
+    const c = F[st.keuze];
+    const out = [el("p", { className: "big-q", textContent: "Hoe wil je het betalen?" }),
+      bigChoice("uit", "keuze", keys.map(k => ({ k, name: F[k].name, big: k === "now" ? e0(need) : e0(F[k].pm) + " p/m", small: F[k].small, best: k === "save" ? "Goedkoopst" : "" })), "save")];
     if (st.keuze === "now") {
       try { if (txs.length) { const keepP = plans.slice(); plans = plans.filter(p => p.big !== "uit"); let rows; try { rows = project(planModel(), normScenario()); } finally { plans = keepP; }
-        const r = rows.find(x => x.m === s.maand); if (r) out.push(el("p", { className: r.spaar - need < 0 ? "big-warn" : "big-note", textContent: r.spaar - need < 0 ? `In ${monthLabel(s.maand)} heb je naar verwachting ${e0(r.spaar)} op je rekening. Je komt ${e0(need - r.spaar)} tekort.` : `In ${monthLabel(s.maand)} heb je naar verwachting ${e0(r.spaar)}; daarna nog ${e0(r.spaar - need)}.` })); } } catch (e) { }
-    } else out.push(...[].concat(bigEffect("uit", c.pm)));
-    if (st.keuze === "save") out.push(el("p", { className: "big-note", textContent: `Je krijgt een spaardoel "${name}" van ${e0(s.bedrag)} voor ${monthLabel(s.maand)}. Sparen kost niets extra.` }));
-    if (st.keuze === "loan") out.push(el("p", { className: "big-note", textContent: `Lenen kost ${e0(c.extra)} aan rente. Let op: lenen kost geld.` }));
-    if (st.keuze === "split") out.push(el("p", { className: "big-note", textContent: "Gespreid betalen is vaak zonder rente, maar te laat betalen kost extra. Lees de voorwaarden." }));
+        const r = rows.find(x => x.m === s.maand); if (r) out.push(el("p", { className: r.spaar - need < 0 ? "big-warn" : "big-say", textContent: r.spaar - need < 0 ? `In ${monthLabel(s.maand)} heb je naar verwachting ${e0(r.spaar)}. Je komt ${e0(need - r.spaar)} tekort.` : `✓ In ${monthLabel(s.maand)} heb je naar verwachting ${e0(r.spaar)}; daarna nog ${e0(r.spaar - need)}.` })); } } catch (e) { }
+    } else {
+      out.push(el("p", { className: "big-say", textContent: st.keuze === "save" ? `Zet ${nSave} maanden lang ${e0(c.pm)} opzij, dan heb je in ${monthLabel(s.maand)} genoeg. Je krijgt er een spaardoel voor.`
+        : st.keuze === "loan" ? `Je betaalt ${nL} maanden ${e0(c.pm)}. In totaal ${e0(need + c.extra)}: ${e0(c.extra)} meer dan de prijs.`
+        : `Je betaalt ${nT} maanden ${e0(c.pm)}, zonder rente. Betaal op tijd: te laat kost vaak extra.` }));
+      out.push(...[].concat(bigEffect("uit", c.pm)));
+    }
     out.push(bigActions("uit", () => {
       const p = "💳 " + name;
       if (st.keuze === "save") return { goals: [{ name, amount: Math.round(s.bedrag), month: s.maand, saved: Math.round(s.gespaard) }] };
@@ -5932,12 +6025,16 @@ var BIG_CALC = {
     return out;
   }
 };
-function bigCalc() { const box = $("big-out"); if (!box || !bigTool) return; try { box.replaceChildren(...BIG_CALC[bigTool]()); } catch (e) { console.error(e); } try { renderBigTiles(); } catch (e) { } }
+function bigCalc() { const box = $("big-out"); if (!box || !bigTool) return; try { box.replaceChildren(...BIG_CALC[bigTool]()); } catch (e) { console.error(e); }
+  // on a phone the answer sits below the questions: a bar at the bottom shows it and takes you there
+  try { const h = box.querySelector(".big-hero"), pk = $("big-peek"), c = box.querySelector('.big-c[aria-checked="true"]');
+    const txt = h ? `${h.querySelector("span").textContent} ${h.querySelector("b").textContent}` : c ? `${c.querySelector(".big-c-n").textContent}: ${c.querySelector("b").textContent}` : "";
+    pk.hidden = !txt || txt.includes("…"); pk.replaceChildren(el("span", { textContent: txt }), el("span", { "aria-hidden": "true", textContent: "↓" })); pk.onclick = () => box.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); } catch (e) { } try { renderBigTiles(); } catch (e) { } }
 function openBig(t) {
   const d = $("big-dlg"); if (!d || !BIG_TOOLS[t]) return; bigTool = t;
   const [ic, name] = BIG_TOOLS[t];
   $("big-h").textContent = `${ic} ${name}`;
-  $("big-sub").textContent = t === "hypo" ? "Reken uit wat een koophuis je per maand kost, en wat er dan nog overblijft." : t === "auto" ? "Vergelijk contant kopen, lenen en private lease: wat betaal je per maand, en wat kost het echt?" : "Ineens betalen, eerst sparen, lenen of gespreid: zie wat elke manier per maand doet.";
+  $("big-sub").textContent = t === "hypo" ? (hypoMode() === "max" ? "Reken uit hoeveel je ongeveer kunt lenen met je inkomen, de rente en je schulden." : "Reken uit wat een koophuis je per maand kost, en wat er dan nog overblijft.") : t === "auto" ? "Vergelijk contant kopen, lenen en private lease: wat betaal je per maand, en wat kost het echt?" : "Ineens betalen, eerst sparen, lenen of gespreid: zie wat elke manier per maand doet.";
   $("big-form").replaceChildren(...BIG_FORM[t]());
   bigCalc(); if (!d.open) d.showModal(); d.scrollTop = 0;
 }
@@ -6222,12 +6319,13 @@ function renderSimplePlan(model, parts, rows) {
     ...rows.map(r => el("option", { value: r.m, textContent: monthLabel(r.m) + (r.m === ymNow() ? " (nu)" : "") + (planEdits[r.m] && Object.keys(planEdits[r.m]).length ? " ✎" : "") })));
   sel.value = M;
   const keys = ["*", ...rows.map(r => r.m)], at = keys.indexOf(M);
-  const step = d => { spMonth = keys[Math.max(0, Math.min(keys.length - 1, at + d))]; renderSimplePlan(model, parts, rows); };
+  const spGo = m => { spMonth = m; const j = rows.findIndex(r => r.m === m); if (j >= 0) nmIdx = j; try { renderYearChart(rows); } catch (e) { } renderSimplePlan(model, parts, rows); };
+  const step = d => spGo(keys[Math.max(0, Math.min(keys.length - 1, at + d))]);
   const prev = el("button", { type: "button", className: "quiet small", textContent: "‹", "aria-label": "Vorige maand" }), next = el("button", { type: "button", className: "quiet small", textContent: "›", "aria-label": "Volgende maand" });
   prev.disabled = at <= 0; next.disabled = at >= keys.length - 1; prev.onclick = () => step(-1); next.onclick = () => step(1);
-  sel.onchange = () => { spMonth = sel.value; renderSimplePlan(model, parts, rows); };
+  sel.onchange = () => spGo(sel.value);
   box.append(el("div", { className: "sp-nav" }, prev, sel, next));
-  box.append(el("p", { className: "small muted sp-note", textContent: one ? `Alleen voor ${mName}. Wat je hier invult, gaat in die maand voor op je gewone bedragen.` : "Dit geldt voor elke maand. Wil je één maand anders? Kies hierboven die maand." }));
+  box.append(el("p", { className: "small muted sp-note", textContent: one ? `Alleen voor ${mName} (de gemarkeerde staaf in de grafiek). Wat je hier invult, gaat in die maand voor op je gewone bedragen.` : "Dit geldt voor elke maand. Wil je één maand anders? Tik op die maand in de grafiek, of kies hem hierboven." }));
   const setVal = (key, v) => {
     const t = planEdits[M] = planEdits[M] || {};
     if (v == null) delete t[key]; else t[key] = Math.max(0, Math.round(v * 100) / 100);
@@ -6378,6 +6476,8 @@ $("yt-reset").onclick = () => { const keep = JSON.parse(JSON.stringify(planEdits
 const MONTH_COLS = ["#4f86e8", "#8a78ee", "#36b98a", "#25ada8", "#76bd45", "#efb02c", "#f08a34", "#ec6656", "#d8893a", "#c0623a", "#a0589c", "#3c68cc"];
 function renderYearChart(rows) {
   const box = $("yp-chart"); box.replaceChildren();
+  // which month is lit: in Simpel the month you have open in Maand voor maand (none for "Elke maand"), in Complex the month of the table
+  const hiIdx = planViewTable() ? nmIdx : (spMonth === "*" ? -1 : rows.findIndex(x => x.m === spMonth));
   const W = 1080, H = 250, L = 70, R = 16, T = 26, B = 30;
   const pos = r => Math.max(0, r.spaar) + r.beleg + r.bezit, neg = r => r.schuld + Math.max(0, -r.spaar);
   let hi = Math.max(1, ...rows.map(pos)), lo = -Math.max(0, ...rows.map(neg));
@@ -6419,7 +6519,7 @@ function renderYearChart(rows) {
   const feas = goalFeasibility();
   rows.forEach((r, i) => {
     const g = S("g", { class: "yp-bar" });
-    if (i === nmIdx) g.append(S("rect", { x: cx(i) - slot / 2 + 4, y: 6, width: slot - 8, height: H - 12, rx: 12, fill: "var(--accent)", "fill-opacity": 0.07, stroke: "var(--accent)", "stroke-opacity": 0.25 }));
+    if (i === hiIdx) g.append(S("rect", { x: cx(i) - slot / 2 + 4, y: 6, width: slot - 8, height: H - 12, rx: 12, fill: "var(--accent)", "fill-opacity": 0.07, stroke: "var(--accent)", "stroke-opacity": 0.25 }));
     const parts = [[Math.max(0, r.spaar), `url(#${gid}m${r.m.slice(5)})`], [r.beleg, `url(#${gid}1)`], [r.bezit, `url(#${gid}2)`]];
     const lvl = pos(r) / maxPos, x0 = cx(i) - bw / 2, topY = y_(pos(r)), botY = y_(0), hBar = Math.max(0, botY - topY);
     // a golden glow behind the tallest bars
@@ -6462,13 +6562,18 @@ function renderYearChart(rows) {
     const isBest = i === best && lvl >= 0.999 && rows.length > 1;
     g.append(S("text", { x: cx(i), y: y_(Math.max(0, base)) - 7, "text-anchor": "middle", class: "bar-val" + (lvl >= 0.75 ? " yp-hi" : "") + (isBest ? " yp-best" : "") }, (isBest ? "★ " : "") + eur0.format(r.vermogen)));
     const [yy, mm] = r.m.split("-");
-    g.append(S("text", { x: cx(i), y: H - 8, "text-anchor": "middle", "font-weight": i === nmIdx ? "700" : "400" }, MONTHS[+mm - 1].slice(0, 3) + (mm === "01" || i === 0 ? " '" + yy.slice(2) : "")));
+    g.append(S("text", { x: cx(i), y: H - 8, "text-anchor": "middle", "font-weight": i === hiIdx ? "700" : "400" }, MONTHS[+mm - 1].slice(0, 3) + (mm === "01" || i === 0 ? " '" + yy.slice(2) : "")));
     goals.filter(gl => gl.month === r.m).forEach(gl => { const f = feas.get(gl), ok = f && f.short <= 0, x = cx(i) + bw / 2 + 6, y = y_(Math.max(0, base)) + 8;
       const dm = S("path", { d: `M${x},${y - 7}L${x + 7},${y}L${x},${y + 7}L${x - 7},${y}Z`, fill: "var(--dawn)", stroke: ok ? "var(--in)" : "var(--out)", "stroke-width": 2 });
       dm.append(S("title", {}, `${gl.name}: ${fmt(gl.amount)} — ${ok ? "haalbaar" : `nog ${fmt(f ? f.short : gl.amount)} te kort`}`)); g.append(dm); });
     g.append(S("rect", { x: cx(i) - slot / 2, y: 0, width: slot, height: H, fill: "transparent" }));
     g.style.cursor = "pointer";
-    g.addEventListener("click", () => { nmIdx = i; const m = planHorizon()[i]; if (m) spMonth = m; renderPlanning(); });
+    g.addEventListener("click", () => {
+      const m = r.m;
+      if (!planViewTable() && spMonth === m) { spMonth = "*"; renderPlanning(); return; } // tap the lit month again: back to every month
+      nmIdx = i; spMonth = m; renderPlanning();
+      if (!planViewTable()) { const c = $("sp-card"); if (c) { c.classList.remove("sp-flash"); void c.offsetWidth; c.classList.add("sp-flash"); const rr = c.getBoundingClientRect(); if (rr.top > innerHeight * 0.6 || rr.top < 0) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); } }
+    });
     g.append(S("title", {}, `${monthLabel(r.m)}\nOp je rekening: ${money(r.spaar)}` + (r.beleg ? `\nBeleggingen: ${money(r.beleg)}` : "") + (r.bezit ? `\nBezit: ${money(r.bezit)}` : "") + (r.schuld ? `\nSchulden: −${fmt(r.schuld)}` : "") + `\nVermogen: ${money(r.vermogen)}\nOver die maand: ${signed(r.net)}`));
     svg.append(g);
   });
