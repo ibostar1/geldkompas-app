@@ -1444,7 +1444,6 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
 
 /* the iPhone app: Handmatig only, so the mode choice and the AI parts are not shown */
-.gk-app section[aria-labelledby="set-test-h"] { display: none !important }
 /* ---------- Handmatig: entering everything yourself ---------- */
 .man-panel { display: grid; gap: 16px }
 .man-go { display: flex; flex-wrap: wrap; gap: 8px }
@@ -9406,6 +9405,10 @@ function setWhatIf(on) {
   showToast(on ? "Wat-als staat aan: je keuzes tellen weer mee in de planning." : "Wat-als staat uit. Je keuzes blijven bewaard; zet het aan bij Instellingen.");
 }
 // ---------- the test version: on and off, each time with a fresh start of the page ----------
+if (GK_APP) { // in the app there is no Claude account: say where things stay
+  const tp = document.querySelector('#view-instellingen section[data-set="test"] .card-head p'); if (tp) tp.textContent = "Bekijk de app met een heel jaar aan verzonnen gegevens, en probeer alles uit: invoeren, plannen, rekenhulpen. Je echte gegevens blijven apart en worden niet aangeraakt. Zet het weer uit om terug te gaan naar je eigen gegevens.";
+  const bt = $("test-banner").querySelector(":scope > span"); if (bt) bt.lastChild.textContent = "Je bekijkt een jaar aan verzonnen gegevens. Je echte gegevens worden niet aangeraakt.";
+}
 $("test-on").checked = testMode; $("test-tools").hidden = !testMode; $("test-banner").hidden = !testMode;
 $("test-sub").textContent = testMode ? "Aan: je bekijkt verzonnen gegevens" : "Uit: je ziet je eigen gegevens";
 if (testMode) document.documentElement.setAttribute("data-test", "");
