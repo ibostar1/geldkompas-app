@@ -1468,6 +1468,14 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 .big-in input.bad { color: var(--out) }
 .big-in i { font-style: normal; color: var(--muted); font-size: 0.85rem }
 .big-seg { grid-column: 1 / -1 }
+.big-fh { font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--line) }
+.big-fh:first-child { border-top: 0; padding-top: 0 }
+.big-cap { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line) }
+.big-cap.ok { border-color: color-mix(in srgb, var(--in) 40%, transparent) } .big-cap.no { border-color: color-mix(in srgb, var(--out) 40%, transparent) }
+.big-cap-l { font-size: 0.75rem; color: var(--muted) }
+.big-cap > b { font-family: var(--num-font); font-variant-numeric: tabular-nums; font-size: 1.6rem }
+.big-cap > small { color: var(--muted); font-size: 0.74rem; line-height: 1.35 }
+.big-cap .big-act { justify-content: flex-start }
 .big-out { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); min-width: 0 }
 .big-out > * { min-width: 0 }
 .big-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px }
@@ -5699,6 +5707,31 @@ function bigMonth(t, k, label, ahead = 1) {
   sel.value = st[k]; sel.onchange = () => { st[k] = sel.value; bigCalc(); bigSave(); };
   return el("label", { className: "big-f" }, el("span", { textContent: label }), sel);
 }
+function bigHead(t) { return el("div", { className: "big-fh wide", textContent: t }); }
+function bigSel(t, k, label, opts, def, hint) {
+  const st = bigIn(t); if (!opts.some(o => o[0] === st[k])) st[k] = def;
+  const sel = el("select", { "aria-label": label }); opts.forEach(([v, l]) => sel.append(el("option", { value: v, textContent: l }))); sel.value = st[k];
+  sel.onchange = () => { st[k] = sel.value; bigCalc(); bigSave(); };
+  return el("label", { className: "big-f" }, el("span", { textContent: label }), sel, hint ? el("small", { className: "muted", textContent: hint }) : null);
+}
+// ---- how much can you borrow? An estimate after the Nibud method (2026): a share of your gross income may go to the mortgage,
+// that share (the woonquote) rises with income and with the test rate; the loan is a 30-year annuity at that test rate.
+// Calibrated on published 2026 figures (e.g. €50.000 → 22,6% at 4%, 24,6% at 5%); not the official table, so shown as an estimate.
+var WQ_PTS = [[20000, 17.0], [25000, 18.5], [30000, 20.0], [35000, 21.0], [40000, 21.8], [50000, 22.6], [60000, 23.4], [70000, 24.3], [80000, 25.2], [100000, 26.6], [125000, 27.8], [150000, 28.6]];
+function woonquote(inc, rente) {
+  let q = WQ_PTS[0][1];
+  if (inc >= WQ_PTS[WQ_PTS.length - 1][0]) q = WQ_PTS[WQ_PTS.length - 1][1];
+  else for (let i = 1; i < WQ_PTS.length; i++) if (inc <= WQ_PTS[i][0]) { const [a, qa] = WQ_PTS[i - 1], [b, qb] = WQ_PTS[i]; q = inc <= a ? qa : qa + (qb - qa) * (inc - a) / (b - a); break; }
+  return Math.max(12, Math.min(36, q + 2.0 * (rente - 4))) / 100;
+}
+var LABEL_EXTRA = { none: 0, ab: 10000, ap: 20000, app: 30000 };
+function maxLoan(s) {
+  const inc = (s.ink || 0) + (s.ink2 || 0); if (inc <= 0) return null;
+  const toets = s.vast === "kort" ? Math.max(5, s.rente) : s.rente, q = woonquote(inc, toets);
+  const perMonth = Math.max(0, inc * q / 12 - (s.duo || 0) * 1.25), pay1 = annuity(1, toets, 360);
+  const base = pay1 > 0 ? perMonth / pay1 : 0;
+  return { base, total: base + (LABEL_EXTRA[s.label] || 0), q, toets, perMonth, inc };
+}
 function bigStat(label, v, opt = {}) { return el("div", { className: "big-stat" + (opt.hero ? " hero" : "") }, el("span", { textContent: label }), el("b", { className: opt.cls || "", textContent: v }), opt.sub ? el("small", { textContent: opt.sub }) : null); }
 // what this does to what you have left each month
 function bigEffect(t, perMonth, gain = 0) {
@@ -5739,6 +5772,13 @@ function bigTable(cols, rows, best) {
 }
 var BIG_FORM = {
   hypo: () => [
+    bigHead("Wat kun je lenen?"),
+    bigNum("hypo", "ink", "Bruto jaarinkomen", 0, { pre: "€", hint: "Inclusief vakantiegeld; laat 0 als je dit wilt overslaan" }),
+    bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€", hint: "Telt volledig mee" }),
+    bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€", hint: "Het wettelijke maandbedrag bij DUO" }),
+    bigSel("hypo", "vast", "Rente vast", [["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"]], "lang", "Korter: er wordt gerekend met minstens 5%"),
+    bigSel("hypo", "label", "Energielabel", [["none", "C of lager"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
+    bigHead("Het huis"),
     bigNum("hypo", "prijs", "Koopsom", 375000, { pre: "€" }),
     bigNum("hypo", "eigen", "Eigen geld", 25000, { pre: "€", hint: "Spaargeld dat je erin stopt" }),
     bigNum("hypo", "kk", "Kosten koper", 12000, { pre: "€", hint: "Ca. 2% overdrachtsbelasting (starters vaak 0%) plus notaris, taxatie en advies" }),
@@ -5779,10 +5819,23 @@ var BIG_CALC = {
     let debt = loan, totR = 0, first = null; const yrs = [];
     for (let i = 0; i < n; i++) { const rent = debt * r, afl = lin ? loan / n : ann - rent; if (!first) first = { rent, afl }; totR += rent; debt -= afl; const y = Math.floor(i / 12); (yrs[y] = yrs[y] || { r: 0, a: 0 }); yrs[y].r += rent; yrs[y].a += afl; }
     const bruto = first ? first.rent + first.afl : 0, aftrek = first ? first.rent * s.aftrek / 100 : 0, netto = bruto - aftrek, totaal = netto + s.woon;
-    const out = [el("div", { className: "big-stats" },
+    const out = [], ml = maxLoan(s);
+    if (ml) {
+      const lo = Math.floor(ml.total * 0.95 / 1000) * 1000, hi = Math.ceil(ml.total * 1.05 / 1000) * 1000;
+      const fits = loan <= ml.total, buy = Math.max(0, Math.floor((ml.total + s.eigen - s.kk) / 1000) * 1000);
+      const use = el("button", { type: "button", className: "small", textContent: `Reken met een huis van ${e0(buy)}` });
+      use.onclick = () => { s.prijs = buy; const i = document.querySelector('#big-form input[data-k="prijs"]'); if (i) i.value = String(buy); bigCalc(); bigSave(); };
+      out.push(el("div", { className: "big-cap" + (fits ? " ok" : " no") },
+        el("span", { className: "big-cap-l", textContent: "Maximaal lenen, ongeveer" }),
+        el("b", { textContent: e0(Math.round(ml.total / 1000) * 1000) }),
+        el("small", { textContent: `tussen ${e0(lo)} en ${e0(hi)} · ${(ml.q * 100).toFixed(1).replace(".", ",")}% van ${e0(ml.inc)} mag naar je hypotheek (${e0(ml.perMonth)} per maand), getoetst op ${String(ml.toets).replace(".", ",")}% rente${LABEL_EXTRA[s.label] ? `, plus ${e0(LABEL_EXTRA[s.label])} voor het energielabel` : ""}` }),
+        el("p", { className: fits ? "big-note" : "big-warn", textContent: fits ? `✓ De ${e0(loan)} die je nodig hebt past hierbinnen; er is nog ongeveer ${e0(Math.round((ml.total - loan) / 1000) * 1000)} ruimte.` : `Je hebt ${e0(loan)} nodig: dat is ongeveer ${e0(Math.round((loan - ml.total) / 1000) * 1000)} meer dan je waarschijnlijk mag lenen.` }),
+        el("div", { className: "big-act" }, use)));
+    }
+    out.push(el("div", { className: "big-stats" },
       bigStat("Woonlasten per maand", e0(totaal), { hero: true, sub: `${e0(netto)} netto hypotheek + ${e0(s.woon)} overige woonlasten${lin ? " · de eerste maand, daarna steeds lager" : ""}` }),
       bigStat("Hypotheek", e0(loan)), bigStat("Bruto per maand", e0(bruto), { sub: `waarvan ${e0(first ? first.rent : 0)} rente` }),
-      bigStat("Renteaftrek terug", e0(aftrek), { cls: "in", sub: "per maand, geschat" }), bigStat(`Rente in ${s.jaar} jaar`, e0(totR)))];
+      bigStat("Renteaftrek terug", e0(aftrek), { cls: "in", sub: "per maand, geschat" }), bigStat(`Rente in ${s.jaar} jaar`, e0(totR))));
     if (loan > s.prijs + 0.5) out.push(el("p", { className: "big-warn", textContent: `Je leent ${e0(loan - s.prijs)} meer dan de koopsom. Dat mag meestal niet: kosten koper betaal je uit eigen geld.` }));
     if (s.eigen < s.kk) out.push(el("p", { className: "big-note", textContent: `Je hebt minstens ${e0(s.kk)} eigen geld nodig voor de kosten koper.` }));
     // per year: what goes to interest and what pays off the loan
@@ -5795,7 +5848,7 @@ var BIG_CALC = {
       out.push(el("div", { className: "big-chart" }, el("div", { className: "big-leg" }, el("span", {}, el("i", { style: "background:#e0a23b" }), "Rente"), el("span", {}, el("i", { style: "background:var(--accent)" }), "Aflossing"), el("span", { textContent: lin ? "Lineair: je lasten dalen elk jaar" : "Annuïteit: elke maand hetzelfde bruto bedrag" })), svg));
     }
     out.push(...[].concat(bigEffect("hypo", totaal, s.huur)));
-    out.push(el("p", { className: "big-note", textContent: "Hoeveel je mag lenen hangt af van je inkomen en wordt bepaald door een hypotheekverstrekker. Dit is een schatting om mee te rekenen, geen advies." }));
+    out.push(el("p", { className: "big-note", textContent: "Het maximale bedrag is een schatting volgens de Nibud-methode van 2026, niet de officiële tabel. Je echte leenruimte hangt ook af van je leeftijd, schulden, vast contract en de geldverstrekker. Gebruik het om mee te rekenen; een adviseur rekent het precies uit." }));
     out.push(bigActions("hypo", () => ({ plans: [
       { name: "🏠 Woonlasten koophuis", amount: Math.round(totaal), kind: "out", month: s.start, repeat: "monthly", until: addMonths(s.start, n - 1) },
       ...(s.huur > 0 ? [{ name: "🏠 Huur stopt", amount: Math.round(s.huur), kind: "in", month: s.start, repeat: "monthly" }] : []),
