@@ -1,0 +1,28 @@
+Geldkompas voor iPhone (alleen Handmatig)
+=========================================
+
+Deze map is de complete app. Er zit geen AI in en er gaat niets naar internet:
+alles wat je invoert blijft op de telefoon.
+
+Een iPhone kan een app alleen installeren vanaf een https-adres. Zet deze map dus
+eerst online (gratis), daarna installeer je hem vanuit Safari.
+
+1. Online zetten (eenmalig, ca. 2 minuten)
+   - Ga op een computer naar https://app.netlify.com/drop
+   - Sleep de hele map "geldkompas-ios" erin.
+   - Je krijgt een adres, bijvoorbeeld https://iets-moois-123.netlify.app
+     (maak een gratis account aan; zonder account kan het adres na korte tijd verlopen).
+   Alternatief: GitHub Pages of elke andere https-webhost.
+
+2. Installeren op de iPhone
+   - Open dat adres in Safari (niet Chrome).
+   - Tik op Deel (vierkantje met pijl omhoog) > Zet op beginscherm > Voeg toe.
+   - Geldkompas staat nu als app op je beginscherm, schermvullend en werkt ook offline.
+
+3. Goed om te weten
+   - Elke telefoon heeft zijn eigen gegevens. Het adres delen met iemand anders
+     (bijv. Paul) is veilig: hij ziet alleen wat hij zelf invoert.
+   - Maak af en toe een back-up via Gegevens > Back-up maken.
+   - Verwijder je de app van het beginscherm, dan zijn de gegevens weg.
+   - Nieuwe versie? Vervang de bestanden op dezelfde plek; de app haalt de update
+     vanzelf op als hij met internet opent.
