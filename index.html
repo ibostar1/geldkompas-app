@@ -1431,6 +1431,10 @@ button:active:not(:disabled), .tabs a:active, .cat:active { transform: translate
 @keyframes dlgIn { from { opacity: 0; transform: translateY(18px) scale(.96) } }
 @keyframes dlgSheet { from { opacity: 0; transform: translateY(40px) } }
 dialog[open] { animation: dlgIn .3s var(--ease-out) }
+#qa, #big-dlg, #ms-ask { margin: min(8vh, 72px) auto auto; max-height: calc(100dvh - min(8vh, 72px) - 12px) }
+@media (max-width: 560px) { #qa, #big-dlg, #ms-ask { margin-top: 12px; max-height: calc(100dvh - 24px) } }
+/* who asked their device for less motion gets none */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important } }
 dialog[open]::backdrop { animation: fadeBg .3s ease }
 @media (max-width: 560px) { dialog[open] { animation-name: dlgSheet } }
 details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) both }
@@ -3513,7 +3517,6 @@ function setAIMode(m, fromMenu) {
   const n = recSkipped - sk;
   const msg = AI_MODE_MSG[m] + (n ? ` ${n === 1 ? "Eén vaste post is" : n + " vaste posten zijn"} overgeslagen in maanden die je afschriften al laten zien, zodat niets dubbel staat.` : "");
   if (fromMenu) showToast(msg); else setStatus(msg, "ok");
-  if (msPending && $("intro").hidden) setTimeout(openManualStart, 350);
 }
 // once you have chosen, the choice lives in Instellingen and Gegevens shows one short line
 function renderModeLine() {
@@ -8042,7 +8045,8 @@ function showIntro(i = 0) {
   if (s.last) {
     const look = el("button", { textContent: isSample ? "Eerst rondkijken" : "Sluiten" }); look.onclick = () => closeIntro();
     const own = aiMode === "manual";
-    const add = el("button", { className: "primary", textContent: own ? "Zelf invoeren" : "Afschrift toevoegen" }); add.onclick = () => { const pend = msPending; msPending = false; closeIntro(); go("gegevens"); if (own) { if (pend || !recurring().length) openManualStart(); else openQA(); } };
+    const add = el("button", { className: "primary", textContent: own ? "Aan de slag" : "Afschrift toevoegen" }); add.onclick = () => { msPending = false; closeIntro(); if (own) showToast(matchMedia("(max-width: 760px)").matches ? "Tik op de ronde + onderin om iets in te voeren." : "Met Toevoegen bovenaan voer je iets in."); else go("gegevens"); };
+    if (own) look.hidden = true;
     act.append(look, add); add.focus();
   } else {
     const next = el("button", { className: "primary", textContent: introAt ? "Volgende" : "Rondleiding starten" }); next.onclick = () => showIntro(introAt + 1);
@@ -8052,7 +8056,7 @@ function showIntro(i = 0) {
 }
 function closeIntro() {
   $("intro").hidden = true; document.body.style.overflow = "";
-  if (msPending && aiMode === "manual") setTimeout(openManualStart, 250);
+  msPending = false;
   try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
   if (introReturn && introReturn.focus && document.contains(introReturn)) introReturn.focus();
 }
