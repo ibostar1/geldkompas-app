@@ -1443,7 +1443,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 .ai-out:not(:empty), .gap-ai > * { animation: rise .35s var(--ease-out) both }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
 
-/* the iPhone app: Handmatig only, so the mode choice and the AI parts are not shown */
+/* the app from GitHub (iPhone, Android, computer): no AI parts */
 /* ---------- Handmatig: entering everything yourself ---------- */
 .man-panel { display: grid; gap: 16px }
 .man-go { display: flex; flex-wrap: wrap; gap: 8px }
@@ -2818,7 +2818,7 @@ async function wipeCloud() {
 }
 async function initCloud() {
   if (testMode) { setCloud("off", "Voorbeeld: er gaat niets naar je Claude-account. Je echte gegevens blijven zoals ze waren."); return; }
-  if (GK_APP) { setCloud("off", "Alles staat alleen op deze telefoon. Maak af en toe een back-up bij Gegevens."); return; }
+  if (GK_APP) { setCloud("off", "Alles staat alleen op dit apparaat. Maak af en toe een back-up bij Gegevens."); return; }
   if (!window.claude || typeof window.claude.use !== "function") { setCloud("off", "Alleen beschikbaar als je Geldkompas via Claude opent."); return; }
   let db = null, user = null;
   try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
@@ -5070,7 +5070,7 @@ function renderPipeline() { renderRunIdle(); }
 function renderPrivacyBox() {
   const list = visible();
   $("priv-toggle").hidden = aiMode === "manual";
-  $("priv-sum").textContent = GK_APP ? (aiMode === "local" ? "Je afschrift wordt op deze telefoon gelezen en ingedeeld. Alles blijft hier; er gaat niets naar internet." : "Je voert alles zelf in. Alles blijft op deze telefoon; er gaat niets naar internet.")
+  $("priv-sum").textContent = GK_APP ? (aiMode === "local" ? "Je afschrift wordt op dit apparaat gelezen en ingedeeld. Alles blijft hier; er gaat niets naar internet." : "Je voert alles zelf in. Alles blijft op dit apparaat; er gaat niets naar internet.")
     : aiMode === "local" ? "Automatisch zonder AI: je afschrift wordt op dit apparaat gelezen en ingedeeld. De AI krijgt niets te zien" + (isSample ? "." : `; in je Claude-account wordt alleen de geanonimiseerde versie bewaard${lastPrivacy ? ` (${privacyText(lastPrivacy)} verwijderd)` : ""}.`)
     : aiMode === "manual" ? "Handmatige modus: je voert alles zelf in en de AI krijgt niets te zien" + (isSample ? "." : `; in je Claude-account wordt alleen de geanonimiseerde versie bewaard${lastPrivacy ? ` (${privacyText(lastPrivacy)} verwijderd)` : ""}.`)
     : isSample ? "Voorbeelddata. Bij je eigen afschrift zie je hier wat het privacyfilter heeft weggehaald."
@@ -5137,6 +5137,30 @@ function drawAppIcon() {
       else if (r === "failed" || r === "unavailable") setStatus("Installeren lukte niet. Probeer het via het menu van de pagina in de Claude-desktopapp: Installeren als app.", "err");
     } catch (e) { setStatus("Installeren lukte niet. Probeer het opnieuw.", "err"); }
     finally { btn.disabled = false; }
+  };
+})();
+// the app from GitHub: on Android and computers our own button starts the browser's install; on an iPhone it says how
+if (GK_APP) (function () {
+  const btn = $("install"), sub = btn.querySelector("small");
+  const standalone = () => !!((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true);
+  if (standalone()) return; // already installed and opened as an app
+  const refresh = () => { try { renderSetNav(); } catch (e) { /* still starting up */ } };
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) {
+    if (sub) sub.textContent = "Zet Geldkompas op je beginscherm";
+    btn.onclick = () => { try { closeMore(); } catch (e) {} showToast("Open deze pagina in Safari, tik op Deel (het vierkantje met de pijl omhoog) en kies Zet op beginscherm."); };
+    btn.hidden = false; refresh(); return;
+  }
+  let ev = null;
+  if (sub) sub.textContent = "Eigen venster en icoon, werkt ook offline";
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; btn.hidden = false; refresh(); });
+  window.addEventListener("appinstalled", () => { ev = null; btn.hidden = true; refresh(); showToast("Geldkompas is geïnstalleerd. Je vindt het tussen je apps."); });
+  btn.onclick = async () => {
+    try { closeMore(); } catch (e) {}
+    if (!ev) { showToast("Installeren kan via het menu van je browser: kies App installeren of Toevoegen aan startscherm."); return; }
+    const e = ev; ev = null; e.prompt();
+    try { const c = await e.userChoice; if (c.outcome === "accepted") btn.hidden = true; } catch (x) {}
+    refresh();
   };
 })();
 function aiErr(e) {
@@ -7930,14 +7954,14 @@ const INTRO = [
   } },
   { t: () => aiMode === "manual" ? "Zo voer je iets in" : "Zo voeg je een afschrift toe", body: () => aiMode === "manual" ? [el("p", { textContent: "Met de knop Betaling toevoegen (op je telefoon de ronde +) voer je een uitgave of inkomst in: bedrag, categorie, klaar." }), el("ul", {}, li2("1", "Vaste posten", "zoals huur en salaris voer je één keer in met Herhalen: elke maand, elk kwartaal of elk jaar."), li2("2", "Maandtotalen", "als je liever per maand een bedrag per categorie invult."), li2("3", "Aanpassen", "kan altijd: met ✎ bij Transacties of Wijzigen bij je vaste posten.")), el("p", { textContent: "Er worden geen bestanden ingelezen en er gaat niets naar de AI." })] : [el("p", { textContent: "Download je afschrift in je bankapp of internetbankieren (CSV, PDF, Excel, CAMT.053, MT940 of ZIP) en kies Afschrift toevoegen. Daarna gaat alles vanzelf:" }), aiMode === "local" ? el("ul", {}, li2("1", "Uitlezen", "op je apparaat"), li2("2", "Indelen en privacyfilter", ""), li2("3", "Slim nakijken", "deelt in zoals jij eerder deed"), li2("4", "Inzichten", "je grafieken en overzichten")) : el("ul", {}, li2("1", "Uitlezen", "op je apparaat"), li2("2", "Indelen en privacyfilter", ""), li2("3", "AI-controle", "verbetert fouten van de lezer"), li2("4", "AI-inzichten", "budgetvoorstel en maandverslag")), el("p", { textContent: "Voeg elke maand je nieuwe afschrift toe. Regels die er al in staan, worden overgeslagen." })] },
   { t: "Wat je waar vindt", body: () => [el("ul", {}, li2("◆", "Overzicht:", "wat er overbleef, je spaarplant, signalen, categorieën en je mijlpalen. Met › kijk je ook vooruit."), li2("↺", "Terugblik:", "hoe de afgelopen maanden gingen."), li2("↗", "Planning:", "je komende jaar maand voor maand, je vermogen, spaardoelen en wat-als."), li2("€", "Inkomsten:", "waar je geld vandaan komt, met je loonstroken."), li2("≡", "Transacties:", "alles zoeken en indelen. Pas je een categorie aan, dan onthoudt de app dat."), li2("◔", "Budget:", "hoeveel je nog kunt uitgeven deze maand. Zet het aan of uit bij Instellingen › Tabbladen."), li2("⋯", "Meer (bovenaan):", (aiMode === "full" ? "de Assistent, " : "") + "Gegevens (invoer, opslag en back-up), Instellingen en kaarten verbergen."))] },
-  { t: () => NOAI(aiMode) ? "Zonder AI" : "AI op je eigen Claude-account", body: () => aiMode === "local" ? [el("p", { textContent: (GK_APP ? "In Automatisch werkt alles op je telefoon, zonder AI." : "In Automatisch staat de AI helemaal uit: er gaat niets naar Claude.") + " De lezer op dit apparaat herkent je bank, deelt in met vaste woorden en leert van elke categorie die je zelf kiest." }), el("p", { textContent: "Staat iets onder Overige, dan deel je het bij Transacties in één keer per ontvanger in. Daarna gaat het vanzelf goed." })] : aiMode === "manual" ? [el("p", { textContent: (GK_APP ? "In Handmatig worden geen bestanden gelezen: alles wat je ziet, heb je zelf ingevoerd." : "In Handmatig staat de AI helemaal uit: er gaat niets naar Claude.") + " Je ziet wel alles terug in het overzicht, de terugblik en de planning." }), el("p", { textContent: GK_APP ? "Wil je later toch je afschrift laten inlezen? Kies dan bij Instellingen Automatisch. Wat je hebt ingevoerd, blijft staan." : "Wil je later toch een afschrift inlezen of de AI gebruiken? Kies dan bij Instellingen een andere modus. Wat je hebt ingevoerd, blijft staan." })] : [el("p", { textContent: "De AI controleert de indeling, stelt een budget voor, schrijft je maandverslag en beantwoordt je vragen. Dat gebeurt op je eigen Claude-account; de eerste keer vraagt Claude om toestemming." }), el("p", { textContent: "Bij Volledige AI leest de AI je afschrift zelf. Bewaard wordt alleen de versie zonder namen en rekeningnummers." })] },
+  { t: () => NOAI(aiMode) ? "Zonder AI" : "AI op je eigen Claude-account", body: () => aiMode === "local" ? [el("p", { textContent: (GK_APP ? "In Automatisch werkt alles op dit apparaat, zonder AI." : "In Automatisch staat de AI helemaal uit: er gaat niets naar Claude.") + " De lezer op dit apparaat herkent je bank, deelt in met vaste woorden en leert van elke categorie die je zelf kiest." }), el("p", { textContent: "Staat iets onder Overige, dan deel je het bij Transacties in één keer per ontvanger in. Daarna gaat het vanzelf goed." })] : aiMode === "manual" ? [el("p", { textContent: (GK_APP ? "In Handmatig worden geen bestanden gelezen: alles wat je ziet, heb je zelf ingevoerd." : "In Handmatig staat de AI helemaal uit: er gaat niets naar Claude.") + " Je ziet wel alles terug in het overzicht, de terugblik en de planning." }), el("p", { textContent: GK_APP ? "Wil je later toch je afschrift laten inlezen? Kies dan bij Instellingen Automatisch. Wat je hebt ingevoerd, blijft staan." : "Wil je later toch een afschrift inlezen of de AI gebruiken? Kies dan bij Instellingen een andere modus. Wat je hebt ingevoerd, blijft staan." })] : [el("p", { textContent: "De AI controleert de indeling, stelt een budget voor, schrijft je maandverslag en beantwoordt je vragen. Dat gebeurt op je eigen Claude-account; de eerste keer vraagt Claude om toestemming." }), el("p", { textContent: "Bij Volledige AI leest de AI je afschrift zelf. Bewaard wordt alleen de versie zonder namen en rekeningnummers." })] },
   { t: "Welke extra kaarten wil je?", body: () => introCards() },
   { t: "Klaar om te beginnen", body: () => [el("p", { textContent: say("Je ziet nu voorbeeldgegevens, zodat je kunt rondkijken. Voeg je eigen afschrift toe wanneer je wilt.") }), el("p", { textContent: `Bij Instellingen kies je je modus en een stijl, zet je Budget aan of uit en deel je de tabbladen in. Via ⋯ bovenaan vind je ${aiMode === "full" ? "Gegevens, Instellingen en de Assistent" : "Gegevens en Instellingen"}, verberg of verplaats je kaarten, exporteer je naar Excel of bekijk je deze introductie opnieuw.` })], last: true },
 ];
 // the iPhone app: no account and no AI; the start says what the app is
 if (GK_APP) {
   INTRO[0] = { t: "Welkom bij Geldkompas", body: () => [el("p", { textContent: "Houd je geld bij: laat je bankafschrift inlezen of voer je inkomsten en uitgaven zelf in. Je ziet meteen waar je geld heen gaat: per maand, per categorie en over langere tijd, met een planning voor je komende jaar." }), el("p", { textContent: "Deze korte rondleiding duurt een minuut." })] };
-  INTRO[1] = { t: "Je gegevens blijven van jou", body: () => [el("ul", {}, li2("1", "Alles staat op deze telefoon", "en gaat nergens naartoe: geen account, geen cloud."), li2("2", "Geen AI.", "Je voert zelf in, of je laat je bankbestand op de telefoon zelf inlezen."), li2("3", "Maak af en toe een back-up", "bij Gegevens, zodat je niets kwijtraakt als je telefoon stuk gaat."))] };
+  INTRO[1] = { t: "Je gegevens blijven van jou", body: () => [el("ul", {}, li2("1", "Alles staat op dit apparaat", "en gaat nergens naartoe: geen account, geen cloud."), li2("2", "Geen AI.", "Je voert zelf in, of je laat je bankbestand op het apparaat zelf inlezen."), li2("3", "Maak af en toe een back-up", "bij Gegevens, zodat je niets kwijtraakt als je telefoon of computer stuk gaat. Met een back-up zet je je gegevens ook over naar een ander apparaat."))] };
 }
 let introAt = 0, introReturn = null;
 // the intro step with every card you can switch on or off, per tab; the ones you hid now come first

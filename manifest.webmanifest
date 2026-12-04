@@ -1,7 +1,7 @@
 {
  "name": "Geldkompas",
  "short_name": "Geldkompas",
- "description": "Houd je geld zelf bij. Alles blijft op je telefoon.",
+ "description": "Houd je geld zelf bij. Alles blijft op je eigen apparaat.",
  "lang": "nl",
  "start_url": "./",
  "scope": "./",
