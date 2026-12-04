@@ -399,7 +399,7 @@ body.simple-mode #view-overzicht .grid > .card { grid-column: 1 / -1 }
 body.simple-mode #view-planning > * { order: 9 }
 body.simple-mode #view-planning > section:has(#yp-h) { order: 1 }
 body.simple-mode #view-planning > #sp-card { order: 2 }
-body.simple-mode #view-planning > .grid:has(#pl-h) { order: 3 }
+body.simple-mode #view-planning > #more-card, body.simple-mode #view-planning > #sp-extra-cards { order: 3 }
 body.simple-mode #view-planning > #buy-card { order: 4 }
 body.simple-mode #view-planning > section:has(#goal-h) { order: 5 }
 body.simple-mode #view-planning > .grid:has(#as-h) { order: 6 }
@@ -415,7 +415,21 @@ body.simple-mode .sp-adv { display: none }
 .sp-sec:first-child { margin-top: 0 }
 .sp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line) }
 /* cards you rarely need: folded to one line with a short summary */
-.card.folded > :not(.card-head):not(.card-hide) { display: none !important }
+#sp-extra-cards > .card.folded { display: none !important }
+.sp-extra-cards { display: grid; gap: var(--gap, 18px) }
+.sp-extra-cards:not(:has(> .card:not(.folded))) { display: none }
+main.view > .grid:empty { display: none }
+.sp-extras { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.sp-extras-t { width: 100%; font-size: 0.78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.spx { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); text-align: left; font-weight: 600; font-size: 0.86rem; line-height: 1.2; max-width: 100% }
+.spx small { display: block; font-weight: 400; color: var(--muted); font-size: 0.74rem }
+.spx-i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: 15px; flex: none; transition: transform .25s var(--ease-out) }
+.spx:hover .spx-i { transform: scale(1.12) rotate(-6deg) }
+.spx.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent) }
+.spx.on .spx-i { background: var(--accent); }
+@media (max-width: 560px) { .sp-extras { display: grid; grid-template-columns: 1fr 1fr } .sp-extras-t { grid-column: 1 / -1 } .spx { border-radius: 14px; padding: 8px; font-size: 0.8rem; align-items: flex-start } .spx-i { width: 26px; height: 26px; font-size: 14px } }
+body.simple-mode .spx[data-k="oc-card"], body.simple-mode .spx[data-k="ai-h2"] { display: none }
+.fold-ic { margin-right: 2px }
 .card.folded { padding-top: 14px; padding-bottom: 14px }
 .card.folded > .card-head { margin-bottom: 0; cursor: pointer; align-items: center }
 .card.folded > .card-head > :not(:first-child):not(.fold-btn) { display: none }
@@ -5514,7 +5528,7 @@ const money = v => (v < 0 ? "−" : "") + fmt(Math.abs(v));
 // ================= cards you rarely need fold to one line; open them with a button =================
 // folded by default while they are empty; what you choose is remembered on this device
 const FOLD_CARDS = {
-  "oc-card": () => "Hoe je echte maanden uitpakten tegen je planning",
+  "oc-card": () => "Je maanden tegen je planning",
   "buy-card": () => "Reken uit of een aankoop past",
   "ai-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
   "pl-h": () => plans.length ? `${plans.length} ${plans.length === 1 ? "post" : "posten"} gepland` : "Nog niets gepland",
@@ -5523,25 +5537,41 @@ const FOLD_CARDS = {
 const FOLD_USED = { "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
 var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-folds") || "{}") || {}; } catch (e) { return {}; } })();
 function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
+// the extras sit as buttons under Maand voor maand; tap one and its card opens right below
+const FOLD_ICON = { "oc-card": ["📊", "Hoe het uitpakte"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "ai-h2": ["💸", "Andere inkomsten"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"] };
+const foldCard = k => document.querySelector(`section.card#${k}`) || document.querySelector(`section.card[aria-labelledby="${k}"]`);
+function setFold(k, folded) { folds[k] = folded; try { localStorage.setItem(STORE + "-folds", JSON.stringify(folds)); } catch (e) {} }
 function applyFolds() {
+  const sp = $("sp-card"); if (!sp) return;
+  // once: move the cards together right under Maand voor maand, and make the button bar
+  let box = $("sp-extra-cards"), bar = $("sp-extras");
+  if (!box) {
+    // its own widget "Meer functies" under Maand voor maand; the cards you open come right below it
+    const more = el("section", { className: "card", id: "more-card", "aria-labelledby": "more-h" },
+      el("div", { className: "card-head" }, el("div", {}, el("h2", { id: "more-h", textContent: "✨ Meer functies" }), el("p", { className: "small muted", textContent: "Tik op wat je wilt gebruiken; het klapt hieronder open." }))));
+    sp.after(more);
+    box = el("div", { id: "sp-extra-cards", className: "sp-extra-cards" }); more.after(box);
+    Object.keys(FOLD_CARDS).forEach(k => { const c = foldCard(k); if (c) { c.classList.remove("span-5", "span-6", "span-7"); box.append(c); } });
+    bar = el("div", { id: "sp-extras", className: "sp-extras", role: "group", "aria-label": "Meer functies" }); more.append(bar);
+  }
+  bar.replaceChildren();
   Object.keys(FOLD_CARDS).forEach(k => {
-    const c = document.getElementById(k) && document.getElementById(k).matches("section.card") ? document.getElementById(k) : document.querySelector(`section.card[aria-labelledby="${k}"]`);
-    if (!c) return;
-    const head = c.querySelector(":scope > .card-head"), first = head && head.firstElementChild; if (!head || !first) return;
-    let btn = head.querySelector(":scope > .fold-btn"), sum = first.querySelector(".fold-sum");
-    if (!btn) {
-      btn = el("button", { type: "button", className: "quiet small fold-btn" }); head.append(btn);
-      sum = el("span", { className: "fold-sum" }); first.querySelector("h2").after(sum);
-      const toggle = () => { folds[k] = !isFolded(k); try { localStorage.setItem(STORE + "-folds", JSON.stringify(folds)); } catch (e) {} applyFolds();
-        if (!folds[k]) { const f = c.querySelector(":scope > :not(.card-head):not(.card-hide)"); if (f) { c.classList.add("unfolding"); setTimeout(() => c.classList.remove("unfolding"), 450); } } };
-      btn.onclick = e => { e.stopPropagation(); toggle(); };
-      head.onclick = e => { if (c.classList.contains("folded") && !e.target.closest("button, a, input, select, label")) toggle(); };
+    const c = foldCard(k); if (!c) return;
+    const [ic, name] = FOLD_ICON[k], f = isFolded(k), head = c.querySelector(":scope > .card-head"), h2 = head && head.querySelector("h2");
+    // the button
+    const b = el("button", { type: "button", className: "spx" + (f ? "" : " on"), "aria-pressed": String(!f), "aria-controls": c.id || "" }, el("span", { className: "spx-i", "aria-hidden": "true", textContent: ic }), el("span", {}, name, el("small", { textContent: FOLD_CARDS[k]() })));
+    b.dataset.k = k;
+    b.onclick = () => { const open = isFolded(k); setFold(k, !open); applyFolds();
+      if (open) { box.prepend(c); c.classList.add("unfolding"); setTimeout(() => c.classList.remove("unfolding"), 450); c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" }); } };
+    bar.append(b);
+    // the card: hidden while folded; open, it gets its emoji and a close button
+    c.classList.toggle("folded", f); c.classList.remove("user-hidden");
+    if (h2 && !h2.querySelector(".fold-ic")) h2.prepend(el("span", { className: "fold-ic", "aria-hidden": "true", textContent: ic + " " }));
+    if (head && !head.querySelector(":scope > .fold-btn")) {
+      const x = el("button", { type: "button", className: "quiet small fold-btn", textContent: "Inklappen ▴", "aria-label": "Klap in: " + name });
+      x.onclick = e => { e.stopPropagation(); setFold(k, true); applyFolds(); const nb = document.querySelector(`.spx[data-k="${k}"]`); if (nb) { nb.focus({ preventScroll: true }); nb.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" }); } };
+      head.append(x);
     }
-    const f = isFolded(k), name = first.querySelector("h2").textContent.replace(/^AI/, "");
-    c.classList.toggle("folded", f);
-    sum.textContent = FOLD_CARDS[k]();
-    btn.textContent = f ? "Openen ▾" : "Inklappen ▴";
-    btn.setAttribute("aria-expanded", String(!f)); btn.setAttribute("aria-label", (f ? "Open " : "Klap in: ") + name);
   });
 }
 function renderPlanning() {
@@ -5946,7 +5976,7 @@ function renderSimplePlan(model, parts, rows) {
   // the other easy changes, one tap away
   const acts = el("div", { className: "sp-acts" });
   const jump = (txt, sel2) => { const b2 = el("button", { type: "button", className: "quiet small", textContent: txt }); b2.onclick = () => { const c = document.querySelector(sel2); if (c) { c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); const f = c.querySelector("input"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 350); } }; return b2; };
-  acts.append(jump("🛍️ Kan ik dit kopen?", "#buy-card"), jump("🎯 Spaardoel", "section:has(#goal-h)"));
+  // (Kan ik dit kopen? and Spaardoelen are among the buttons right below)
   if (Object.keys(mine).length) { const rs = el("button", { type: "button", className: "quiet small", textContent: one ? `↺ ${mName} terug naar gewoonlijk` : "↺ Alles terug naar de schatting" });
     rs.onclick = () => { const keep = planEdits[M]; delete planEdits[M]; refresh(one ? `${mName} rekent weer met je gewone bedragen.` : "Je gewone bedragen zijn terug naar de schatting.", () => { planEdits[M] = keep; scnChanged(); }); }; acts.append(rs); }
   box.append(acts);
