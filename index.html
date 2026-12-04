@@ -394,7 +394,7 @@ body.simple-mode #view-planning > .mode-switch { order: 0 }
 /* simple mode: Planning shows only what you need, in this order */
 body.simple-mode #view-planning #oc-card, body.simple-mode #view-planning section:has(#nm-h), body.simple-mode #view-planning section:has(#ai-h2),
 body.simple-mode #view-planning section:has(#ap-h), body.simple-mode #wi-details, body.simple-mode #yp-sub, body.simple-mode #view-planning .legend { display: none !important }
-body.simple-mode #view-overzicht .flow-card, body.simple-mode #rep-card, body.simple-mode #subs-card, body.simple-mode footer { display: none !important }
+body.simple-mode #view-overzicht .flow-card, body.simple-mode #rep-card, body.simple-mode #subs-card { display: none !important }
 body.simple-mode #view-overzicht .grid > .card { grid-column: 1 / -1 }
 body.simple-mode #view-planning > * { order: 9 }
 body.simple-mode #view-planning > section:has(#yp-h) { order: 1 }
@@ -456,6 +456,8 @@ body.simple-mode .spx[data-k="oc-card"], body.simple-mode .spx[data-k="ai-h2"] {
 .set-row small { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 400 }
 .set-row .chev { color: var(--faint); font-size: 20px; line-height: 1 }
 button.set-back { color: var(--accent); background: transparent; border-color: transparent }
+.gg-back { display: inline-flex !important; margin: 0 0 12px }
+.gg-foot { margin-top: 20px }
 .set-back { justify-self: start; margin-bottom: 10px; padding: 6px 10px; color: var(--accent); font-weight: 600 }
 .set-page .grid > section { grid-column: 1 / -1 }
 .set-shell:not([data-open]) .set-page { display: none }
@@ -877,8 +879,8 @@ body.edit-cards .dragging { opacity: .45 }
 .tabs { min-width: 0; flex: 0 1 auto }
 .lbl-s { display: none }
 @media (max-width: 560px) {
-  .bar1 { align-items: flex-start }
-  .actions { width: 100%; justify-content: flex-start }
+  .bar1 { align-items: center; flex-wrap: nowrap }
+  .actions { justify-content: flex-end; flex: none }
   .actions .sync #sync-text { display: none }
   .actions .sync { padding: 8px 10px }
   .lbl-l { display: none } .lbl-s { display: inline }
@@ -1254,6 +1256,7 @@ details.privacy-box > summary { cursor: pointer; list-style-position: inside }
 .exp-menu label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.88rem; cursor: pointer }
 .exp-menu label small { display: block; color: var(--muted); font-size: 0.78rem }
 .exp-menu .ttl { font-weight: 600 }
+.xl-inline { display: grid; gap: 12px; width: auto; max-width: 520px; padding: 0 } .xl-inline .primary { justify-self: start }
 .search-all { display: inline-flex; gap: 6px; align-items: center; font-size: 0.84rem; color: var(--muted); cursor: pointer; white-space: nowrap }
 /* signals, forecast, subscriptions, rules, goals, toast */
 .signals { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
@@ -1556,7 +1559,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
         <div><h1>Geldkompas</h1></div>
       </a>
       <div class="actions">
-        <a class="sync" id="sync-pill" href="#gegevens" data-s="connecting" title="Privé: je bankbestanden blijven op je apparaat">
+        <a class="sync" id="sync-pill" hidden href="#gegevens" data-s="connecting" title="Privé: je bankbestanden blijven op je apparaat">
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor"/></svg>
           <span id="sync-text">Verbinden…</span>
         </a>
@@ -1565,7 +1568,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
           <span class="badge" id="cards-badge" hidden></span>
         </button>
         <div class="skin-wrap">
-          <button class="pillbtn icon-only" id="more-btn" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" title="Meer: instellingen, Excel, introductie" aria-label="Instellingen en meer">
+          <button class="pillbtn icon-only" id="more-btn" hidden aria-haspopup="true" aria-expanded="false" aria-controls="more-menu" title="Meer: instellingen, Excel, introductie" aria-label="Instellingen en meer">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="12.5" cy="8" r="1.5" fill="currentColor"/></svg>
           </button>
           <div class="skin-menu more-menu" id="more-menu" role="menu" aria-label="Meer opties" hidden>
@@ -1895,7 +1898,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
         <div class="fc-rows" id="nm-rows"></div>
       </section>
 
-      <section class="card span-7" aria-labelledby="as-h">
+      <section class="card span-12" aria-labelledby="as-h">
         <div class="card-head"><div><h2 id="as-h">Je vermogen nu</h2><p class="small muted">Wat je hebt en wat je schuldig bent. Een schatting is genoeg en het blijft privé.</p></div><button class="quiet small" id="a-add-btn" aria-expanded="false" aria-controls="asset-form">+ Toevoegen</button></div>
         <div class="worth" id="worth"></div>
         <form class="asset-form" id="asset-form" hidden>
@@ -2090,6 +2093,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 
   <!-- ================= GEGEVENS ================= -->
   <main class="view" id="view-gegevens" data-view="gegevens" hidden>
+    <button type="button" class="quiet set-back gg-back" id="gg-back">‹ Instellingen</button>
     <section class="card run" id="run" aria-labelledby="run-title">
       <div class="run-head">
         <div>
@@ -2223,7 +2227,7 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
         <div class="set-skins" id="set-skins" role="radiogroup" aria-label="Stijl"></div>
       </section>
       <section class="card span-5" aria-labelledby="set-tabs-h" data-set="tabs">
-        <div class="card-head"><div><h2 id="set-tabs-h">Tabbladen</h2><p class="small muted">Zet ze in je eigen volgorde met ▲ ▼ en zet uit wat je niet gebruikt. Assistent, Gegevens en Instellingen vind je onder ⋯ bovenaan.</p></div></div>
+        <div class="card-head"><div><h2 id="set-tabs-h">Tabbladen</h2><p class="small muted">Zet ze in je eigen volgorde met ▲ ▼ en zet uit wat je niet gebruikt. Instellingen blijft altijd aan; je afschriften en back-up vind je bij Privacy en opslag.</p></div></div>
         <div class="tabs-inline" id="tabs-menu" role="group" aria-label="Tabbladen indelen"></div>
       </section>
       <section class="card span-12" aria-labelledby="set-plant-h" data-set="plant">
@@ -2253,6 +2257,10 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
           <button type="button" id="set-store">Opslag en back-up</button>
           <button type="button" id="set-xl">Exporteren naar Excel</button>
         </div>
+      </section>
+      <section class="card span-12" aria-labelledby="set-xl-h" data-set="xl">
+        <div class="card-head"><div><h2 id="set-xl-h">📊 Exporteren naar Excel</h2><p class="small muted">Je overzichten en transacties als Excel-bestand, om zelf verder mee te werken.</p></div></div>
+        <div id="xl-slot"></div>
       </section>
     </div>
     </div>
@@ -4025,10 +4033,13 @@ function renderStore() {
   $("store-note").textContent = isSample ? say("Zodra je een afschrift toevoegt, wordt je historie bewaard zodat je maand na maand kunt vergelijken.") : "";
   $("remember").checked = remembering();
 }
+function privText() { try { return testMode ? "Test · alleen hier" : $("sync-text").textContent || "Privé"; } catch (e) { return "Privé"; } }
+function installable() { const b = document.getElementById("install"); return !!(b && !b.hidden); }
 function renderSync() {
   const p = $("sync-pill"); if (!p) return;
   const s = cloud.status; p.dataset.s = s;
   $("sync-text").textContent = testMode ? "Test · alleen hier" : s === "ok" ? (isSample ? "Privé" : "Privé · opgeslagen") : s === "busy" ? "Opslaan…" : s === "connecting" ? "Privé" : s === "paused" || s === "off" ? "Privé · op dit apparaat" : "Opslag: let op";
+  try { const r = document.querySelector('#set-nav .set-row[data-k="store"] .sv'); if (r) r.textContent = privText(); } catch (e) { }
   p.title = testMode ? "Testversie: alles blijft op dit apparaat en gaat niet naar je Claude-account." : (aiMode === "manual" ? "Alleen jij ziet je gegevens. " : "Je bankbestanden blijven op je apparaat. ") + cloud.text;
 }
 function renderHistory() {
@@ -4081,9 +4092,10 @@ function showView() {
   if (tabHidden(v)) v = firstTab();
   document.querySelectorAll("main.view").forEach(m => m.hidden = m.dataset.view !== v);
   if (v === "instellingen") { try { applySetSec(); } catch (e) { /* still starting up */ } }
-  document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const tv = v === "gegevens" ? "instellingen" : v;
+  document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.view === tv) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   // on a phone the tab bar scrolls sideways: keep the open tab in view
-  const cur = document.querySelector(`.tabs a[data-view="${v}"]`), bar = cur && cur.closest(".tabs");
+  const cur = document.querySelector(`.tabs a[data-view="${tv}"]`), bar = cur && cur.closest(".tabs");
   if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: Math.max(0, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2), behavior: lastView ? "smooth" : "auto" });
   // the cards of a view rise in one after another when you open it
   if (lastView !== v && !reduceMotion()) {
@@ -5604,12 +5616,13 @@ const FOLD_CARDS = {
   "ai-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
   "pl-h": () => plans.length ? `${plans.length} ${plans.length === 1 ? "post" : "posten"} gepland` : "Nog niets gepland",
   "goal-h": () => goals.length ? `${goals.length} ${goals.length === 1 ? "doel" : "doelen"}` : "Nog geen spaardoel",
+  "nm-h": () => "Maand voor maand als lijstje",
 };
 const FOLD_USED = { "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
 var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-folds") || "{}") || {}; } catch (e) { return {}; } })();
 function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
 // the extras sit as buttons under Maand voor maand; tap one and its card opens right below
-const FOLD_ICON = { "oc-card": ["📊", "Hoe het uitpakte"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "ai-h2": ["💸", "Andere inkomsten"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"] };
+const FOLD_ICON = { "oc-card": ["📊", "Hoe het uitpakte"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "ai-h2": ["💸", "Andere inkomsten"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "nm-h": ["📆", "Komende maand"] };
 const foldCard = k => document.querySelector(`section.card#${k}`) || document.querySelector(`section.card[aria-labelledby="${k}"]`);
 function setFold(k, folded) { folds[k] = folded; try { localStorage.setItem(STORE + "-folds", JSON.stringify(folds)); } catch (e) {} }
 function applyFolds() {
@@ -6904,7 +6917,7 @@ async function buildWorkbook(scope, useOrig) {
   sheet("Abonnementen", sb, { money: [2, 3], widths: [28, 22, 12, 12, 34] });
   return new Uint8Array(X.write(wb, { bookType: "xlsx", type: "array" }));
 }
-function closeXl() { $("xl-menu").hidden = true; $("xl-btn").setAttribute("aria-expanded", "false"); }
+function closeXl() { if ($("xl-menu").closest("#xl-slot")) return; $("xl-menu").hidden = true; $("xl-btn").setAttribute("aria-expanded", "false"); }
 $("xl-btn").onclick = e => {
   e.stopPropagation(); const m = $("xl-menu"); m.hidden = !m.hidden; $("xl-btn").setAttribute("aria-expanded", String(!m.hidden));
   $("xl-period").textContent = periodLabel()[0].toUpperCase() + periodLabel().slice(1); $("xl-note").textContent = "";
@@ -7658,8 +7671,10 @@ const SET_ROWS = () => [
   [["plant", "🌱", "#3aa35b", "Spaarplant", () => { try { return PLANT_NAMES[plantCfg().preset] || ""; } catch (e) { return ""; } }],
    ["test", "🧪", "#7a5af0", "Testversie", () => testMode ? "Aan" : "Uit"]],
   [["intro", "👋", "#0aa2c0", "Introductie bekijken", null, () => $("set-intro").click()],
-   ["store", "💾", "#5b6680", "Opslag en back-up", null, () => $("set-store").click()],
-   ["xl", "📊", "#1e8e4f", "Exporteren naar Excel", null, () => $("set-xl").click()]]
+   ["store", "🔒", "#5b6680", "Privacy en opslag", () => privText(), () => $("set-store").click()],
+   ["xl", "📊", "#1e8e4f", "Exporteren naar Excel"],
+   ["cards", "👁️", "#c0560a", "Kaarten aanpassen", null, () => { go("overzicht"); setEditCards(true); scrollTo({ top: 0, behavior: "auto" }); }],
+   ...(installable() ? [["install", "⬇️", "#2f4fd1", "Installeer als app", null, () => $("install").click()]] : [])]
 ].map(g => g.filter(r => !(GK_APP && (r[0] === "mode" || r[0] === "test")))).filter(g => g.length);
 const setWide = () => !!(window.matchMedia && matchMedia("(min-width: 900px)").matches);
 function setCurrent() {
@@ -7687,6 +7702,7 @@ function applySetSec() {
   const cur = setCurrent();
   sh.toggleAttribute("data-open", !!cur);
   document.querySelectorAll("#view-instellingen section[data-set]").forEach(c => c.hidden = c.dataset.set !== cur);
+  if (cur === "xl") xlFill();
   renderSetNav();
 }
 $("set-back").onclick = () => { const was = setSec; setSec = null; applySetSec(); scrollTo({ top: 0, behavior: "auto" }); const r = document.querySelector(`#set-nav .set-row[data-k="${was}"]`); if (r) r.focus(); };
@@ -7695,8 +7711,13 @@ $("view-instellingen").addEventListener("change", () => setTimeout(renderSetNav,
 $("view-instellingen").addEventListener("click", e => { if (!e.target.closest("#set-nav")) setTimeout(renderSetNav, 0); });
 if (window.matchMedia) matchMedia("(min-width: 900px)").addEventListener("change", applySetSec);
 $("set-intro").onclick = () => showIntro(0);
+$("gg-back").onclick = () => { setSec = null; go("instellingen"); scrollTo({ top: 0, behavior: "auto" }); };
+// the privacy text lives with your data, not under every page
+(function () { const f = document.querySelector(".wrap > footer"), g = $("view-gegevens"); if (f && g) { f.classList.add("gg-foot"); g.append(f); } })();
 $("set-store").onclick = () => { go("gegevens"); setTimeout(() => { const h = $("store-h"); if (h) h.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 120); };
-$("set-xl").onclick = e => { e.stopPropagation(); scrollTo({ top: 0, behavior: "auto" }); $("xl-btn").click(); };
+$("set-xl").onclick = e => { e.stopPropagation(); setSec = "xl"; applySetSec(); };
+(function () { const m = $("xl-menu"), slot = $("xl-slot"); if (!m || !slot) return; slot.append(m); m.classList.remove("skin-menu"); m.classList.add("xl-inline"); m.hidden = false; m.querySelector(".ttl") && m.querySelector(".ttl").remove(); })();
+function xlFill() { try { $("xl-period").textContent = periodLabel()[0].toUpperCase() + periodLabel().slice(1); } catch (e) { } }
 document.addEventListener("click", e => { if (!e.target.closest("#more-menu")) closeMore(); });
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener("change", () => { if (skin === "auto") applySkin("auto"); });
 new MutationObserver(() => { if (skin === "auto") applySkin("auto"); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -8832,7 +8853,7 @@ function adoptTabs(t) {
 const TAB_KEEP = "gegevens"; // always there: this is where you add your statements
 const AI_TAB = "assistent"; // in Handmatig there is no AI, so no assistant
 const SET_TAB = "instellingen"; // always there too: this is where you change how the app works
-const MENU_TABS = ["assistent", "gegevens", "instellingen"]; // these open from ⋯, so the tab bar stays short
+const MENU_TABS = ["gegevens"]; // reached from Instellingen (Privacy en opslag) and from Toevoegen; Instellingen itself is a tab
 const SIMPLE_HIDE = ["terugblik", "inkomsten", "budget"]; // Simpele stand: only Overzicht, Transacties and Planning
 function simpleOn() { if (typeof extra.simple === "boolean") return extra.simple; try { return localStorage.getItem(STORE + "-simple") === "1"; } catch (e) { return false; } }
 function setSimple(on) {
