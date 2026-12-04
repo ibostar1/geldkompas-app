@@ -414,6 +414,20 @@ body.simple-mode .sp-adv { display: none }
 .sp-sec { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin: 14px 0 4px }
 .sp-sec:first-child { margin-top: 0 }
 .sp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line) }
+/* your income: one row per source that comes in every month */
+.inc-nav { margin: 4px 0 8px }
+.inn-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: center }
+.inn-row .inn-n { min-width: 0; overflow-wrap: anywhere; font-weight: 600 }
+.inn-row .inn-n small { display: block; font-weight: 400; color: var(--muted); font-size: 0.78rem }
+.inn-row .inn-v { text-align: right; font-family: var(--num-font); font-variant-numeric: tabular-nums; white-space: nowrap }
+.inn-row .inn-v small { display: block; font-family: var(--body); color: var(--muted); font-size: 0.76rem }
+.inn-st { display: block; width: fit-content; margin-left: auto; font-size: 0.78rem; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); margin-top: 3px; font-family: var(--body) }
+.inn-st.ok { background: color-mix(in srgb, var(--in) 14%, transparent); color: var(--in) }
+.inn-st.missing, .inn-st.lower { background: color-mix(in srgb, var(--out) 13%, transparent); color: var(--out) }
+.inn-st.higher { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent) }
+.inn-foot { margin: 10px 0 4px; font-size: 0.85rem; color: var(--muted) }
+.inn-tot { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 2px; font-weight: 650 }
+.tb-sub-h { margin: 18px 0 2px; font-size: 0.95rem; padding-top: 14px; border-top: 1px solid var(--line) }
 .sp-row .sp-l { min-width: 0; overflow-wrap: anywhere }
 .sp-row .sp-l small { display: block; color: var(--muted); font-size: 0.76rem }
 .sp-row .sp-in { display: flex; align-items: center; gap: 4px; color: var(--muted) }
@@ -1612,6 +1626,12 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
       </section>
     </div>
 
+    <section class="card" id="ms-card" aria-labelledby="ms-h">
+      <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
+      <div class="streak" id="streak"></div>
+      <div class="badges" id="badges"></div>
+    </section>
+
     <section class="card" id="rep-card" aria-labelledby="rep-h">
       <div class="card-head">
         <div><h2 id="rep-h"><span class="ai-mark">AI</span><span id="rep-title">Maandverslag</span></h2><p class="report-meta" id="rep-meta"></p></div>
@@ -1852,37 +1872,21 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
     </section>
 
     <div class="grid">
-      <section class="card span-7" id="cal-card" aria-labelledby="cal-h">
-        <div class="card-head"><div><h2 id="cal-h">Uitgavenkalender</h2><p class="small muted" id="cal-sub">Elke dag een vakje: van groen (weinig) via geel en oranje naar paars (veel uitgegeven)</p></div>
-          <div class="row nm-nav"><button class="quiet small" id="cal-prev" aria-label="Vorige maand">‹</button><span class="cal-month" id="cal-month"></span><button class="quiet small" id="cal-next" aria-label="Volgende maand">›</button></div></div>
-        <div class="cal" id="cal"></div>
-        <div class="cal-scale" aria-hidden="true">Weinig <i class="cal-d l1" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l2" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l3" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l4" style="aspect-ratio:auto;min-height:0;padding:0"></i> Veel uitgegeven</div>
-        <div class="cal-foot" id="cal-foot"></div>
-      </section>
-      <section class="card span-5" id="ms-card" aria-labelledby="ms-h">
-        <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
-        <div class="streak" id="streak"></div>
-        <div class="badges" id="badges"></div>
-      </section>
-    </div>
-
-    <div class="grid">
       <section class="card span-7" aria-labelledby="tbh-h">
         <div class="card-head"><div><h2 id="tbh-h">Uitgaven door de tijd</h2><p class="small muted">Per categorie en per maand. Hoe donkerder, hoe hoger voor die categorie. Klik op een maand om die in het overzicht te openen.</p></div></div>
         <div class="tbl-wrap" style="max-height:none"><table class="tb-heat" id="tb-heat"></table></div>
       </section>
       <section class="card span-5" aria-labelledby="tbr-h">
-        <div class="card-head"><div><h2 id="tbr-h">Hoogte- en dieptepunten</h2><p class="small muted">Wat eruit springt in deze periode</p></div></div>
+        <div class="card-head"><div><h2 id="tbr-h">Wat opviel</h2><p class="small muted">Uitschieters in deze periode, en wat er veranderde</p></div></div>
         <ul class="ilist" id="tb-records"></ul>
+        <h3 class="tb-sub-h">Wat er veranderde</h3>
+        <p class="small muted" id="tbc-sub" style="margin:0 0 8px">De eerste helft van de periode tegenover de tweede helft, per maand</p>
+        <ul class="ilist" id="tb-changes"></ul>
       </section>
     </div>
 
     <div class="grid">
-      <section class="card span-6" aria-labelledby="tbc-h">
-        <div class="card-head"><div><h2 id="tbc-h">Wat er veranderde</h2><p class="small muted" id="tbc-sub">De eerste helft van de periode tegenover de tweede helft, per maand</p></div></div>
-        <ul class="ilist" id="tb-changes"></ul>
-      </section>
-      <section class="card span-6" aria-labelledby="tba-h">
+      <section class="card span-12" aria-labelledby="tba-h">
         <div class="card-head">
           <div><h2 id="tba-h"><span class="ai-mark">AI</span>Hoe ging het?</h2><p class="report-meta" id="tb-meta"></p></div>
           <div class="row"><button class="ai-btn" id="tb-go">Schrijf terugblik</button><button id="tb-stop" hidden>Stop</button></div>
@@ -1891,33 +1895,43 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
         <p class="small muted ai-note" id="tb-note"></p>
       </section>
     </div>
+
+    <div class="grid">
+      <section class="card span-12" id="cal-card" aria-labelledby="cal-h">
+        <div class="card-head"><div><h2 id="cal-h">Uitgavenkalender</h2><p class="small muted" id="cal-sub">Elke dag een vakje: van groen (weinig) via geel en oranje naar paars (veel uitgegeven)</p></div>
+          <div class="row nm-nav"><button class="quiet small" id="cal-prev" aria-label="Vorige maand">‹</button><span class="cal-month" id="cal-month"></span><button class="quiet small" id="cal-next" aria-label="Volgende maand">›</button></div></div>
+        <div class="cal" id="cal"></div>
+        <div class="cal-scale" aria-hidden="true">Weinig <i class="cal-d l1" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l2" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l3" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l4" style="aspect-ratio:auto;min-height:0;padding:0"></i> Veel uitgegeven</div>
+        <div class="cal-foot" id="cal-foot"></div>
+      </section>
+    </div>
   </main>
 
   <!-- ================= INKOMSTEN ================= -->
   <main class="view" id="view-inkomsten" data-view="inkomsten" hidden>
     <section class="card" id="inc-card" aria-labelledby="inc-h">
       <div class="card-head">
-        <div><h2 id="inc-h">Inkomsten</h2><p class="small muted" id="inc-sub">Alles wat binnenkwam, maand voor maand</p></div>
-        <div class="row" style="gap:8px"><button class="quiet small" id="inc-refresh" type="button" title="Reken je inkomsten, loonstroken en belasting opnieuw uit">↻ Vernieuwen</button><select id="inc-range" class="range-select" aria-label="Periode voor je inkomsten"></select></div>
+        <div><h2 id="inc-h">Je inkomen</h2><p class="small muted">Wat er elke maand binnenkomt, en of het deze maand klopt</p></div>
+        <div class="row inc-tools" style="gap:8px"><button class="quiet small" id="inc-refresh" type="button" title="Reken je inkomsten, loonstroken en belasting opnieuw uit">↻ Vernieuwen</button></div>
       </div>
-      <div class="tb-kpis" id="inc-kpis"></div>
-      <div class="chart" id="inc-chart"></div>
-      <div class="legend" id="inc-leg"></div>
-    </section>
-
-    <div class="grid">
-      <section class="card span-7" id="src-card" aria-labelledby="src-h">
-        <div class="card-head"><div><h2 id="src-h">Waar het vandaan komt</h2><p class="small muted" id="src-sub">Per bron in deze periode</p></div></div>
+      <div class="row nm-nav inc-nav"><button class="quiet small" id="inn-prev" aria-label="Vorige maand">‹</button><span class="cal-month" id="inn-month"></span><button class="quiet small" id="inn-next" aria-label="Volgende maand">›</button></div>
+      <div id="inc-now"></div>
+      <details class="yp-more" id="inc-more"><summary>Grafiek en cijfers</summary>
+        <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><p class="small muted" id="inc-sub" style="margin:0"></p><select id="inc-range" class="range-select" aria-label="Periode voor je inkomsten"></select></div>
+        <div class="tb-kpis" id="inc-kpis"></div>
+        <div class="chart" id="inc-chart"></div>
+        <div class="legend" id="inc-leg"></div>
+      </details>
+      <details class="yp-more" id="src-card"><summary>Alle bronnen</summary>
+        <p class="small muted" id="src-sub">Per bron in deze periode</p>
         <div class="tbl-wrap" style="max-height:none"><table class="src-table" id="src-table"></table></div>
-      </section>
-      <section class="card span-5" id="bn-card" aria-labelledby="bn-h">
-        <div class="card-head"><div><h2 id="bn-h">Van bruto naar netto</h2><p class="small muted" id="bn-sub">Uit je laatste loonstrook</p></div></div>
+      </details>
+      <details class="yp-more" id="bn-card"><summary>Van bruto naar netto</summary>
+        <p class="small muted" id="bn-sub">Uit je laatste loonstrook</p>
         <div id="bn-body"></div>
-      </section>
-    </div>
-    <div class="grid">
-      <section class="card span-12" id="ps-card" aria-labelledby="ps-h">
-        <div class="card-head"><div><h2 id="ps-h">Loonstroken</h2><p class="small muted" data-manual="Vul je loonstrook zelf in. Alleen de bedragen worden bewaard (geen naam, BSN of werkgever). Loonstroken tellen alleen mee hier bij Inkomsten; de rest van de app rekent met wat je invoert.">Voeg je loonstrook toe als PDF of vul hem zelf in. Het bestand wordt hier gelezen en niet bewaard; alleen de bedragen blijven (geen naam, BSN of werkgever). Loonstroken tellen alleen mee hier bij Inkomsten; de rest van de app rekent met je bankafschriften.</p></div>
+      </details>
+      <details class="yp-more" id="ps-card"><summary>Loonstroken</summary>
+        <p class="small muted" data-manual="Vul je loonstrook zelf in. Alleen de bedragen worden bewaard (geen naam, BSN of werkgever). Loonstroken tellen alleen mee hier bij Inkomsten; de rest van de app rekent met wat je invoert.">Voeg je loonstrook toe als PDF of vul hem zelf in. Het bestand wordt hier gelezen en niet bewaard; alleen de bedragen blijven (geen naam, BSN of werkgever). Loonstroken tellen alleen mee hier bij Inkomsten; de rest van de app rekent met je bankafschriften.</p>
           <div class="row"><label class="pillbtn ps-pick">PDF's kiezen<input type="file" id="ps-file" multiple accept=".pdf,application/pdf,.txt,text/plain" aria-label="Kies een of meer loonstroken"></label><button class="quiet small" id="ps-manual">Zelf invullen</button></div></div>
         <form class="ps-form" id="ps-form" hidden>
           <p class="small ps-src" id="ps-src"></p>
@@ -1932,8 +1946,8 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
         </form>
         <div id="ps-list"></div>
         <p class="small muted ai-note" id="ps-note"></p>
-      </section>
-    </div>
+      </details>
+    </section>
   </main>
 
   <!-- ================= ASSISTENT ================= -->
@@ -6179,7 +6193,7 @@ function renderTbMonth() {
     el("div", {}, el("h3", { textContent: "Waar het naartoe ging" }), ...(catRows.length ? catRows : [el("p", { className: "muted small", textContent: "Geen uitgaven in deze maand." })])),
     el("div", {}, big.length ? el("h3", { textContent: "Grootste uitgaven" }) : "", big.length ? tl(big) : "", ins.length ? el("h3", { style: "margin-top:14px", textContent: "Wat er binnenkwam" }) : "", ins.length ? tl(ins) : "")));
   const toOv = el("button", { type: "button", textContent: "Open in Overzicht" }); toOv.onclick = () => { currentMonth = m; go("overzicht"); render(); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); };
-  const toCal = el("button", { type: "button", className: "quiet", textContent: "Dag voor dag in de kalender" }); toCal.onclick = () => { calMonth = m; calDay = null; renderCalendar(); const c = $("cal-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); };
+  const toCal = el("button", { type: "button", className: "quiet", textContent: "Dag voor dag in de kalender" }); toCal.onclick = () => { calMonth = m; calDay = null; if (hiddenCards.includes("cal-card")) { hiddenCards = hiddenCards.filter(x => x !== "cal-card"); saveHidden(); } renderCalendar(); const c = $("cal-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); };
   const toTx = el("button", { type: "button", className: "quiet", textContent: "Alle transacties" }); toTx.onclick = () => { currentMonth = m; go("transacties"); render(); };
   parts.push(el("div", { className: "tm-acts" }, toOv, toCal, toTx));
   body.replaceChildren(...parts);
@@ -6486,7 +6500,9 @@ function pairTransfers() {
 // ================= toast with undo =================
 let toastTimer = null, toastUndo = null;
 // ================= hiding cards you don't need (remembered on this device) =================
-let hiddenCards = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-hidden") || "[]") || []; } catch (e) { return []; } })();
+// extra cards start hidden; you switch them on via the intro or ⋯ › Kaarten
+const CARDS_OFF = ["cal-card"];
+let hiddenCards = (() => { try { const v = localStorage.getItem(STORE + "-hidden"); return v == null ? CARDS_OFF.slice() : JSON.parse(v) || []; } catch (e) { return CARDS_OFF.slice(); } })();
 const cardKey = c => c.id || c.getAttribute("aria-labelledby") || "";
 const cardTitle = c => { const h = c.querySelector("h2"); return h ? h.textContent.replace(/^AI/, "").trim() : cardKey(c); };
 function saveHidden() { try { localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } catch (e) {} applyHidden(); }
@@ -6916,8 +6932,9 @@ function signals() {
       if (cur > avg * 1.3 && cur - avg > 40) out.push({ ic: "up", sym: "↑", t: `${c}: meer dan normaal`, d: `${fmt(cur)} tegen gemiddeld ${fmt(avg)}`, a: "+" + fmt(cur - avg), w: cur - avg });
       else if (!running && avg > 0 && cur < avg * 0.7 && avg - cur > 40) out.push({ ic: "down", sym: "↓", t: `${c}: minder dan normaal`, d: `${fmt(cur)} tegen gemiddeld ${fmt(avg)}`, a: "−" + fmt(avg - cur), w: (avg - cur) * 0.6 });
     }
+    const incSig = incomeSignals(currentMonth); out.push(...incSig);
     const holP = holidayPay(), avgInc = prevStats.reduce((a, p, i) => a + p.inc - (holP[months[i]] || 0), 0) / prevStats.length;
-    if (months.length >= 3 && !running && avgInc > 0 && s.inc < avgInc * 0.9 && avgInc - s.inc > 50) out.push({ ic: "warn", sym: "!", t: "Minder inkomsten dan normaal", d: `${fmt(s.inc)} tegen gemiddeld ${fmt(avgInc)}. Misschien komt er nog iets binnen.`, a: "−" + fmt(avgInc - s.inc), w: avgInc - s.inc });
+    if (!incSig.some(x => x.ic === "warn") && months.length >= 3 && !running && avgInc > 0 && s.inc < avgInc * 0.9 && avgInc - s.inc > 50) out.push({ ic: "warn", sym: "!", t: "Minder inkomsten dan normaal", d: `${fmt(s.inc)} tegen gemiddeld ${fmt(avgInc)}. Misschien komt er nog iets binnen.`, a: "−" + fmt(avgInc - s.inc), w: avgInc - s.inc });
     const known = new Set(txs.filter(t => monthKey(t.date) < currentMonth).map(t => subKey(t.desc)));
     list.filter(t => t.amount <= -150 && !t.total && t.cat !== "Sparen & beleggen" && !known.has(subKey(t.desc))).slice(0, 2).forEach(t =>
       out.push({ ic: "info", sym: "★", t: `Nieuwe grote uitgave: ${payeeName(t.desc)}`, d: `${fmtDate(t.date)} · ${t.cat}`, a: fmt(-t.amount), w: -t.amount * 0.5 }));
@@ -6990,7 +7007,7 @@ const INTRO = [
       }))];
   } },
   { t: () => aiMode === "manual" ? "Zo voer je iets in" : "Zo voeg je een afschrift toe", body: () => aiMode === "manual" ? [el("p", { textContent: "Met de knop Betaling toevoegen (op je telefoon de ronde +) voer je een uitgave of inkomst in: bedrag, categorie, klaar." }), el("ul", {}, li2("1", "Vaste posten", "zoals huur en salaris voer je één keer in met Herhalen: elke maand, elk kwartaal of elk jaar."), li2("2", "Maandtotalen", "als je liever per maand een bedrag per categorie invult."), li2("3", "Aanpassen", "kan altijd: met ✎ bij Transacties of Wijzigen bij je vaste posten.")), el("p", { textContent: "Er worden geen bestanden ingelezen en er gaat niets naar de AI." })] : [el("p", { textContent: "Download je afschrift in je bankapp of internetbankieren (CSV, PDF, Excel, CAMT.053, MT940 of ZIP) en kies Afschrift toevoegen. Daarna gaat alles vanzelf:" }), el("ul", {}, li2("1", "Uitlezen", "op je apparaat"), li2("2", "Indelen en privacyfilter", ""), li2("3", "AI-controle", "verbetert fouten van de lezer"), li2("4", "AI-inzichten", "budgetvoorstel en maandverslag")), el("p", { textContent: "Voeg elke maand je nieuwe afschrift toe. Regels die er al in staan, worden overgeslagen." })] },
-  { t: "Wat je waar vindt", body: () => [el("ul", {}, li2("◆", "Overzicht:", "wat er overbleef, je spaarplant, signalen en categorieën. Met › kijk je ook vooruit."), li2("↺", "Terugblik:", "hoe de afgelopen maanden gingen."), li2("↗", "Planning:", "je komende jaar maand voor maand, je vermogen, spaardoelen en wat-als."), li2("≡", "Transacties:", "alles zoeken en indelen. Pas je een categorie aan, dan onthoudt de app dat."), li2("⋯", "Meer (bovenaan):", "de Assistent, Gegevens (invoer, opslag en back-up), Instellingen en kaarten verbergen."))] },
+  { t: "Wat je waar vindt", body: () => [el("ul", {}, li2("◆", "Overzicht:", "wat er overbleef, je spaarplant, signalen, categorieën en je mijlpalen. Met › kijk je ook vooruit."), li2("↺", "Terugblik:", "hoe de afgelopen maanden gingen."), li2("↗", "Planning:", "je komende jaar maand voor maand, je vermogen, spaardoelen en wat-als."), li2("≡", "Transacties:", "alles zoeken en indelen. Pas je een categorie aan, dan onthoudt de app dat."), li2("⋯", "Meer (bovenaan):", "de Assistent, Gegevens (invoer, opslag en back-up), Instellingen en kaarten verbergen."))] },
   { t: () => aiMode === "manual" ? "Zonder AI" : "AI op je eigen Claude-account", body: () => aiMode === "manual" ? [el("p", { textContent: "In Handmatig staat de AI helemaal uit: er gaat niets naar Claude. Je ziet wel alles terug in het overzicht, de terugblik en de planning." }), el("p", { textContent: "Wil je later toch een afschrift inlezen of de AI gebruiken? Kies dan bij Instellingen een andere modus. Wat je hebt ingevoerd, blijft staan." })] : [el("p", { textContent: "De AI controleert de indeling, stelt een budget voor, schrijft je maandverslag en beantwoordt je vragen. Dat gebeurt op je eigen Claude-account; de eerste keer vraagt Claude om toestemming." }), el("p", { textContent: "In de stand Privacy eerst ziet de AI alleen regels zonder namen en rekeningnummers; bij Volledige AI leest hij je afschrift zelf. In Handmatig voer je alles zelf in, zonder bestanden en zonder AI. Je kiest dat bij Gegevens." })] },
   { t: "Welke extra kaarten wil je?", body: () => introCards() },
   { t: "Klaar om te beginnen", body: () => [el("p", { textContent: say("Je ziet nu voorbeeldgegevens, zodat je kunt rondkijken. Voeg je eigen afschrift toe wanneer je wilt.") }), el("p", { textContent: GK_APP ? "Bij Instellingen kies je een stijl, zet je Budget of Wat-als aan of uit en deel je de tabbladen in. Via ⋯ bovenaan vind je Gegevens en Instellingen, verberg of verplaats je kaarten, exporteer je naar Excel of bekijk je deze introductie opnieuw." : "Bij Instellingen kies je je modus en een stijl, zet je Budget of Wat-als aan of uit en deel je de tabbladen in. Via ⋯ bovenaan vind je Gegevens, Instellingen en de Assistent, verberg of verplaats je kaarten, exporteer je naar Excel of bekijk je deze introductie opnieuw." })], last: true },
@@ -7378,7 +7395,67 @@ function incMonths() {
   if (/^\d{4}$/.test(incRange)) return all.filter(m => m.startsWith(incRange));
   return all.slice(-12);
 }
+// ================= your income: who pays you every month, how much usually, and whether it came this month =================
+var innMonth = null;
+function incomeSources(m) {
+  const before = [...new Set(txs.map(t => monthKey(t.date)))].filter(x => x < m).sort().slice(-6);
+  if (before.length < 2) return [];
+  const by = {}, hp = holidayPay();
+  txs.forEach(t => {
+    if (t.amount <= 0 || !counted(t) || ONE_OFF.includes(t.cat) || !INCOME_CATS.includes(t.cat)) return;
+    const mk = monthKey(t.date); if (mk !== m && !before.includes(mk)) return;
+    const k = subKey(t.desc) || t.desc, o = by[k] = by[k] || { key: k, name: (subName(t.desc) || payeeName(t.desc)).replace(/\s*\b(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\b(\s+\d{4})?/gi, "").trim() || payeeName(t.desc), cat: t.cat, per: {}, hol: {}, days: [] };
+    o.per[mk] = (o.per[mk] || 0) + t.amount;
+    if (HOLIDAY_RE.test(t.orig || t.desc)) o.hol[mk] = (o.hol[mk] || 0) + t.amount;
+    if (mk !== m) o.days.push(+t.date.slice(8, 10));
+  });
+  const med = a => { const x = a.slice().sort((p, q) => p - q), h = x.length >> 1; return x.length % 2 ? x[h] : (x[h - 1] + x[h]) / 2; };
+  const need = Math.min(3, before.length), list = Object.values(by);
+  // holiday pay without its own line sits in the biggest salary: keep it out of "usual"
+  const sal = list.filter(o => o.cat === "Salaris").sort((a, b) => Object.values(b.per).reduce((x, y) => x + y, 0) - Object.values(a.per).reduce((x, y) => x + y, 0))[0];
+  const named = mk => list.some(o => o.hol[mk]);
+  return list.filter(o => before.filter(x => o.per[x]).length >= need && before.slice(-2).some(x => o.per[x]))
+    .map(o => {
+      const adj = x => (o.per[x] || 0) - (o.hol[x] || 0) - (o === sal && !named(x) ? (hp[x] || 0) : 0);
+      const usual = med(before.filter(x => o.per[x]).slice(-3).map(adj)), got = o.per[m] || 0;
+      return { key: o.key, name: o.name, cat: o.cat, usual, day: Math.round(med(o.days)), got, gotAdj: got ? adj(m) : 0, hol: got - (got ? adj(m) : 0) };
+    })
+    .filter(o => o.usual >= 25).sort((a, b) => b.usual - a.usual);
+}
+// per source: ok, still to come, missing, more or less than usual
+function incomeStatus(m) {
+  const now = ymNow(); if (m > now) return [];
+  const today = new Date().getDate(), running = m === now;
+  return incomeSources(m).map(o => {
+    const late = !running || today > Math.min(28, o.day + 3), diff = o.gotAdj - o.usual, big = Math.abs(diff) >= Math.max(20, o.usual * 0.03);
+    const st = o.got < 0.5 ? (late ? "missing" : "pending") : big && diff > 0 ? "higher" : big && late ? "lower" : "ok";
+    return { ...o, st, diff };
+  });
+}
+function incomeSignals(m) {
+  return incomeStatus(m).flatMap(o => o.st === "missing" ? [{ ic: "warn", sym: "!", t: `${o.name} is niet binnengekomen`, d: `Gewoonlijk ${fmt(o.usual)} rond de ${o.day}e. Misschien komt het later, of is er iets veranderd.`, a: fmt(o.usual), w: o.usual + 600 }]
+    : o.st === "higher" ? [{ ic: "info", sym: "↑", t: `${o.name}: meer dan gewoonlijk`, d: `${fmt(o.gotAdj)} tegen gewoonlijk ${fmt(o.usual)}${o.cat === "Salaris" ? ". Loonsverhoging of een extraatje?" : ""}`, a: "+" + fmt(o.diff), w: o.diff + 50 }]
+    : o.st === "lower" ? [{ ic: "warn", sym: "↓", t: `${o.name}: minder dan gewoonlijk`, d: `${fmt(o.gotAdj)} tegen gewoonlijk ${fmt(o.usual)}`, a: "−" + fmt(-o.diff), w: -o.diff + 200 }] : []);
+}
+function renderIncomeNow() {
+  const box = $("inc-now"); if (!box) return;
+  const all = [...new Set(txs.map(t => monthKey(t.date)))].sort(), now = ymNow(), list = [...new Set([...all.filter(x => x <= now), now])].sort().slice(-12);
+  if (!innMonth || !list.includes(innMonth)) innMonth = now;
+  const i = list.indexOf(innMonth); $("inn-month").textContent = monthLabel(innMonth);
+  $("inn-prev").disabled = i <= 0; $("inn-next").disabled = i >= list.length - 1;
+  $("inn-prev").onclick = () => { innMonth = list[i - 1]; renderIncomeNow(); }; $("inn-next").onclick = () => { innMonth = list[i + 1]; renderIncomeNow(); };
+  const rows = incomeStatus(innMonth); box.replaceChildren();
+  if (!rows.length) { box.append(el("p", { className: "muted small", textContent: all.length < 3 ? say("Na een paar maanden zie je hier wie je elke maand betaalt, hoeveel gewoonlijk, en of het deze maand binnen is.") : "Er komt geen inkomen elke maand van dezelfde bron binnen." })); }
+  const ST = { ok: o => "✓ binnen", pending: o => `verwacht rond de ${o.day}e`, missing: o => "niet binnengekomen", higher: o => `↑ ${fmt(o.diff)} meer`, lower: o => `↓ ${fmt(-o.diff)} minder` };
+  rows.forEach(o => box.append(el("div", { className: "inn-row" },
+    el("span", { className: "inn-n" }, o.name, el("small", { textContent: `${o.cat} · gewoonlijk ${fmt(o.usual)} rond de ${o.day}e` })),
+    el("span", { className: "inn-v" }, o.got ? fmt(o.got) : "–", o.hol >= 1 ? el("small", { textContent: `waarvan ${fmt(o.hol)} vakantiegeld` }) : null, el("span", { className: "inn-st " + o.st, textContent: ST[o.st](o) })))));
+  const inc = txs.filter(t => t.amount > 0 && counted(t) && monthKey(t.date) === innMonth), tot = inc.reduce((a, t) => a + t.amount, 0), reg = rows.reduce((a, o) => a + o.got, 0);
+  if (tot - reg >= 1) box.append(el("p", { className: "inn-foot", textContent: `Ook binnengekomen: ${fmt(tot - reg)} aan andere bedragen (${[...new Set(inc.filter(t => !rows.some(o => o.got && (subKey(t.desc) || t.desc) === o.key)).map(t => t.cat))].join(", ") || "overig"}).` }));
+  if (tot) box.append(el("div", { className: "inn-tot" }, el("span", { textContent: `Totaal in ${monthLabel(innMonth)}` }), el("span", { className: "in", textContent: fmt(tot) })));
+}
 function renderIncome() {
+  renderIncomeNow();
   const sel = $("inc-range"), all = [...new Set(txs.map(t => monthKey(t.date)))].sort(), years = [...new Set(all.map(m => m.slice(0, 4)))].reverse();
   const opts = [["12m", "Laatste 12 maanden"], ...years.map(y => [y, `Heel ${y}`]), ["all", "Alles"]];
   sel.replaceChildren(...opts.map(([v, l]) => el("option", { value: v, textContent: l }))); if (!opts.some(o => o[0] === incRange)) incRange = "12m"; sel.value = incRange;
@@ -7439,7 +7516,7 @@ function renderIncome() {
     const bankSal = inc.filter(t => t.cat === "Salaris" && psIn.some(p => p.month === monthKey(t.date))).reduce((a, t) => a + t.amount, 0);
     const td = el("td", { colSpan: 5 }, "↳ Uit je loonstroken (", el("b", { textContent: `${psIn.length} ${psIn.length === 1 ? "strook" : "stroken"}` }), "): bruto ", el("b", { textContent: fmt(psSum("bruto")) }), " · netto ", el("b", { textContent: fmt(psSum("netto")) }),
       bankSal ? ` · in dezelfde maanden op je rekening ${fmt(bankSal)}` + (Math.abs(bankSal - psSum("netto")) >= 1 ? ` (${bankSal > psSum("netto") ? "meer" : "minder"} dan je stroken: ontbreekt er een strook, of kwam er iets anders binnen?)` : " ✓") : "");
-    const tr = el("tr", { className: "ps-sub", title: "Naar je loonstroken" }, td); tr.style.cursor = "pointer"; tr.onclick = () => $("ps-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    const tr = el("tr", { className: "ps-sub", title: "Naar je loonstroken" }, td); tr.style.cursor = "pointer"; tr.onclick = () => { $("ps-card").open = true; $("ps-card").scrollIntoView({ behavior: "smooth", block: "start" }); };
     return tr;
   };
   const allSum = rows.reduce((a, o) => a + o.sum, 0), allN = rows.reduce((a, o) => a + o.n, 0);
@@ -7794,7 +7871,9 @@ async function importPayslips(list) {
   if (saved.length) { keepLater(say("Je loonstroken worden bewaard zodra je je eigen afschrift hebt toegevoegd.")); render(); }
   $("ps-note").textContent = [saved.length ? `${saved.length} ${saved.length === 1 ? "loonstrook" : "loonstroken"} bewaard (${saved.map(p => psLabel(p) || MONTHS[+p.month.slice(5) - 1].slice(0, 3) + " '" + p.month.slice(2, 4)).join(", ")}). Klik op een regel om de bedragen te controleren.` : "",
     psQueue.length ? `${psQueue.length} nog aan te vullen.` : "", failed.length ? `Niet te lezen: ${failed.join(", ")}.` : ""].filter(Boolean).join(" ");
-  go("inkomsten"); setTimeout(() => $("ps-card").scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+  // payslips live on Inkomsten: switch that tab on again if you had it off
+  if (tabPrefs.hidden.includes("inkomsten")) { tabPrefs = { order: tabPrefs.order, hidden: tabPrefs.hidden.filter(x => x !== "inkomsten") }; saveTabs(); showToast("Het tabblad Inkomsten staat weer aan, want daar staan je loonstroken."); }
+  go("inkomsten"); $("ps-card").open = true; setTimeout(() => $("ps-card").scrollIntoView({ behavior: "smooth", block: "start" }), 150);
   if ($("ps-form").hidden && psQueue.length) psNext();
 }
 $("ps-manual").onclick = () => { psText = null; psFill({}, "Vul in wat op je loonstrook staat. Alleen het nettoloon en de maand zijn nodig."); };
@@ -8227,7 +8306,9 @@ $("qa-msave").onclick = () => {
 };
 // ================= tabs: your own order, and tabs you hide =================
 var TAB_KEY = STORE + "-tabs";
-const normTabs = t => t && typeof t === "object" ? { order: Array.isArray(t.order) ? t.order.filter(x => typeof x === "string") : [], hidden: Array.isArray(t.hidden) ? t.hidden.filter(x => typeof x === "string") : [] } : { order: [], hidden: [] };
+// optional tabs: off until you switch them on at Instellingen (Inkomsten is mostly the same as Overzicht and Planning)
+var TAB_OFF = ["inkomsten"];
+const normTabs = t => t && typeof t === "object" ? { order: Array.isArray(t.order) ? t.order.filter(x => typeof x === "string") : [], hidden: Array.isArray(t.hidden) ? t.hidden.filter(x => typeof x === "string") : [] } : { order: [], hidden: TAB_OFF.slice() };
 // the layout is kept on this device and, once you have your own data, in your Claude account too (so every device gets it)
 var tabPrefs = extra.tabs ? normTabs(extra.tabs) : (() => { try { return normTabs(JSON.parse(localStorage.getItem(TAB_KEY) || "null")); } catch (e) { return normTabs(null); } })();
 function adoptTabs(t) {
@@ -8278,7 +8359,7 @@ function renderTabsMenu() {
     return el("div", { className: "tm-row" + (tabHidden(v) ? " off" : "") }, mv, el("span", { className: "tm-name" }, icon, name(v), extraNote), sw);
   });
   const reset = el("button", { type: "button", className: "quiet small", textContent: "Standaard herstellen" });
-  reset.onclick = () => { tabPrefs = { order: [], hidden: [] }; saveTabs(); };
+  reset.onclick = () => { tabPrefs = { order: [], hidden: TAB_OFF.slice() }; saveTabs(); };
   m.replaceChildren(...rows, el("div", { className: "tm-foot" }, reset));
 }
 applyTabs(); renderTabsMenu();
