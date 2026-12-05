@@ -781,6 +781,8 @@ td.act button { padding: 3px 8px; font-size: 0.85rem }
 .tm-nav { display: flex; align-items: center; gap: 4px } .tm-nav select { max-width: 170px }
 .tm-plan { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 0.9rem }
 .tm-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px }
+.tm-cols.one { grid-template-columns: minmax(0, 1fr) }
+#h-sub:empty { display: none }
 @media (max-width: 760px) { .tm-cols { grid-template-columns: minmax(0, 1fr) } }
 .tm-cols h3 { margin: 0 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: var(--label-track); color: var(--muted) }
 .tm-cat { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 84px; gap: 4px 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.88rem }
@@ -5084,8 +5086,8 @@ function renderChart(list, days) {
   const topIn = mode === "spend" ? [] : mv.filter(t => t.amount > 0).sort((a, b) => b.amount - a.amount).slice(0, 2), topOut = mv.filter(t => t.amount < 0).sort((a, b) => a.amount - b.amount).slice(0, mode === "spend" ? 4 : 2);
   const lst = (h, l) => l.length ? el("div", {}, el("h3", { className: "ff-h", textContent: h }), el("ul", { className: "ilist ff-list" }, ...l.map(t => el("li", {}, el("span", {}, payeeName(t.desc), el("span", { className: "d", textContent: fmtDate(t.date) + " · " + t.cat })), el("span", { className: "a " + (t.amount > 0 ? "in" : "out"), textContent: signed(t.amount) }))))) : null;
   const cols = el("div", { className: "flow-lists" }); [lst("Grootste bijschrijvingen", topIn), lst(mode === "spend" ? "Grootste uitgaven" : "Grootste afschrijvingen", topOut)].forEach(c => c && cols.append(c));
-  if (cols.children.length) more.append(cols);
-  $("flow-leg").hidden = true; // the lists below say it by name
+  void cols; // the biggest in and out are in the chart's dots and in Transacties: no lists repeating them
+  $("flow-leg").hidden = true;
 }
 function renderInsights(list, s, label) {
   // the summary sentence now lives in the result card at the top
@@ -5094,9 +5096,8 @@ function renderInsights(list, s, label) {
   const top = s.cats.slice(0, 3).map(([c]) => c.toLowerCase());
   // short: the amounts themselves are in the tiles right below
   $("h-sub").textContent =
-    (s.net < 0 ? `Je gaf ${fmt(-s.net)} meer uit dan er binnenkwam. `
-      : s.saved > s.net + 0.5 ? `Je zette ${fmt(s.saved - s.net)} meer opzij dan je overhield; dat kwam uit je buffer. ` : "") +
-    (s.inc && s.net > 0 ? `${pct(s.net, s.inc)}% van je inkomen over, ${rate >= 0.2 ? "sterk" : rate >= 0.1 ? "gezond" : "minder dan de richtlijn van 10%"}. ` : "") +
+    // only what the numbers do not show already
+    (s.net >= 0 && s.saved > s.net + 0.5 ? `${fmt(s.saved - s.net)} van wat je opzij zette, kwam uit je buffer. ` : "") +
     // where it went is in the category card right below
 
     (s.xferN ? ` ${s.xferN} ${s.xferN === 1 ? "eigen overboeking telt" : "eigen overboekingen tellen"} niet mee.` : "");
@@ -6566,7 +6567,7 @@ function renderPlanning() {
   recordPlanSnaps(end, scnParts(model, active ? scenario : normScenario()));
   renderOutcome();
   const worst = end.reduce((a, x) => x.net < a.net ? x : a, end[0]);
-  const parts = [`Over 12 maanden: ${money(end[11].vermogen)}${active ? " met je wat-als-keuzes" : ""}.`];
+  const parts = active ? ["Met je wat-als-keuzes."] : [];
   if (worst.net < 0) parts.push(`Krapste maand: ${monthLabel(worst.m)} (${signed(worst.net)})${worst.items.length ? `, door ${worst.items.filter(i => i.amt < 0).map(i => i.name).join(" en ") || "lagere inkomsten"}` : ""}.`);
   else parts.push(`Krapste maand: ${monthLabel(worst.m)} (${signed(worst.net)}).`);
   const feas = goalFeasibility();
@@ -7247,9 +7248,8 @@ function renderTbMonth() {
   const big = list.filter(t => t.amount < 0 && counted(t) && t.cat !== "Sparen & beleggen").sort((a, b) => a.amount - b.amount).slice(0, 5);
   const ins = list.filter(t => t.amount > 0 && counted(t)).sort((a, b) => b.amount - a.amount).slice(0, 3);
   const tl = l => el("ul", { className: "ilist ff-list" }, ...l.map(t => el("li", {}, el("span", {}, payeeName(t.desc), el("span", { className: "d", textContent: fmtDate(t.date) + " · " + t.cat })), el("span", { className: "a " + (t.amount > 0 ? "in" : "out"), textContent: signed(t.amount) }))));
-  parts.push(el("div", { className: "tm-cols" },
-    el("div", {}, el("h3", { textContent: "Waar het naartoe ging" }), ...(catRows.length ? catRows : [el("p", { className: "muted small", textContent: "Geen uitgaven in deze maand." })])),
-    el("div", {}, big.length ? el("h3", { textContent: "Grootste uitgaven" }) : "", big.length ? tl(big) : "", ins.length ? el("h3", { style: "margin-top:14px", textContent: "Wat er binnenkwam" }) : "", ins.length ? tl(ins) : "")));
+  parts.push(el("div", { className: "tm-cols one" },
+    el("div", {}, el("h3", { textContent: "Waar het naartoe ging" }), ...(catRows.length ? catRows : [el("p", { className: "muted small", textContent: "Geen uitgaven in deze maand." })]))));
   const toOv = el("button", { type: "button", textContent: "Open in Overzicht" }); toOv.onclick = () => { currentMonth = m; go("overzicht"); render(); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); };
   const toCal = el("button", { type: "button", className: "quiet", textContent: "Dag voor dag in de kalender" }); toCal.onclick = () => { calMonth = m; calDay = null; if (hiddenCards.includes("cal-card")) { hiddenCards = hiddenCards.filter(x => x !== "cal-card"); saveHidden(); } renderCalendar(); const c = $("cal-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); };
   const toTx = el("button", { type: "button", className: "quiet", textContent: "Alle transacties" }); toTx.onclick = () => { currentMonth = m; go("transacties"); render(); };
