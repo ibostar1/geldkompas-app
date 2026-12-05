@@ -1341,6 +1341,7 @@ table.subs td { vertical-align: middle }
 .lm-table { min-width: 0 !important; table-layout: fixed } .lm-table td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 22% }
 .tbl-wrap:has(> .lm-table) { overflow-x: visible }
+#vm-table .lmc { color: var(--muted); font-style: italic; border-right: 1px dashed var(--border) }
 @media (max-width: 560px) { .lm-table { font-size: 0.8rem } .lm-table th, .lm-table td { padding: 7px 4px } .lm-table th { font-size: 0.62rem } .lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 21% } .lm-table th { letter-spacing: 0 } }
 table.subs tr.subs-more td { text-align: center; padding-top: 10px; border-bottom: 0 }
 @media (max-width: 560px) { table.subs th:nth-child(2), table.subs td:nth-child(2), table.subs th:nth-child(4), table.subs td:nth-child(4), table.subs th:nth-child(5), table.subs td:nth-child(5) { display: none } table.subs tr.subs-more td { display: table-cell } }
@@ -6567,7 +6568,16 @@ function editLastMonth() { const m = lastMonthKey(); openQA("qa-month"); if (m &
 function renderYearTable(model, rows, parts) {
   const t = $("vm-table"); t.replaceChildren();
   const mon = r => { const [yy, mm] = r.m.split("-"); return MONTHS[+mm - 1].slice(0, 3) + (mm === "01" || r === rows[0] ? " '" + yy.slice(2) : ""); };
+  // last month as it really went: one read-only column before the months ahead
+  const lmk = lastMonthKey(), lmS = lmk ? stats(txs.filter(t => monthKey(t.date) === lmk)) : null, LM = {};
+  if (lmS) { const fx = {}; parts.fixed.filter(f => !f.off).forEach(f => fx[f.cat] = (fx[f.cat] || 0) + f.amt);
+    const act = c => Math.max(0, (lmS.cm[c] || 0) - (fx[c] || 0));
+    LM.inc = lmS.inc; LM.out = lmS.inc - lmS.net; LM.net = lmS.net; LM.cat = {}; parts.variable.forEach(v => LM.cat[v.c] = act(v.c));
+    LM.small = parts.variable.filter(v => v.amt < 25).reduce((a, v) => a + LM.cat[v.c], 0);
+    LM.fixed = Math.max(0, LM.out - (lmS.cm["Sparen & beleggen"] || 0) - Object.values(LM.cat).reduce((a, v) => a + v, 0)); }
+  const lmTd = v => lmS ? [el("td", { className: "num lmc", textContent: v == null ? "" : Math.abs(v) < 0.5 ? "–" : money(v) })] : [];
   const head = el("tr", {}, el("th", { textContent: "" }), el("th", { className: "num std", textContent: "Gewoonlijk p/m" }),
+    ...(lmS ? [el("th", { className: "num lmc", textContent: MONTHS[+lmk.slice(5) - 1].slice(0, 3) + " (echt)", title: monthLabel(lmk) + ": wat er echt gebeurde" })] : []),
     ...rows.map((r, i) => { const th = el("th", { className: "num mlink" + (i === nmIdx ? " on" : ""), textContent: mon(r), title: "Toon " + monthLabel(r.m) }); th.onclick = () => { nmIdx = i; renderPlanning(); }; return th; }),
     el("th", { className: "num", textContent: "Totaal" }));
   const fmtc = v => Math.abs(v) < 0.5 ? "–" : money(v);
@@ -6586,7 +6596,7 @@ function renderYearTable(model, rows, parts) {
       labelTd.prepend(mv); }
     if (opt.after) labelTd.append(opt.after);
     if (opt.del && !isSample) { const x = el("button", { className: "quiet yt-del", textContent: "✕", title: "Rij verwijderen", "aria-label": "Verwijder rij " + label }); x.onclick = e => { e.stopPropagation(); opt.del(); }; labelTd.append(x); }
-    return el("tr", { className: opt.cls || "" }, labelTd, stdTd,
+    return el("tr", { className: opt.cls || "" }, labelTd, stdTd, ...lmTd(opt.lm),
       ...vals.map((v, i) => {
         const own = opt.key && planEdits[rows[i].m] && planEdits[rows[i].m][opt.key] != null;
         const neg = opt.warn && v < -0.5;
@@ -6598,7 +6608,7 @@ function renderYearTable(model, rows, parts) {
       }),
       el("td", { className: "num tot", textContent: fmtc(total) }));
   };
-  const sec = (label, cls) => { if (cls === "save") inSavings = true; spec.push({ sec: label, savings: inSavings }); return el("tr", { className: "sec " + (cls || "") }, el("td", { colSpan: rows.length + 3 }, el("span", { className: "sec-l", textContent: label }))); };
+  const sec = (label, cls) => { if (cls === "save") inSavings = true; spec.push({ sec: label, savings: inSavings }); return el("tr", { className: "sec " + (cls || "") }, el("td", { colSpan: rows.length + 3 + (lmS ? 1 : 0) }, el("span", { className: "sec-l", textContent: label }))); };
   // planned items become their own rows, like "Bonus" or "Vakantie"
   // planned items and your own rows (added with "+ Rij toevoegen") each get a row of their own
   const base = planEdits["*"] || {}, pre = sign => sign > 0 ? "in:" : "out:";
@@ -6618,7 +6628,7 @@ function renderYearTable(model, rows, parts) {
     const go = () => { const n = inp.value.trim().replace(/^(in|out):/, ""); if (!n || done) return; done = true; if (itemNames(sign).includes(n)) { showToast(`"${n}" staat er al.`); return; } (planEdits["*"] = planEdits["*"] || {})[pre(sign) + n] = 0; scnChanged(); showToast(`Rij "${n}" toegevoegd. Vul bij Gewoonlijk p/m een bedrag in voor elke maand, of per maand.`); };
     inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
     inp.onblur = () => { if (inp.value.trim()) go(); };
-    return el("tr", { className: "add-row" }, el("td", { colSpan: rows.length + 3 }, inp));
+    return el("tr", { className: "add-row" }, el("td", { colSpan: rows.length + 3 + (lmS ? 1 : 0) }, inp));
   };
   // what you usually keep and usually invest: the same sums as the month columns, but from the "usually" amounts
   const stdOf = (k, d) => base[k] != null ? +base[k] : d;
@@ -6628,23 +6638,23 @@ function renderYearTable(model, rows, parts) {
     - parts.variable.filter(v => v.amt >= 25).reduce((a, v) => a + stdOf("cat:" + v.c, v.amt), 0) - stdOf("small", smallSum) - stdItems(-1);
   const hasBeleg = assets.some(a => a.type === "beleg"), stdInleg = stdOf("inleg", assets.filter(a => a.type === "beleg").reduce((a, x) => a + (+x.monthly || 0), 0));
   const body = [sec("Inkomsten", "in")];
-  body.push(tr(`Inkomen (${model.incomeNote})`, rows.map(r => r.inc), { std: parts.inc, key: "inc" }));
+  body.push(tr(`Inkomen (${model.incomeNote})`, rows.map(r => r.inc), { std: parts.inc, key: "inc", lm: LM.inc }));
   if (rows.some(r => r.alt + r.interest >= 0.5 || (r.ed && r.ed.alt != null))) body.push(tr("Andere inkomsten", rows.map(r => r.alt + r.interest), { std: altMonthly() + rows[0].interest, key: "alt" }));
   else body.push(tr("Andere inkomsten", rows.map(() => 0), { key: "alt", cls: "soft" }));
   body.push(...itemRows(1));
   if (!isSample) body.push(addRow(1));
   const incTot = rows.map(r => r.inc + r.alt + r.interest + r.plannedIn);
-  body.push(tr("Totaal inkomsten", incTot, { cls: "sum" }));
+  body.push(tr("Totaal inkomsten", incTot, { cls: "sum", lm: LM.inc }));
   body.push(sec("Uitgaven", "out"));
-  body.push(tr(`Vaste lasten (${parts.fixed.filter(f => !f.off).length})`, rows.map(r => r.fixed), { std: parts.fixedTot, key: "fixed" }));
+  body.push(tr(`Vaste lasten (${parts.fixed.filter(f => !f.off).length})`, rows.map(r => r.fixed), { std: parts.fixedTot, key: "fixed", lm: LM.fixed }));
   const vars = parts.variable.slice().sort((a, b) => b.amt - a.amt), big = vars.filter(v => v.amt >= 25), small = vars.filter(v => v.amt < 25);
-  big.forEach(v => body.push(tr(v.c, rows.map(r => r.ed && r.ed["cat:" + v.c] != null ? +r.ed["cat:" + v.c] : v.amt), { std: v.amt, key: "cat:" + v.c })));
-  if (small.length) { const s = small.reduce((a, v) => a + v.amt, 0); body.push(tr(`Overige dagelijkse uitgaven (${small.length})`, rows.map(r => r.ed && r.ed.small != null ? +r.ed.small : s), { std: s, key: "small" })); }
+  big.forEach(v => body.push(tr(v.c, rows.map(r => r.ed && r.ed["cat:" + v.c] != null ? +r.ed["cat:" + v.c] : v.amt), { std: v.amt, key: "cat:" + v.c, lm: LM.cat && LM.cat[v.c] })));
+  if (small.length) { const s = small.reduce((a, v) => a + v.amt, 0); body.push(tr(`Overige dagelijkse uitgaven (${small.length})`, rows.map(r => r.ed && r.ed.small != null ? +r.ed.small : s), { std: s, key: "small", lm: LM.small })); }
   body.push(...itemRows(-1));
   if (!isSample) body.push(addRow(-1));
   const outTot = rows.map(r => r.fixed + r.vari + r.plannedOut);
-  body.push(tr("Totaal uitgaven", outTot, { cls: "sum" }));
-  body.push(tr("Over per maand", rows.map(r => r.net), { cls: "net", std: stdNet, warn: "Je geeft meer uit dan er binnenkomt" }));
+  body.push(tr("Totaal uitgaven", outTot, { cls: "sum", lm: LM.out != null ? LM.out - (lmS.cm["Sparen & beleggen"] || 0) : null }));
+  body.push(tr("Over per maand", rows.map(r => r.net), { cls: "net", std: stdNet, lm: LM.net, warn: "Je geeft meer uit dan er binnenkomt" }));
   body.push(sec("Sparen, beleggen en vermogen", "save"));
   const autoOn = extra.autoInvest > 0;
   // automatic investing: each month this share of what is on your account goes to your investments
