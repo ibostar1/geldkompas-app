@@ -1340,8 +1340,8 @@ table.subs td { vertical-align: middle }
 .lm-table tr.lm-row { cursor: pointer } .lm-table tr.lm-row:hover td { background: var(--surface-2) }
 .lm-table { min-width: 0 !important; table-layout: fixed } .lm-table td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 22% }
-#lm-card .tbl-wrap { overflow-x: visible }
-@media (max-width: 560px) { .lm-table { font-size: 0.8rem } .lm-table th, .lm-table td { padding: 7px 4px } .lm-table th { font-size: 0.62rem } .lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 21% } }
+.tbl-wrap:has(> .lm-table) { overflow-x: visible }
+@media (max-width: 560px) { .lm-table { font-size: 0.8rem } .lm-table th, .lm-table td { padding: 7px 4px } .lm-table th { font-size: 0.62rem } .lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 21% } .lm-table th { letter-spacing: 0 } }
 table.subs tr.subs-more td { text-align: center; padding-top: 10px; border-bottom: 0 }
 @media (max-width: 560px) { table.subs th:nth-child(2), table.subs td:nth-child(2), table.subs th:nth-child(4), table.subs td:nth-child(4), table.subs th:nth-child(5), table.subs td:nth-child(5) { display: none } table.subs tr.subs-more td { display: table-cell } }
 .badge-up { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--out); background: var(--out-soft); border-radius: 99px; padding: 1px 8px }
@@ -2041,14 +2041,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="card-head"><div><h2 id="sp-h">Maand voor maand</h2><p class="small muted xtip" id="sp-sub">Klopt een bedrag niet? Tik erop en vul in wat jij verwacht. Je planning rekent meteen mee.</p></div></div>
       <div id="sp-body"></div>
     </section>
-    <section class="card" id="lm-card" aria-labelledby="lm-h">
-      <div class="card-head">
-        <div><h2 id="lm-h">Vorige maand</h2><p class="small muted" id="lm-sub"></p></div>
-        <button type="button" class="quiet small" id="lm-edit">Aanpassen</button>
-      </div>
-      <div id="lm-body"></div>
-    </section>
-
     <section class="card" id="oc-card" aria-labelledby="oc-h">
       <div class="card-head">
         <div><h2 id="oc-h">Hoe het uitpakte</h2><p class="small muted" id="oc-sub">Wat je planning verwachtte, naast wat er echt gebeurde</p></div>
@@ -6458,7 +6450,6 @@ function renderPlanning() {
   rows.push(row("Op je rekening (eind maand)", money(r.spaar), "sub"));
   $("nm-rows").replaceChildren(...rows);
   recordPlanSnaps(end, scnParts(model, active ? scenario : normScenario()));
-  try { renderLastMonth(scnParts(model, normScenario())); } catch (e) { console.error(e); }
   renderOutcome();
   const worst = end.reduce((a, x) => x.net < a.net ? x : a, end[0]);
   const parts = active ? ["Met je wat-als-keuzes."] : [];
@@ -6546,18 +6537,15 @@ function lastMonthKey() {
   const prev = addMonths(ymNow(), -1), have = [...new Set(txs.map(t => monthKey(t.date)))].filter(m => m < ymNow()).sort();
   return have.includes(prev) ? prev : have[have.length - 1] || null;
 }
-function renderLastMonth(parts) {
-  const card = $("lm-card"), body = $("lm-body"); if (!card) return; body.replaceChildren();
+function renderLastMonth(parts, body) {
   const m = lastMonthKey();
-  $("lm-edit").hidden = !m || isSample;
-  if (!m) { $("lm-sub").textContent = ""; body.append(el("p", { className: "muted", style: "margin:0", textContent: "Nog niets ingevoerd voor vorige maand." })); return; }
+  if (!m) { body.append(el("p", { className: "muted", style: "margin:0", textContent: "Nog niets ingevoerd voor vorige maand." })); return; }
   const s = stats(txs.filter(t => monthKey(t.date) === m)), snap = planSnaps[m];
   // expected: what the planning said beforehand, or else what a usual month looks like
   const exp = {};
   if (snap && snap.cats) Object.assign(exp, snap.cats);
   else if (parts) { parts.fixed.filter(f => !f.off).forEach(f => exp[f.cat] = (exp[f.cat] || 0) + f.amt); parts.variable.forEach(v => exp[v.c] = (exp[v.c] || 0) + v.amt); }
   const expInc = snap ? snap.inc : parts ? parts.inc : 0;
-  $("lm-sub").textContent = monthLabel(m) + " · " + (snap ? "tegenover je planning" : "tegenover een gewone maand");
   const cell = (v, cls) => el("td", { className: "num" + (cls ? " " + cls : ""), textContent: v == null ? "–" : eur0.format(Math.round(v)) });
   const dcell = (d, more) => Math.abs(d) < 5 ? el("td", { className: "num muted", textContent: "–" }) : el("td", { className: "num " + ((d > 0) === more ? "in" : "out"), textContent: (d > 0 ? "+" : "−") + eur0.format(Math.round(Math.abs(d))) });
   const rows = [];
@@ -6570,10 +6558,11 @@ function renderLastMonth(parts) {
   const expOut = Object.values(exp).reduce((a, v) => a + v, 0) - (exp["Sparen & beleggen"] || 0), expNet = snap ? snap.net : expInc - expOut;
   rows.push(el("tr", { className: "tot" }, el("td", { textContent: "Over" }), cell(expNet), cell(s.net), dcell(s.net - expNet, true)));
   body.append(el("div", { className: "tbl-wrap", style: "max-height:none" }, el("table", { className: "oc-table lm-table" },
-    el("thead", {}, el("tr", {}, el("th", { textContent: "" }), el("th", { className: "num", textContent: "Verwacht" }), el("th", { className: "num", textContent: "Werkelijk" }), el("th", { className: "num", textContent: "Verschil" }))),
+    el("thead", {}, el("tr", {}, el("th", { textContent: "" }), el("th", { className: "num", textContent: "Verwacht" }), el("th", { className: "num", textContent: "Echt" }), el("th", { className: "num", textContent: "Verschil" }))),
     el("tbody", {}, ...rows))));
+  if (!isSample) { const b = el("button", { type: "button", className: "quiet small", style: "margin-top:10px", textContent: "Bedragen van " + MONTHS[+m.slice(5) - 1] + " aanpassen" }); b.onclick = editLastMonth; body.append(b); }
 }
-$("lm-edit").onclick = () => { const m = lastMonthKey(); openQA("qa-month"); if (m && [...$("qa-m").options].some(o => o.value === m)) { $("qa-m").value = m; $("qa-m").dispatchEvent(new Event("change")); } };
+function editLastMonth() { const m = lastMonthKey(); openQA("qa-month"); if (m && [...$("qa-m").options].some(o => o.value === m)) { $("qa-m").value = m; $("qa-m").dispatchEvent(new Event("change")); } }
 // the year as a spreadsheet: every row of money that comes in and goes out, then savings, investments and net worth
 function renderYearTable(model, rows, parts) {
   const t = $("vm-table"); t.replaceChildren();
@@ -6701,21 +6690,25 @@ document.querySelectorAll("#pv-seg button").forEach(b => b.onclick = () => {
 });
 function renderSimplePlan(model, parts, rows) {
   const box = $("sp-body"); if (!box) return; box.replaceChildren();
-  if (spMonth !== "*" && !rows.some(r => r.m === spMonth)) spMonth = "*";
-  const M = spMonth, one = M !== "*", R = one ? rows.find(r => r.m === M) : null;
+  const lmk = lastMonthKey();
+  if (spMonth === "prev" && !lmk) spMonth = "*";
+  if (spMonth !== "*" && spMonth !== "prev" && !rows.some(r => r.m === spMonth)) spMonth = "*";
+  const M = spMonth, one = M !== "*" && M !== "prev", R = one ? rows.find(r => r.m === M) : null;
   const base = planEdits["*"] || {}, mine = one ? (planEdits[M] || {}) : base, manual = aiMode === "manual";
   const mName = one ? monthLabel(M) : "";
   // the month switch: every month, or one month
-  const sel = el("select", { className: "range-select sp-month", "aria-label": "Welke maand" }, el("option", { value: "*", textContent: "Elke maand (gewoonlijk)" }),
+  const sel = el("select", { className: "range-select sp-month", "aria-label": "Welke maand" }, ...(lmk ? [el("option", { value: "prev", textContent: "Vorige maand (" + monthLabel(lmk).replace(/ \d{4}$/, "") + ")" })] : []), el("option", { value: "*", textContent: "Elke maand (gewoonlijk)" }),
     ...rows.map(r => el("option", { value: r.m, textContent: monthLabel(r.m) + (r.m === ymNow() ? " (nu)" : "") + (planEdits[r.m] && Object.keys(planEdits[r.m]).length ? " ✎" : "") })));
   sel.value = M;
-  const keys = ["*", ...rows.map(r => r.m)], at = keys.indexOf(M);
+  const keys = [...(lmk ? ["prev"] : []), "*", ...rows.map(r => r.m)], at = keys.indexOf(M);
   const spGo = m => { spMonth = m; const j = rows.findIndex(r => r.m === m); if (j >= 0) nmIdx = j; try { renderYearChart(rows); } catch (e) { } renderSimplePlan(model, parts, rows); };
   const step = d => spGo(keys[Math.max(0, Math.min(keys.length - 1, at + d))]);
   const prev = el("button", { type: "button", className: "quiet small", textContent: "‹", "aria-label": "Vorige maand" }), next = el("button", { type: "button", className: "quiet small", textContent: "›", "aria-label": "Volgende maand" });
   prev.disabled = at <= 0; next.disabled = at >= keys.length - 1; prev.onclick = () => step(-1); next.onclick = () => step(1);
   sel.onchange = () => spGo(sel.value);
   box.append(el("div", { className: "sp-nav" }, prev, sel, next));
+  // last month: what you expected next to what really happened, per post
+  if (M === "prev") { renderLastMonth(parts, box); return; }
   box.append(el("p", { className: "small muted sp-note xtip", textContent: one ? `Alleen voor ${mName} (de gemarkeerde staaf in de grafiek). Wat je hier invult, gaat in die maand voor op je gewone bedragen.` : "Dit geldt voor elke maand. Wil je één maand anders? Tik op die maand in de grafiek, of kies hem hierboven." }));
   const setVal = (key, v) => {
     const t = planEdits[M] = planEdits[M] || {};
