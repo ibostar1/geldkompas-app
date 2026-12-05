@@ -587,7 +587,7 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 .stat .label i { width: 8px; height: 8px; border-radius: 50% }
 .stat .v { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .stat .s { font-size: 0.78rem; color: var(--muted) }
-@media (max-width: 520px) { .stats { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 520px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 14px } .stats .stat { padding: 8px 9px } .stats .stat .label { font-size: 0.62rem; letter-spacing: 0.02em } .stats .stat .label i { display: none } .stats .stat .v { font-size: clamp(0.78rem, 3.6vw, 0.98rem); white-space: nowrap; letter-spacing: -0.01em } .stats .stat .s { display: none } }
 .gauge { display: grid; justify-items: center; gap: 6px; text-align: center }
 .gauge svg { width: 220px; max-width: 100%; height: auto; overflow: hidden }
 .safe-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px }
@@ -1085,14 +1085,15 @@ details.yp-more[open] > summary { margin-bottom: 10px }
 /* lowest balance warning row */
 .fc-rows .warnrow { color: var(--out); font-weight: 650 }
 /* milestones */
-.streak { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--dawn) 18%, var(--surface)), var(--surface-2)); margin-bottom: 12px }
+.streak { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); margin-bottom: 12px }
 .streak-ic { font-size: 1.7rem; line-height: 1 }
 .streak strong { display: block; font-size: 1.05rem } .streak small { color: var(--muted); font-size: 0.8rem }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
 .mbadge { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; opacity: 0.55; filter: grayscale(1) }
-.mbadge.got { opacity: 1; filter: none; border-color: color-mix(in srgb, var(--dawn) 45%, var(--line)); background: color-mix(in srgb, var(--dawn) 7%, var(--surface)) }
+.mbadge.got { opacity: 1; filter: none; border-color: var(--line); background: var(--surface) }
+.badges-more { grid-column: 1 / -1; justify-self: start }
 .b-ic { font-size: 1.25rem; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); flex: none }
-.mbadge.got .b-ic { background: color-mix(in srgb, var(--dawn) 22%, var(--surface)) }
+.mbadge.got .b-ic { background: var(--surface-2) }
 .b-t { display: grid; min-width: 0 } .b-t strong { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .b-t small { font-size: 0.72rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .badges { grid-auto-rows: 1fr }
 /* spending calendar */
@@ -1370,6 +1371,8 @@ details.privacy-box > summary { cursor: pointer; list-style-position: inside }
 .fc-rows div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 6px }
 .fc-rows span:last-child { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap }
 table.subs td { vertical-align: middle }
+table.subs tr.subs-more td { text-align: center; padding-top: 10px; border-bottom: 0 }
+@media (max-width: 560px) { table.subs th:nth-child(2), table.subs td:nth-child(2), table.subs th:nth-child(4), table.subs td:nth-child(4), table.subs th:nth-child(5), table.subs td:nth-child(5) { display: none } table.subs tr.subs-more td { display: table-cell } }
 .badge-up { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--out); background: var(--out-soft); border-radius: 99px; padding: 1px 8px }
 .badge-ok { display: inline-block; font-size: 0.72rem; font-weight: 600; color: var(--muted); background: var(--surface-2); border-radius: 99px; padding: 1px 8px }
 .badge-stop { display: inline-block; font-size: 0.72rem; font-weight: 600; color: var(--warn); background: var(--warn-soft); border-radius: 99px; padding: 1px 8px }
@@ -1674,6 +1677,47 @@ details.yp-more.yt-in-card > summary { display: none }
 :root[data-aimode="manual"] .ai-btn, :root[data-aimode="manual"] #ai-strip, :root[data-aimode="manual"] #ovr-note, :root[data-aimode="manual"] #review { display: none !important }
 :root[data-aimode="local"] .ai-btn, :root[data-aimode="local"] #ai-strip, :root[data-aimode="local"] #ovr-note, :root[data-aimode="local"] #review { display: none !important }
 @media (max-width: 760px) { :root[data-aimode="local"] .qa-fab { display: grid } :root[data-aimode="local"] .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)) } }
+/* phone view: the first four tabs in a bar at the bottom, the rest under Meer; the computer keeps the tabs on top */
+.botnav, .botmore { display: none }
+:root[data-layout="phone"] .botnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 42; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgb(10 14 30 / 0.07) }
+.botnav a, button.botnav-more { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; padding: 5px 2px !important; margin: 0; border: 0 !important; border-radius: 12px !important; background: transparent !important; box-shadow: none !important; color: var(--muted); font: 600 0.68rem/1.1 var(--body); text-decoration: none; min-height: 0 }
+.botnav a > span, .botnav-more > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.botnav .bn-ic { display: grid; place-items: center; width: 44px; height: 28px; border-radius: 99px; transition: background .2s }
+.botnav .bn-ic svg { width: 19px; height: 19px }
+.botnav [aria-current="page"] { color: var(--accent) }
+.botnav [aria-current="page"] .bn-ic { background: var(--accent-soft) }
+:root[data-layout="phone"] .botmore:not([hidden]) { display: grid; position: fixed; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 48; min-width: 210px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-lg); animation: pop .16s var(--ease-out) }
+.botmore a { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; color: var(--fg); text-decoration: none; font-weight: 600; font-size: 0.92rem }
+.botmore a:hover, .botmore a[aria-current="page"] { background: var(--surface-2) }
+.botmore a svg { width: 17px; height: 17px; color: var(--muted) }
+:root[data-layout="phone"] .bar2 > .tabs { display: none }
+:root[data-layout="phone"] .wrap { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) }
+:root[data-layout="phone"] .qa-fab { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) }
+:root[data-layout="phone"] .fab-menu { bottom: calc(152px + env(safe-area-inset-bottom, 0px)) }
+:root[data-layout="phone"] .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important }
+:root[data-layout="phone"][data-aimode="manual"] .qa-fab, :root[data-layout="phone"][data-aimode="local"] .qa-fab { display: grid }
+/* the phone view on a wide screen: the same page, with the bar floating at the bottom centre */
+@media (min-width: 761px) {
+  :root[data-layout="phone"] .botnav { left: 50%; right: auto; bottom: 14px; width: min(520px, calc(100vw - 32px)); transform: translateX(-50%); border: 1px solid var(--line); border-radius: 20px; padding: 6px 8px }
+  :root[data-layout="phone"] .botmore:not([hidden]) { right: max(16px, calc(50% - 250px)); bottom: 92px }
+}
+.layout-pick { max-width: 520px }
+/* the example banner: in full on Overzicht, elsewhere a small pill */
+.demo-pill { display: none; align-self: center; margin-left: 4px; padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 700; white-space: nowrap }
+body:has(#view-overzicht[hidden]) #test-banner, body:has(#view-overzicht[hidden]) #sample-banner { display: none !important }
+body:has(#view-overzicht[hidden]):has(#test-banner:not([hidden])) .demo-pill, body:has(#view-overzicht[hidden]):has(#sample-banner:not([hidden])) .demo-pill { display: inline-block }
+/* transactions: the actions appear when you point at or tap a row */
+#tbody td.act button { opacity: 0; transition: opacity .15s }
+#tbody tr:hover td.act button, #tbody tr:focus-within td.act button, #tbody tr.open td.act button { opacity: 1 }
+@media (hover: none) { #tbody tr:not(.open) td.act button { pointer-events: none } }
+#tbody tr.open { background: var(--surface-2) }
+/* long cards in Terugblik and Planning fold to their title and one line */
+.fold-x { margin-left: auto; flex: none; width: 34px; height: 34px; padding: 0 !important; display: grid; place-items: center; border-radius: 50% !important; color: var(--muted); font-size: 1.1rem; transition: transform .2s }
+section.card.shut .fold-x { transform: rotate(-90deg) }
+section.card.shut > :not(.card-head) { display: none !important }
+section.card.shut > .card-head { margin-bottom: 0; cursor: pointer }
+.card-head:has(> .fold-x) { flex-wrap: nowrap; align-items: flex-start }
+.card-head:has(> .fold-x) > :first-child { flex: 1 1 auto; min-width: 0 }
 /* the + opens a small menu: enter a payment, month totals, or a statement */
 .fab-dim { position: fixed; inset: 0; z-index: 44; background: rgb(10 14 30 / 0.28); animation: fabDim .15s ease-out }
 .fab-menu { position: fixed; right: 22px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 46; display: grid; gap: 12px; justify-items: end }
@@ -1719,7 +1763,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <div class="bar1">
       <a class="brand" href="#overzicht">
         <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo-a)"/><stop offset="1" style="stop-color:var(--logo-b)"/></linearGradient></defs><rect x="1" y="1" width="40" height="40" rx="12" fill="url(#lg)"/><circle cx="21" cy="21" r="12" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/><path d="M21 10.5 L24.2 21 L21 31.5 L17.8 21 Z" fill="#fff"/><circle cx="21" cy="21" r="2" style="fill:var(--logo-b)"/></svg>
-        <div><h1>Geldkompas</h1></div>
+        <div><h1>Geldkompas</h1></div><span class="demo-pill" id="demo-pill" aria-label="Je bekijkt voorbeeldgegevens">🧪 Voorbeeld</span>
       </a>
       <div class="actions">
         <a class="sync" id="sync-pill" hidden href="#gegevens" data-s="connecting" title="Privé: je bankbestanden blijven op je apparaat">
@@ -1816,7 +1860,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
   </div>
   <div class="banner test-banner" id="test-banner" hidden><span><span class="tag">🧪 Voorbeeld</span>Je bekijkt een jaar aan verzonnen gegevens. Je echte gegevens worden niet aangeraakt en er gaat niets naar je Claude-account.</span><button id="test-off">Voorbeeld uit</button></div>
   <div class="banner" id="sample-banner"><span><span class="tag">Voorbeeld</span>Je ziet verzonnen gegevens. Voeg je eigen afschrift toe en Geldkompas doet de rest.</span><button class="primary" id="sample-add">Afschrift toevoegen</button></div>
-  <div class="fab-dim" id="fab-dim" hidden></div><div class="fab-menu" id="fab-menu" role="menu" aria-label="Toevoegen" hidden></div><button type="button" class="qa-fab" id="qa-fab" aria-label="Toevoegen" title="Toevoegen" aria-expanded="false" aria-controls="fab-menu"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <nav class="botnav" id="botnav" aria-label="Onderdelen"></nav><div class="botmore" id="botmore" role="menu" aria-label="Meer onderdelen" hidden></div><div class="fab-dim" id="fab-dim" hidden></div><div class="fab-menu" id="fab-menu" role="menu" aria-label="Toevoegen" hidden></div><button type="button" class="qa-fab" id="qa-fab" aria-label="Toevoegen" title="Toevoegen" aria-expanded="false" aria-controls="fab-menu"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <dialog class="qa" id="qa" aria-labelledby="qa-h">
     <div class="qa-head"><h2 id="qa-h">Toevoegen</h2><button type="button" class="quiet qa-x" id="qa-close" aria-label="Sluiten">✕</button></div>
     <div class="seg qa-seg" role="tablist" aria-label="Wat wil je invoeren">
@@ -2397,8 +2441,12 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="art-pick" id="art-pick" role="radiogroup" aria-label="Achtergrond"></div>
       </section>
       <section class="card span-5" aria-labelledby="set-tabs-h" data-set="tabs">
-        <div class="card-head"><div><h2 id="set-tabs-h">Tabbladen</h2><p class="small muted">Zet ze in je eigen volgorde met ▲ ▼ en zet uit wat je niet gebruikt. Instellingen blijft altijd aan; je afschriften en back-up vind je bij Privacy en opslag.</p></div></div>
+        <div class="card-head"><div><h2 id="set-tabs-h">Tabbladen</h2><p class="small muted">Zet ze in je eigen volgorde met ▲ ▼ en zet uit wat je niet gebruikt. Instellingen blijft altijd aan; je afschriften en back-up vind je bij Privacy en opslag. In de telefoonweergave staan de eerste vier onderin.</p></div></div>
         <div class="tabs-inline" id="tabs-menu" role="group" aria-label="Tabbladen indelen"></div>
+      </section>
+      <section class="card span-12" aria-labelledby="set-layout-h" data-set="layout">
+        <div class="card-head"><div><h2 id="set-layout-h">Weergave</h2><p class="small muted">Op de telefoon staan je eerste vier tabbladen onderin, binnen bereik van je duim; de rest vind je onder Meer. Op de computer staan de tabbladen bovenaan. Deze keuze geldt alleen voor dit apparaat.</p></div></div>
+        <div class="intro-modes layout-pick" id="layout-pick" role="radiogroup" aria-label="Weergave"></div>
       </section>
       <section class="card span-12" aria-labelledby="set-plant-h" data-set="plant">
         <div class="card-head"><div><h2 id="set-plant-h">🌱 Spaarplant</h2><p class="small muted">Bepaal zelf wanneer je plant een bloem, vlinder, bij, fonkelingen en de zon krijgt, en wat er gebeurt als je meer uitgeeft dan er binnenkomt.</p></div></div>
@@ -4400,6 +4448,7 @@ function showView() {
   if (v === "instellingen") { try { applySetSec(); } catch (e) { /* still starting up */ } }
   const tv = v === "gegevens" ? "instellingen" : v;
   document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.view === tv) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  try { renderBotNav(); applyFoldable(); } catch (e) { /* still starting up */ }
   // on a phone the tab bar scrolls sideways: keep the open tab in view
   const cur = document.querySelector(`.tabs a[data-view="${tv}"]`), bar = cur && cur.closest(".tabs");
   if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: Math.max(0, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2), behavior: lastView ? "smooth" : "auto" });
@@ -4678,7 +4727,7 @@ function renderGauge(s, box) {
   const chips = el("div", { className: "safe-chips" });
   if (!inc) chips.append(chip("", currentMonth === ymNow() ? "Nog geen inkomsten" : "Geen inkomsten", ""));
   else {
-    chips.append(chip("save", eur0.format(saved) + " gespaard", "Gespaard of belegd: " + fmt(saved)), chip("free", eur0.format(free) + " vrij", "Nog vrij op je rekening: " + fmt(free)));
+    // gespaard and vrij are already in the tiles and the bar: only what is new here
     if (saved > kept + 0.5) chips.append(chip("buf", eur0.format(saved - kept) + " uit buffer", "Je zette meer opzij dan je overhield"));
     if ((s.net || 0) < -0.5) chips.append(chip("short", `${wx === 3 ? "⛈️ " : wx === 2 ? "🌬️ " : ""}${eur0.format(-s.net)} tekort`, wx ? `${wx === 3 ? "Onweer" : wx === 2 ? "Storm" : "Regen"}: je gaf meer uit dan er binnenkwam. Bij ${pc(PC.storm[0])} tekort wordt het storm, bij ${pc(PC.storm[1])} onweer.` : "Je gaf meer uit dan er binnenkwam"));
     // the next reward, and what it takes to get there
@@ -5016,11 +5065,11 @@ function renderInsights(list, s, label) {
   if (!list.length) { $("h-sub").textContent = txs.length && isMonth(currentMonth) ? `${monthLabel(currentMonth).replace(/^./, c => c.toUpperCase())} is net begonnen: alle categorieën staan nog op nul. ` + say("Zodra je een afschrift met deze maand toevoegt, vult alles zich vanzelf.") : say("Voeg een afschrift toe om je overzicht te zien."); return; }
   const rate = s.inc ? Math.max(0, s.net) / s.inc : 0;
   const top = s.cats.slice(0, 3).map(([c]) => c.toLowerCase());
-  $("h-sub").textContent = `Er kwam ${fmt(s.inc)} binnen en je gaf ${fmt(s.exp)} uit. ` +
-    (s.net < 0 ? `Je gaf ${fmt(-s.net)} meer uit dan er binnenkwam${s.saved ? `; daarnaast zette je ${fmt(s.saved)} opzij` : ""}. `
-      : s.saved > s.net + 0.5 ? `Je hield ${fmt(s.net)} over en zette ${fmt(s.saved)} opzij, dus ${fmt(s.saved - s.net)} kwam uit je buffer. `
-      : `Je hield ${fmt(s.net)} over${s.saved ? `, waarvan je ${fmt(s.saved)} hebt gespaard of belegd` : ""}. `) +
-    (s.inc && s.net > 0 ? `${s.saved && s.saved <= s.net + 0.5 ? `In totaal hield je ${pct(s.net, s.inc)}% van je inkomen over` : `Dat is ${pct(s.net, s.inc)}% van je inkomen`}, ${rate >= 0.2 ? "sterk" : rate >= 0.1 ? "gezond" : "minder dan de richtlijn van 10%"}. ` : "") +
+  // short: the amounts themselves are in the tiles right below
+  $("h-sub").textContent =
+    (s.net < 0 ? `Je gaf ${fmt(-s.net)} meer uit dan er binnenkwam. `
+      : s.saved > s.net + 0.5 ? `Je zette ${fmt(s.saved - s.net)} meer opzij dan je overhield; dat kwam uit je buffer. ` : "") +
+    (s.inc && s.net > 0 ? `${pct(s.net, s.inc)}% van je inkomen over, ${rate >= 0.2 ? "sterk" : rate >= 0.1 ? "gezond" : "minder dan de richtlijn van 10%"}. ` : "") +
     (top.length ? `Het meeste ging naar ${top.length > 1 ? top.slice(0, -1).join(", ") + " en " + top[top.length - 1] : top[0]}.` : "") +
     (s.xferN ? ` ${s.xferN} ${s.xferN === 1 ? "eigen overboeking telt" : "eigen overboekingen tellen"} niet mee.` : "");
 }
@@ -5075,6 +5124,7 @@ function renderTable() {
     : `${list.length} van ${visible().length} transacties` + ((q || fc) && list.length ? ` · samen ${signed(total)}` : "");
 }
 $("q").oninput = renderTable; $("f-cat").onchange = renderTable; $("q-all").onchange = renderTable;
+$("tbody").addEventListener("click", e => { if (e.target.closest("button, select, a, input")) return; const tr = e.target.closest("tr"); if (!tr) return; const was = tr.classList.contains("open"); $("tbody").querySelectorAll("tr.open").forEach(x => x.classList.remove("open")); if (!was) tr.classList.add("open"); });
 $("month").onchange = e => { currentMonth = e.target.value; animNext(); render(); };
 $("new-month").onclick = () => {
   if ($("new-month").classList.contains("back")) { // back to the forecast for this month
@@ -7481,12 +7531,14 @@ function pairTransfers() {
 let toastTimer = null, toastUndo = null;
 // ================= hiding cards you don't need (remembered on this device) =================
 // extra cards start hidden; you switch them on via the intro or ⋯ › Kaarten
-const CARDS_OFF = ["cal-card"];
+const CARDS_OFF = ["cal-card", "trend-h"];
 const CARD_VIEWS = ["overzicht", "terugblik", "planning", "inkomsten", "transacties", "budget"];
 document.querySelectorAll("main.view").forEach(v => v.classList.toggle("cards-ok", CARD_VIEWS.includes(v.dataset.view)));
 let hiddenCards = (() => { try { const v = localStorage.getItem(STORE + "-hidden"); return v == null ? CARDS_OFF.slice() : JSON.parse(v) || []; } catch (e) { return CARDS_OFF.slice(); } })();
 const cardKey = c => c.id || c.getAttribute("aria-labelledby") || "";
 const cardTitle = c => { const h = c.querySelector("h2"); return h ? h.textContent.replace(/^AI/, "").trim() : cardKey(c); };
+// once: the month trend moves out of the overview (it is in Terugblik too); Kaarten aanpassen brings it back
+try { if (!localStorage.getItem(STORE + "-trend-off")) { localStorage.setItem(STORE + "-trend-off", "1"); if (!hiddenCards.includes("trend-h")) { hiddenCards.push("trend-h"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
 function saveHidden() { try { localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } catch (e) {} applyHidden(); }
 function applyHidden() {
   // settings and the like are never hidden or moved: undo what an older version allowed there
@@ -7767,6 +7819,7 @@ function subscriptions() {
   }
   return out.sort((a, b) => (a.stopped - b.stopped) || b.year - a.year);
 }
+var subsAll = false;
 function renderSubs() {
   const card = $("subs-card"), body = $("subs-body"); body.replaceChildren();
   const subs = subscriptions();
@@ -7776,7 +7829,8 @@ function renderSubs() {
   const ups = active.filter(s => s.change > 0);
   const avgInc = txs.filter(t => t.amount > 0 && counted(t)).reduce((a, t) => a + t.amount, 0) / Math.max(1, new Set(txs.map(t => monthKey(t.date))).size);
   $("subs-sub").textContent = `${active.length} terugkerende betalingen: ongeveer ${eur0.format(total / 12)} per maand, ${eur0.format(total)} per jaar` + (avgInc ? ` (${pct(total / 12, avgInc)}% van je inkomen)` : "") + (ups.length ? ` · ${ups.length} duurder geworden` : "");
-  for (const s of subs.slice(0, 20)) {
+  const shown = subsAll ? subs.slice(0, 20) : subs.filter(x => !x.stopped).sort((a, b) => b.year - a.year).slice(0, 4);
+  for (const s of shown) {
     const st = s.stopped ? el("span", { className: "badge-stop", textContent: `Niet meer gezien sinds ${monthLabel(s.lastMonth)}` })
       : s.change > 0 ? el("span", { className: "badge-up", textContent: `${fmt(s.change)} duurder sinds ${MONTHS[+s.changedIn.slice(5) - 1]}` })
       : s.change < 0 ? el("span", { className: "badge-ok", textContent: `${fmt(-s.change)} goedkoper` })
@@ -7789,6 +7843,7 @@ function renderSubs() {
     body.append(el("tr", { className: marked ? (s.stopped ? "cxl done" : "cxl") : "" }, el("td", { textContent: s.name }), el("td", {}, dot, s.cat), el("td", { className: "amt", textContent: fmt(s.cur) + (s.per > 1 ? " " + PER_NAME[s.per] : ""), title: s.per > 1 ? `Wordt ${PER_NAME[s.per]} betaald` : "" }), el("td", { className: "amt", textContent: s.stopped ? "–" : eur0.format(s.year) }), el("td", {}, stCell),
       el("td", { className: "cxl-c" }, s.stopped && !marked ? null : cb)));
   }
+  if (subs.length > shown.length || subsAll) body.append(el("tr", { className: "subs-more" }, el("td", { colSpan: 6 }, Object.assign(el("button", { type: "button", className: "quiet small", textContent: subsAll ? "Alleen de 4 grootste" : `Alle ${subs.length} bekijken` }), { onclick: () => { subsAll = !subsAll; renderSubs(); } }))));
   // the hunter: what cancelling what you ticked saves, what you already saved, and what got more expensive
   const hunt = $("subs-hunt"); hunt.replaceChildren();
   const todo = active.filter(s => extra.cancel.includes(s.key)), gone = subs.filter(s => s.stopped && extra.cancel.includes(s.key));
@@ -7965,6 +8020,8 @@ const INTRO_ART = [
   `<svg viewBox="0 0 360 130"><rect x="34" y="24" width="130" height="82" rx="10" ${f(S2)}/><text x="48" y="50" style="fill:${MU};font:500 10px var(--body)">S. de Vries</text><text x="48" y="70" style="fill:${MU};font:500 10px var(--body)">NL91 ABNA 0417…</text><text x="48" y="90" style="fill:${MU};font:500 10px var(--body)">Albert Heijn</text><line x1="46" y1="47" x2="104" y2="47" ${st(OUT, 1.5)}/><line x1="46" y1="67" x2="138" y2="67" ${st(OUT, 1.5)}/><path d="M176 65h24m-8-8 8 8-8 8" ${st(A, 2.5)} stroke-linecap="round" stroke-linejoin="round"/><rect x="212" y="24" width="114" height="82" rx="10" ${f(S2)}/><text x="226" y="50" style="fill:${FG};font:600 10px var(--body)">Persoon 1</text><text x="226" y="70" style="fill:${MU};font:500 10px var(--body)">—</text><text x="226" y="90" style="fill:${FG};font:600 10px var(--body)">Albert Heijn</text><path d="M300 34l12 5v9c0 8-5 13-12 15-7-2-12-7-12-15v-9z" ${f(A)}/><path d="M295 48l4 4 7-7" ${st("var(--accent-fg)", 2)} stroke-linecap="round"/></svg>`,
   // choose how to start: three cards
   () => `<svg viewBox="0 0 360 130">${(GK_APP ? [["⚙️", "Automatisch", 80, "local"], ["✍️", "Handmatig", 190, "manual"]] : [["⚙️", "Automatisch", 30, "local"], ["✨", "Volledige AI", 135, "full"], ["✍️", "Handmatig", 240, "manual"]]).map(([i, t, x, m]) => { const on = aiModeChosen && aiMode === m; return `<rect x="${x}" y="22" width="90" height="86" rx="14" ${f(on ? A : S2)}/><text x="${x + 45}" y="64" text-anchor="middle" style="font:22px var(--body)">${i}</text><text x="${x + 45}" y="90" text-anchor="middle" style="fill:${on ? "var(--accent-fg)" : FG};font:600 10px var(--body)">${t}</text>`; }).join("")}</svg>`,
+  // phone or computer
+  () => { const ph = layoutNow() === "phone"; return `<svg viewBox="0 0 360 130"><rect x="70" y="14" width="64" height="104" rx="12" ${f(ph ? A : S2)}/><rect x="78" y="26" width="48" height="66" rx="4" ${f(ph ? "var(--accent-fg)" : LN)} opacity="${ph ? 0.9 : 0.6}"/>${[0, 1, 2, 3].map(k => `<circle cx="${84 + k * 12}" cy="104" r="3" ${f(ph ? "var(--accent-fg)" : MU)}/>`).join("")}<rect x="170" y="22" width="132" height="80" rx="8" ${f(!ph ? A : S2)}/>${[0, 1, 2, 3].map(k => `<rect x="${180 + k * 28}" y="30" width="22" height="7" rx="3.5" ${f(!ph ? "var(--accent-fg)" : MU)}/>`).join("")}<rect x="180" y="44" width="112" height="50" rx="4" ${f(!ph ? "var(--accent-fg)" : LN)} opacity="${!ph ? 0.9 : 0.6}"/><rect x="222" y="102" width="28" height="10" ${f(LN)}/><rect x="206" y="112" width="60" height="5" rx="2.5" ${f(LN)}/></svg>`; },
   // 3 add a statement: file → four steps (Handmatig: the entry form)
   () => aiMode === "manual" ? `<svg viewBox="0 0 360 130"><rect x="70" y="18" width="220" height="94" rx="14" ${f(S2)}/><text x="88" y="44" style="fill:${MU};font:600 9px var(--body);letter-spacing:.08em">BEDRAG</text><text x="88" y="70" style="fill:${FG};font:700 22px var(--num-font)">€ 23,50</text><rect x="88" y="82" width="74" height="18" rx="9" ${f(LN)}/><text x="125" y="95" text-anchor="middle" style="fill:${FG};font:600 9.5px var(--body)">Boodschappen</text><circle cx="262" cy="62" r="18" ${f(A)}/><path d="M262 54v16M254 62h16" ${st("var(--accent-fg)", 2.5)} stroke-linecap="round"/></svg>` : `<svg viewBox="0 0 360 130"><path d="M40 28h34l14 14v58a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6z" ${f(S2)}/><path d="M74 28v14h14" ${st(LN, 1.5)}/><text x="44" y="78" style="fill:${A};font:700 11px var(--body)">CSV</text><path d="M100 67h26m-8-8 8 8-8 8" ${st(A, 2.5)} stroke-linecap="round" stroke-linejoin="round"/>${[0, 1, 2, 3].map(i => `<circle cx="${160 + i * 50}" cy="67" r="16" ${f(i < 3 ? IN : A)}/><text x="${160 + i * 50}" y="72" text-anchor="middle" style="fill:var(--on-color);font:700 12px var(--body)">${i < 3 ? "✓" : "4"}</text>`).join("")}${[0, 1, 2].map(i => `<line x1="${177 + i * 50}" y1="67" x2="${193 + i * 50}" y2="67" ${st(LN, 2)}/>`).join("")}</svg>`,
   // 4 tabs
@@ -7980,7 +8037,7 @@ const li2 = (ico, b, t) => el("li", {}, el("span", { className: "ico", textConte
 const INTRO = [
   { t: "Welkom bij Geldkompas", body: () => [el("p", { textContent: "Zet je bankafschrift erin en je ziet meteen waar je geld heen gaat: per maand, per categorie en over langere tijd. Met signalen als iets afwijkt en tips om meer over te houden." }), el("p", { textContent: "Deze korte rondleiding duurt een minuut." })] },
   { t: "Je gegevens blijven van jou", body: () => [el("ul", {}, li2("1", "Je bankbestand", "wordt alleen in je eigen browser gelezen en nooit geüpload."), li2("2", "Namen, rekeningnummers en adressen", "worden weggehaald voordat iets anders je gegevens ziet."), li2("3", "In je Claude-account", "bewaren we alleen de geanonimiseerde regels, afgeschermd zodat alleen jij ze kunt zien."))] },
-  { t: "Hoe wil je beginnen?", pick: true, body: () => {
+  { t: "Hoe wil je beginnen?", pick: true, mode: true, body: () => {
     const opts = [["full", "✨", "Volledige AI", "Je zet je bankafschrift erin en de AI leest het helemaal, voor de beste indeling."],
       ["local", "⚙️", "Automatisch", "Je zet je bankafschrift erin en het wordt op dit apparaat ingedeeld, zonder AI."],
       ["manual", "✍️", "Handmatig", "Geen bestanden en geen AI: je voert je uitgaven en inkomsten zelf in."]].filter(o => !GK_APP || APP_MODES.includes(o[0]));
@@ -7991,8 +8048,10 @@ const INTRO = [
         return b;
       }))];
   } },
+  { t: "Telefoon of computer?", pick: true, body: () => [el("p", { textContent: "Kies hoe Geldkompas er op dit apparaat uitziet. Je kunt dit later veranderen bij Instellingen › Weergave." }),
+    el("div", { className: "intro-modes", role: "radiogroup", "aria-label": "Weergave" }, ...layoutButtons(() => showIntro(introAt), false))] },
   { t: () => aiMode === "manual" ? "Zo voer je iets in" : "Zo voeg je een afschrift toe", body: () => aiMode === "manual" ? [el("p", { textContent: "Met de knop Betaling toevoegen (op je telefoon de ronde +) voer je een uitgave of inkomst in: bedrag, categorie, klaar." }), el("ul", {}, li2("1", "Vaste posten", "zoals huur en salaris voer je één keer in met Herhalen: elke maand, elk kwartaal of elk jaar."), li2("2", "Maandtotalen", "als je liever per maand een bedrag per categorie invult."), li2("3", "Aanpassen", "kan altijd: met ✎ bij Transacties of Wijzigen bij je vaste posten.")), el("p", { textContent: "Er worden geen bestanden ingelezen en er gaat niets naar de AI." })] : [el("p", { textContent: "Download je afschrift in je bankapp of internetbankieren (CSV, PDF, Excel, CAMT.053, MT940 of ZIP) en kies Afschrift toevoegen. Daarna gaat alles vanzelf:" }), aiMode === "local" ? el("ul", {}, li2("1", "Uitlezen", "op je apparaat"), li2("2", "Indelen en privacyfilter", ""), li2("3", "Slim nakijken", "deelt in zoals jij eerder deed"), li2("4", "Inzichten", "je grafieken en overzichten")) : el("ul", {}, li2("1", "Uitlezen", "op je apparaat"), li2("2", "Indelen en privacyfilter", ""), li2("3", "AI-controle", "verbetert fouten van de lezer"), li2("4", "AI-inzichten", "budgetvoorstel en maandverslag")), el("p", { textContent: "Voeg elke maand je nieuwe afschrift toe. Regels die er al in staan, worden overgeslagen." })] },
-  { t: "Wat je waar vindt", body: () => [el("ul", {}, li2("◆", "Overzicht:", "wat er overbleef, je spaarplant, signalen, categorieën en je mijlpalen. Met › kijk je ook vooruit."), li2("↺", "Terugblik:", "hoe de afgelopen maanden gingen."), li2("↗", "Planning:", "je komende jaar maand voor maand, je vermogen, spaardoelen en wat-als."), li2("€", "Inkomsten:", "waar je geld vandaan komt, met je loonstroken."), li2("≡", "Transacties:", "alles zoeken en indelen. Pas je een categorie aan, dan onthoudt de app dat."), li2("◔", "Budget:", "hoeveel je nog kunt uitgeven deze maand. Zet het aan of uit bij Instellingen › Tabbladen."), li2("⋯", "Meer (bovenaan):", (aiMode === "full" ? "de Assistent, " : "") + "Gegevens (invoer, opslag en back-up), Instellingen en kaarten verbergen."))] },
+  { t: "Wat je waar vindt", body: () => [el("ul", {}, li2("◆", "Overzicht:", "wat er overbleef, je spaarplant, signalen, categorieën en je mijlpalen. Met › kijk je ook vooruit."), li2("↺", "Terugblik:", "hoe de afgelopen maanden gingen."), li2("↗", "Planning:", "je komende jaar maand voor maand, je vermogen, spaardoelen en wat-als."), li2("€", "Inkomsten:", "waar je geld vandaan komt, met je loonstroken."), li2("≡", "Transacties:", "alles zoeken en indelen. Pas je een categorie aan, dan onthoudt de app dat."), li2("◔", "Budget:", "hoeveel je nog kunt uitgeven deze maand. Zet het aan of uit bij Instellingen › Tabbladen."), li2("⋯", "Meer (bovenaan):", (aiMode === "full" ? "de Assistent, " : "") + "Gegevens (invoer, opslag en back-up), Instellingen en kaarten verbergen.")), ...(layoutNow() === "phone" ? [el("p", { className: "small muted", textContent: "In de telefoonweergave staan je eerste vier tabbladen onderin; de rest en Instellingen vind je daar onder Meer." })] : [])] },
   { t: () => NOAI(aiMode) ? "Zonder AI" : "AI op je eigen Claude-account", body: () => aiMode === "local" ? [el("p", { textContent: (GK_APP ? "In Automatisch werkt alles op dit apparaat, zonder AI." : "In Automatisch staat de AI helemaal uit: er gaat niets naar Claude.") + " De lezer op dit apparaat herkent je bank, deelt in met vaste woorden en leert van elke categorie die je zelf kiest." }), el("p", { textContent: "Staat iets onder Overige, dan deel je het bij Transacties in één keer per ontvanger in. Daarna gaat het vanzelf goed." })] : aiMode === "manual" ? [el("p", { textContent: (GK_APP ? "In Handmatig worden geen bestanden gelezen: alles wat je ziet, heb je zelf ingevoerd." : "In Handmatig staat de AI helemaal uit: er gaat niets naar Claude.") + " Je ziet wel alles terug in het overzicht, de terugblik en de planning." }), el("p", { textContent: GK_APP ? "Wil je later toch je afschrift laten inlezen? Kies dan bij Instellingen Automatisch. Wat je hebt ingevoerd, blijft staan." : "Wil je later toch een afschrift inlezen of de AI gebruiken? Kies dan bij Instellingen een andere modus. Wat je hebt ingevoerd, blijft staan." })] : [el("p", { textContent: "De AI controleert de indeling, stelt een budget voor, schrijft je maandverslag en beantwoordt je vragen. Dat gebeurt op je eigen Claude-account; de eerste keer vraagt Claude om toestemming." }), el("p", { textContent: "Bij Volledige AI leest de AI je afschrift zelf. Bewaard wordt alleen de versie zonder namen en rekeningnummers." })] },
   { t: "Welke extra kaarten wil je?", body: () => introCards() },
   { t: "Klaar om te beginnen", body: () => [el("p", { textContent: say("Je ziet nu voorbeeldgegevens, zodat je kunt rondkijken. Voeg je eigen afschrift toe wanneer je wilt.") }), el("p", { textContent: `Bij Instellingen kies je je modus en een stijl, zet je Budget aan of uit en deel je de tabbladen in. Via ⋯ bovenaan vind je ${aiMode === "full" ? "Gegevens, Instellingen en de Assistent" : "Gegevens en Instellingen"}, verberg of verplaats je kaarten, exporteer je naar Excel of bekijk je deze introductie opnieuw.` })], last: true },
@@ -8052,7 +8111,7 @@ function showIntro(i = 0) {
     act.append(look, add); add.focus();
   } else {
     const next = el("button", { className: "primary", textContent: introAt ? "Volgende" : "Rondleiding starten" }); next.onclick = () => showIntro(introAt + 1);
-    if (s.pick && !aiModeChosen) { next.disabled = true; next.textContent = "Kies eerst hierboven"; }
+    if (s.pick && s.mode && !aiModeChosen) { next.disabled = true; next.textContent = "Kies eerst hierboven"; }
     act.append(next); if (next.disabled) { const h = $("intro-title"); h.tabIndex = -1; h.focus({ preventScroll: true }); } else next.focus();
   }
 }
@@ -8067,7 +8126,7 @@ $("intro-skip").onclick = () => closeIntro();
 $("intro").addEventListener("click", e => { if (e.target === $("intro")) closeIntro(); });
 $("intro").addEventListener("keydown", e => {
   if (e.key === "Escape") { e.preventDefault(); closeIntro(); }
-  else if (e.key === "ArrowRight" && !INTRO[introAt].last && !(INTRO[introAt].pick && !aiModeChosen)) showIntro(introAt + 1);
+  else if (e.key === "ArrowRight" && !INTRO[introAt].last && !(INTRO[introAt].mode && !aiModeChosen)) showIntro(introAt + 1);
   else if (e.key === "ArrowLeft" && introAt) showIntro(introAt - 1);
   else if (e.key === "Tab") { // keep focus inside the dialog
     const f = [...$("intro").querySelectorAll("button")].filter(b => !b.hidden && b.style.visibility !== "hidden");
@@ -8196,6 +8255,7 @@ const SET_ROWS = () => [
   ["Weergave",
    ["simple", "🍃", "#19a273", "Simpele stand", null, null, simpleSw],
    ["skin", "🎨", "#e0568a", "Stijl", () => $("skin-name").textContent],
+   ["layout", "📱", "#3b82f6", "Weergave", () => LAYOUT_NAMES[layoutPref()]],
    ["tabs", "🗂️", "#f08a24", "Tabbladen", () => `${tabOrder().filter(v => !MENU_TABS.includes(v) && !tabHidden(v) && (v !== "budget" || budgetOn)).length} aan`],
    ["cards", "👁️", "#c0560a", "Kaarten aanpassen", null, () => { go("overzicht"); setEditCards(true); scrollTo({ top: 0, behavior: "auto" }); }],
    ["plant", "🌱", "#3aa35b", "Spaarplant", () => { try { return PLANT_NAMES[plantCfg().preset] || ""; } catch (e) { return ""; } }]],
@@ -8235,6 +8295,7 @@ function applySetSec() {
   sh.toggleAttribute("data-open", !!cur);
   document.querySelectorAll("#view-instellingen section[data-set]").forEach(c => c.hidden = c.dataset.set !== cur);
   if (cur === "xl") xlFill();
+  if (cur === "layout") renderLayoutPick();
   renderSetNav();
 }
 $("set-back").onclick = () => { const was = setSec; setSec = null; applySetSec(); scrollTo({ top: 0, behavior: "auto" }); const r = document.querySelector(`#set-nav .set-row[data-k="${was}"]`); if (r) r.focus(); };
@@ -8330,11 +8391,14 @@ function renderBadges() {
   $("streak").replaceChildren(el("span", { className: "streak-ic", "aria-hidden": "true", textContent: streak ? "🔥" : "🌙" }),
     el("div", {}, el("strong", { textContent: streak ? `${streak} ${streak === 1 ? "maand" : "maanden"} op rij` : "Nog geen reeks" }),
       el("small", { textContent: streak ? `iets overgehouden${best > streak ? ` · record ${best}` : ""}` : best ? `Je record is ${best} ${best === 1 ? "maand" : "maanden"}. Hou deze maand iets over om een nieuwe reeks te beginnen.` : "Hou een maand iets over om te beginnen." })));
-  const order = list.slice().sort((a, b) => (b.got - a.got));
-  $("badges").replaceChildren(...order.map(b => el("div", { className: "mbadge" + (b.got ? " got" : ""), title: b.desc },
+  const order = list.slice().sort((a, b) => (b.got - a.got)), nGot = order.filter(b => b.got).length;
+  const shown = badgesAll ? order : order.slice(0, nGot + 1);
+  $("badges").replaceChildren(...shown.map(b => el("div", { className: "mbadge" + (b.got ? " got" : ""), title: b.desc },
     el("span", { className: "b-ic", "aria-hidden": "true", textContent: b.ic }),
-    el("span", { className: "b-t" }, el("strong", { textContent: b.name }), el("small", { textContent: b.got ? (extra.earned[b.id] && !isSample ? "Behaald " + fmtDate(extra.earned[b.id]) : "Behaald") : b.prog || b.desc })))));
+    el("span", { className: "b-t" }, el("strong", { textContent: b.name }), el("small", { textContent: b.got ? (extra.earned[b.id] && !isSample ? "Behaald " + fmtDate(extra.earned[b.id]) : "Behaald") : b.prog || b.desc })))),
+    ...(order.length > shown.length || badgesAll ? [Object.assign(el("button", { type: "button", className: "quiet small badges-more", textContent: badgesAll ? "Minder tonen" : `Alle mijlpalen (${order.length})` }), { onclick: () => { badgesAll = !badgesAll; renderBadges(); } })] : []));
 }
+var badgesAll = false;
 
 // ================= month close =================
 function checkMonthClose() {
@@ -9427,6 +9491,63 @@ $("qa-msave").onclick = () => {
   currentMonth = m; save(); render();
   $("qa-mmsg").className = "qa-msg"; $("qa-mmsg").textContent = changed ? `✓ Maandtotalen van ${monthLabel(m)} opgeslagen.` : "Niets veranderd.";
 };
+// ================= folding: long cards show their title and one line until you open them =================
+var FOLDABLE = ["tm-h", "tbh-h", "tbr-h", "as-h"];
+function foldState() { try { return JSON.parse(localStorage.getItem("geldkompas-v2-folds") || "{}") || {}; } catch (e) { return {}; } }
+function applyFoldable() {
+  const st = foldState(), ph = layoutNow() === "phone";
+  FOLDABLE.forEach(id => { const h = document.getElementById(id), c = h && h.closest("section.card"); if (!c) return;
+    const head = c.querySelector(":scope > .card-head"); if (!head) return;
+    let b = head.querySelector(":scope > .fold-x");
+    if (!b) { b = el("button", { type: "button", className: "quiet fold-x", textContent: "⌄" }); head.append(b);
+      const toggle = () => { const s2 = foldState(); s2[id] = !c.classList.contains("shut"); try { localStorage.setItem("geldkompas-v2-folds", JSON.stringify(s2)); } catch (e) {} applyFoldable(); if (!s2[id]) { try { render(); } catch (e) {} } };
+      b.onclick = e => { e.stopPropagation(); toggle(); };
+      head.addEventListener("click", e => { if (c.classList.contains("shut") && !e.target.closest("button, a, select, input")) toggle(); }); }
+    const folded = st[id] != null ? !!st[id] : ph;
+    c.classList.toggle("shut", folded); b.setAttribute("aria-expanded", String(!folded)); b.setAttribute("aria-label", (folded ? "Open " : "Klap in: ") + (h.textContent || "").trim());
+  });
+}
+
+// ================= weergave: phone (tabs at the bottom) or computer (tabs on top), per device =================
+var LAYOUT_KEY = "geldkompas-v2-layout", LAYOUT_NAMES = { auto: "Automatisch", phone: "Telefoon", desktop: "Computer" };
+var narrowMQ = window.matchMedia ? matchMedia("(max-width: 760px)") : { matches: false, addEventListener() {} };
+function layoutPref() { try { const v = localStorage.getItem(LAYOUT_KEY); return v === "phone" || v === "desktop" ? v : "auto"; } catch (e) { return "auto"; } }
+function layoutNow() { const p = layoutPref(); return p === "auto" ? (narrowMQ.matches ? "phone" : "desktop") : p; }
+function applyLayout() { document.documentElement.setAttribute("data-layout", layoutNow()); try { renderBotNav(); renderLayoutPick(); applyFoldable(); } catch (e) { /* still starting up */ } }
+function setLayout(v) { try { if (v === "auto") localStorage.removeItem(LAYOUT_KEY); else localStorage.setItem(LAYOUT_KEY, v); } catch (e) {} applyLayout(); try { renderSetNav(); } catch (e) {} }
+narrowMQ.addEventListener("change", applyLayout);
+document.documentElement.setAttribute("data-layout", layoutNow());
+const LAYOUT_OPTS = [["auto", "🔄", "Automatisch", "Telefoonweergave op een smal scherm, computerweergave op een breed scherm."],
+  ["phone", "📱", "Telefoon", "Je vier belangrijkste tabbladen in een balk onderin, binnen bereik van je duim. De rest onder Meer."],
+  ["desktop", "🖥️", "Computer", "Alle tabbladen in een rij bovenaan, zoals nu."]];
+function layoutButtons(onPick, withAuto) {
+  const cur = layoutPref();
+  return LAYOUT_OPTS.filter(o => withAuto || o[0] !== "auto").map(([v, i, t, d]) => {
+    const on = withAuto ? cur === v : layoutNow() === v;
+    const b = el("button", { type: "button", role: "radio", "aria-checked": String(on), "aria-pressed": String(on) }, el("i", { textContent: i }), el("b", { textContent: t }), el("small", { textContent: d }));
+    b.onclick = () => { setLayout(v); onPick && onPick(v); }; return b; });
+}
+function renderLayoutPick() { const box = $("layout-pick"); if (box) box.replaceChildren(...layoutButtons(null, true)); }
+function renderBotNav() {
+  const nav = $("botnav"); if (!nav) return;
+  const by = {}; tabAnchors().forEach(a => by[a.dataset.view] = a);
+  const open = document.querySelector("main.view:not([hidden])"), cur = open ? open.dataset.view : "";
+  const vis = tabOrder().filter(v => !MENU_TABS.includes(v) && v !== SET_TAB && !tabHidden(v) && (v !== "budget" || budgetOn));
+  const main = vis.slice(0, 4), rest = [...vis.slice(4), SET_TAB];
+  const label = v => { const a = by[v]; return a ? [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() : v; };
+  const icon = v => { const sp = el("span", { className: "bn-ic", "aria-hidden": "true" }), sv = by[v] && by[v].querySelector("svg"); if (sv) sp.append(sv.cloneNode(true)); return sp; };
+  const link = v => { const a = el("a", { href: "#" + v }, icon(v), el("span", { textContent: label(v) })); a.dataset.view = v; if (v === cur) a.setAttribute("aria-current", "page"); return a; };
+  const more = el("button", { type: "button", className: "botnav-more", "aria-haspopup": "menu", "aria-expanded": "false" }, el("span", { className: "bn-ic", "aria-hidden": "true", textContent: "⋯", style: "font-size:1.3rem;font-weight:700" }), el("span", { textContent: "Meer" }));
+  if (rest.includes(cur) || cur === "gegevens") more.setAttribute("aria-current", "page");
+  more.onclick = e => { e.stopPropagation(); const m = $("botmore"); const show = m.hidden;
+    m.replaceChildren(...rest.map(v => { const a = el("a", { href: "#" + v, role: "menuitem" }); const sv = by[v] && by[v].querySelector("svg"); if (sv) a.append(sv.cloneNode(true)); a.append(label(v)); if (v === cur) a.setAttribute("aria-current", "page"); a.onclick = () => { m.hidden = true; }; return a; }));
+    m.hidden = !show; more.setAttribute("aria-expanded", String(show)); if (show) { const f = m.querySelector("a"); if (f) f.focus(); } };
+  nav.replaceChildren(...main.map(link), more);
+}
+document.addEventListener("click", e => { const m = $("botmore"); if (m && !m.hidden && !e.target.closest("#botmore, .botnav-more")) m.hidden = true; });
+document.addEventListener("keydown", e => { const m = $("botmore"); if (e.key === "Escape" && m && !m.hidden) m.hidden = true; });
+window.addEventListener("hashchange", () => { const m = $("botmore"); if (m) m.hidden = true; });
+
 // ================= tabs: your own order, and tabs you hide =================
 var TAB_KEY = STORE + "-tabs";
 // optional tabs: off until you switch them on at Instellingen (Inkomsten is mostly the same as Overzicht and Planning)
@@ -9461,6 +9582,8 @@ function applyTabs() {
   document.body.classList.toggle("simple-mode", simpleOn());
   document.querySelectorAll(".mode-switch button").forEach(b => b.setAttribute("aria-selected", String((b.dataset.simple === "1") === simpleOn())));
   const sm = $("simple-menu"); if (sm) sm.checked = simpleOn();
+  try { renderBotNav(); } catch (e) { /* still starting up */ }
+  try { applyFoldable(); } catch (e) { /* still starting up */ }
 }
 function saveTabs() { try { localStorage.setItem(TAB_KEY, JSON.stringify(tabPrefs)); } catch (e) {}
   if (!isSample) { if (tabPrefs.order.length || tabPrefs.hidden.length) extra.tabs = normTabs(tabPrefs); else delete extra.tabs; save(); }
