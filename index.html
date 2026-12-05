@@ -1965,10 +1965,9 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <section class="card" id="check-panel" aria-labelledby="chk-h">
       <div class="card-head">
         <div><h2 id="chk-h" data-manual="Indeling">Indeling en controle</h2><p class="small muted" data-manual="Je kiest de categorie zelf bij het invoeren. Klopt er een niet, verander hem dan hierboven in de lijst.">De AI controleert na elke import de indeling. Verbeteringen zie je hier en kun je ongedaan maken.</p></div>
-        <div class="row"><button class="ai-btn" id="ovr-ai" title="De AI bekijkt alle transacties onder Overige en deelt ze opnieuw in"><span class="ai-mark">AI</span>Deel "Overige" opnieuw in</button><button class="ai-btn" id="chk-go">AI-controle opnieuw</button><button id="chk-stop" hidden>Stop</button></div>
+        <div class="row"><button class="ai-btn" id="chk-go">AI-controle opnieuw</button><button id="chk-stop" hidden>Stop</button></div>
       </div>
       <div class="ai-strip" id="ai-strip"></div>
-      <p class="small muted ai-note" id="ovr-note" style="margin:0 0 10px"></p>
       <div class="sort-box" id="sort-box" hidden></div>
       <div id="review"></div>
       <details class="yp-more" id="rules-details"><summary>Jouw indelingsregels <span class="pill-mini" id="rules-count" hidden></span></summary>
@@ -2114,7 +2113,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 
     <section class="card" aria-labelledby="goal-h">
       <div class="card-head">
-        <div><h2 id="goal-h">Spaardoelen</h2><p class="small muted" id="goal-sub">Zet een doel en zie per maand of je op koers ligt. De AI maakt een plan op basis van je echte uitgaven.</p></div>
+        <div><h2 id="goal-h">Spaardoelen</h2><p class="small muted" id="goal-sub">Zet een doel en zie per maand of je op koers ligt. </p></div>
       </div>
       <form class="goal-form" id="goal-form">
         <input type="text" id="g-name" placeholder="Doel, bv. Vakantie" required aria-label="Naam van het doel" maxlength="60">
@@ -2126,14 +2125,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="goals" id="goals"></div>
     </section>
 
-    <section class="card" aria-labelledby="ap-h">
-      <div class="card-head">
-        <div><h2 id="ap-h"><span class="ai-mark">AI</span>Jaarplan</h2><p class="report-meta" id="ap-meta"></p></div>
-        <div class="row"><button class="ai-btn primary" id="ap-go">Maak een jaarplan</button><button id="ap-stop" hidden>Stop</button></div>
-      </div>
-      <div class="ai-out" id="ap-out"><p class="muted">De AI zet je komende jaar op een rij: hoe je vermogen groeit, welke maanden krap worden, of je doelen haalbaar zijn en wat je het beste kunt doen.</p></div>
-      <p class="small muted ai-note" id="ap-note"></p>
-    </section>
   </main>
 
   <!-- ================= TERUGBLIK ================= -->
@@ -2171,16 +2162,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </section>
     </div>
 
-    <div class="grid">
-      <section class="card span-12" aria-labelledby="tba-h">
-        <div class="card-head">
-          <div><h2 id="tba-h"><span class="ai-mark">AI</span>Hoe ging het?</h2><p class="report-meta" id="tb-meta"></p></div>
-          <div class="row"><button class="ai-btn" id="tb-go">Schrijf terugblik</button><button id="tb-stop" hidden>Stop</button></div>
-        </div>
-        <div class="ai-out" id="tb-out"><p class="muted">De AI kijkt terug op deze periode: wat goed ging, wat tegenviel, welke patronen opvallen en wat je ervan kunt leren.</p></div>
-        <p class="small muted ai-note" id="tb-note"></p>
-      </section>
-    </div>
 
     <div class="grid">
       <section class="card span-12" id="cal-card" aria-labelledby="cal-h">
@@ -6511,16 +6492,6 @@ function renderPlanning() {
   $("wi-effect").replaceChildren(active
     ? el("span", {}, "Met deze keuzes houd je ", el("strong", { className: perMonth >= 0 ? "in" : "out", textContent: signed(perMonth) }), " per maand ", perMonth >= 0 ? "meer" : "minder", " over: ", el("strong", { textContent: signed(scn[11].vermogen - base[11].vermogen) }), " na 12 maanden.")
     : el("span", { className: "muted", textContent: "Verander een bedrag of percentage om het effect te zien." }));
-  // ---- saved AI plan ----
-  if (!apCtl) {
-    if (yearPlan && yearPlan.text) {
-      renderMarkdown($("ap-out"), yearPlan.text);
-      const stale = yearPlan.fp ? yearPlan.fp !== planFacts().fp : true; // an older plan without a fingerprint: we cannot tell, so say so
-      $("ap-meta").textContent = `Gemaakt op ${new Date(yearPlan.at).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}` + (stale ? " · je planning is sindsdien veranderd, dus de bedragen kunnen afwijken. Maak een nieuw jaarplan." : "");
-      $("ap-meta").classList.toggle("stale", stale); $("ap-go").textContent = "Nieuw jaarplan";
-    }
-    else { $("ap-meta").textContent = ""; $("ap-meta").classList.remove("stale"); }
-  }
 }
 // ---------- plan versus reality ----------
 // while a month is still ahead, keep the latest expectation for it; once its statement is in, that expectation stays as it was
@@ -7059,75 +7030,15 @@ $("alt-form").addEventListener("submit", e => {
   $("ai-name").value = ""; $("ai-amt").value = "";
   keepLater(say("Andere inkomsten worden bewaard zodra je je eigen afschrift hebt toegevoegd.")); renderPlanning();
 });
-// AI year plan
-let apCtl = null;
-$("ap-stop").onclick = () => apCtl && apCtl.abort();
-// the figures the plan is about, exactly as the Planning tab shows them (with your what-if choices and your own amounts)
-function planFacts() {
-  const model = planModel(), active = whatIfOn && scnActive(scenario), end = project(model, active ? scenario : normScenario()), now = worthNow();
-  const fp = [end[0] && end[0].m, ...end.slice(0, 12).map(r => Math.round(r.net)), Math.round(end[Math.min(11, end.length - 1)].vermogen), goals.length, plans.length].join("|");
-  return { model, active, end, now, fp };
-}
-$("ap-go").onclick = async () => {
-  if (!sample || !txs.length) return;
-  const { model, active, end, now, fp } = planFacts(), base = active ? project(model, normScenario()) : end;
-  const out = $("ap-out"); out.replaceChildren(thinking("De AI maakt je jaarplan…"));
-  $("ap-go").disabled = true; $("ap-stop").hidden = false; $("ap-note").textContent = "";
-  const ctl = apCtl = new AbortController();
-  const e0 = n => Math.round(n).toLocaleString("nl-NL"), y12 = end.slice(0, 12), last = y12[y12.length - 1];
-  const tbl = rows => rows.map(r => `${monthLabel(r.m)}: inkomen ${e0(r.inc + r.alt + r.interest)}, vaste lasten ${e0(r.fixed)}, dagelijkse uitgaven ${e0(r.vari)}${r.items.length ? ", bijzonder: " + r.items.map(i => `${anonymizeQuiet(i.name)} ${i.amt > 0 ? "+" : "−"}${e0(Math.abs(i.amt))}`).join(", ") : ""} → over ${r.net >= 0 ? "+" : "−"}${e0(Math.abs(r.net))}; op je rekening eind maand ${e0(r.spaar)}, vermogen ${e0(r.vermogen)}`).join("\n");
-  const kept = y12.reduce((a, r) => a + r.net, 0), worst = y12.reduce((a, r) => r.net < a.net ? r : a, y12[0]), minus = y12.filter(r => r.net < 0);
-  const feas = goalFeasibility();
-  const goalTxt = goals.slice().sort((a, b) => a.month.localeCompare(b.month)).map(g => { const f = feas.get(g);
-    return `${anonymizeQuiet(g.name)}: ${e0(g.amount)} EUR in ${monthLabel(g.month)}, al ${e0(g.saved)} gespaard → ${!f ? "valt buiten de planning" : f.short <= 0 ? "HAALBAAR" : `NIET haalbaar, nog ${e0(f.short)} EUR te kort${f.need > Math.max(0, g.amount - g.saved) ? " (samen met eerdere doelen)" : ""}`}`; }).join("\n") || "geen";
-  try {
-    const { text } = await sample(`Je bent een nuchtere budgetcoach. Maak een jaarplan voor de komende 12 maanden op basis van de planning hieronder.
-${RULES_NL}
-BELANGRIJK over de bedragen:
-- Alle bedragen hieronder komen rechtstreeks uit de planning in de app en zijn al uitgerekend. Neem ze letterlijk over en reken ze niet zelf opnieuw uit.
-- "over" is wat er die maand op je rekening bijkomt (of afgaat als het negatief is). Wat je naar sparen overmaakt, zit daar al in: trek het er niet nog eens vanaf.
-- Noem alleen bedragen en maanden die hieronder staan, of een eenvoudige som daarvan die je hier al uitgerekend vindt.
-Gebruik deze kopjes (regels die beginnen met "## "):
-## Hoe je jaar eruitziet
-(2-3 zinnen: wat je naar verwachting overhoudt, hoe je vermogen verandert en hoe gezond dat is)
-## Krappe maanden
-(punten met "- ": alleen de maanden met een negatief of laag "over", waarom, en hoe je ze opvangt; zijn er geen, zeg dat)
-## Je doelen
-(per spaardoel het oordeel hieronder overnemen, en wat er nodig is)
-## Zo pak je het aan
-(3-5 genummerde, concrete stappen met bedragen, zoals een vaste maandelijkse overboeking, een buffer, aflossen${budgetOn ? " of een budget per categorie" : " of een vast bedrag per categorie als richtlijn"})
-Houd het kort. Geen tabellen. Geef geen advies over specifieke beleggingsproducten.
-
-UITGEREKEND (komende 12 maanden, ${monthLabel(y12[0].m)} t/m ${monthLabel(last.m)}${active ? ", MET de wat-als-keuzes van de gebruiker" : ""}):
-- Samen houd je over: ${kept >= 0 ? "+" : "−"}${e0(Math.abs(kept))} EUR (gemiddeld ${e0(kept / y12.length)} per maand).
-- Vermogen nu: ${assets.length ? e0(now.vermogen) + " EUR" : "niet ingevuld (de planning rekent vanaf 0)"}; na 12 maanden: ${e0(last.vermogen)} EUR (${last.vermogen - now.vermogen >= 0 ? "+" : "−"}${e0(Math.abs(last.vermogen - now.vermogen))}).
-- Krapste maand: ${monthLabel(worst.m)} (over ${worst.net >= 0 ? "+" : "−"}${e0(Math.abs(worst.net))}). Maanden met een tekort: ${minus.map(r => monthLabel(r.m)).join(", ") || "geen"}.
-${active ? `- Zonder de wat-als-keuzes zou het vermogen na 12 maanden ${e0(base[Math.min(11, base.length - 1)].vermogen)} EUR zijn.\n` : ""}
-SPAARDOELEN (oordeel van de app):
-${goalTxt}
-
-ACHTERGROND: ${model.n} maanden historie. ${model.saving >= 1 ? `Gewoonlijk ging er ${e0(model.saving)} EUR per maand naar een spaar- of beleggingsrekening (dat zit al in "over"). ` : ""}Vaste lasten: ${model.fixedList.map(f => `${anonymizeQuiet(f.name)} ${e0(f.amt)}`).join("; ") || "geen"}.
-Bezittingen: ${assets.length ? `spaargeld ${e0(now.spaar)}, beleggingen ${e0(now.beleg)}, bezit ${e0(now.bezit)}, schulden ${e0(now.schuld)}` : "niet ingevuld"}.
-
-PER MAAND:
-${tbl(y12)}`, { signal: ctl.signal, cache: false, onText: ({ text }) => renderMarkdown(out, text) });
-    yearPlan = { text, at: new Date().toISOString(), fp }; if (!isSample) save();
-    $("ap-meta").textContent = "Zojuist gemaakt"; $("ap-go").textContent = "Nieuw jaarplan";
-  } catch (e) {
-    if (e && e.text) renderMarkdown(out, e.text); else if (!e || e.code !== "cancelled") out.replaceChildren();
-    const m = aiErr(e); if (m) $("ap-note").textContent = m;
-  } finally { if (apCtl === ctl) { apCtl = null; $("ap-go").disabled = !sample; $("ap-stop").hidden = true; } }
-};
 
 // ================= TERUGBLIK: the opposite of planning, looking back at how it went =================
-let tbRange = "12m", tbCtl = null;
+let tbRange = "12m";
 function tbMonths() {
   const all = [...new Set(txs.map(t => monthKey(t.date)))].sort();
   if (tbRange === "all") return all;
   if (/^\d{4}$/.test(tbRange)) return all.filter(m => m.startsWith(tbRange));
   return all.slice(tbRange === "6m" ? -6 : -12);
 }
-const tbKey = () => "terugblik:" + tbRange;
 function monthEndBalance(m) {
   const [y, mo] = m.split("-").map(Number), end = `${m}-${pad2(new Date(y, mo, 0).getDate())}`;
   if (!balanceAnchor(m + "-01", end)) return null;
@@ -7285,51 +7196,8 @@ function renderTerugblik() {
     items.sort((a, b) => b.w - a.w).slice(0, 7).forEach(o => ch.append(li(o.t, o.d, (o.v > 0 ? "+" : "−") + fmt(Math.abs(o.v)), o.good ? "in" : "out")));
     if (!ch.children.length) ch.append(el("li", { className: "txt muted", textContent: "Weinig veranderd: je inkomsten en uitgaven zijn stabiel gebleven." }));
   }
-  // ---- saved AI look-back ----
-  if (!tbCtl) {
-    const r = reports[tbKey()];
-    if (r && r.text) { renderMarkdown($("tb-out"), r.text); $("tb-meta").textContent = `Gemaakt op ${new Date(r.at).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}`; $("tb-go").textContent = "Nieuwe terugblik"; }
-    else { $("tb-out").replaceChildren(el("p", { className: "muted", textContent: "De AI kijkt terug op deze periode: wat goed ging, wat tegenviel, welke patronen opvallen en wat je ervan kunt leren." })); $("tb-meta").textContent = ""; $("tb-go").textContent = "Schrijf terugblik"; }
-  }
 }
 $("tb-range").onchange = e => { tbRange = e.target.value; animNext(); renderTerugblik(); if (animateNow) settleSoon(); animateNow = false; };
-$("tb-stop").onclick = () => tbCtl && tbCtl.abort();
-$("tb-go").onclick = async () => {
-  if (!sample || !txs.length || tbCtl) return;
-  const ms = tbMonths(); if (!ms.length) return;
-  const out = $("tb-out"); out.replaceChildren(thinking("De AI kijkt terug…"));
-  $("tb-go").disabled = true; $("tb-stop").hidden = false; $("tb-note").textContent = "";
-  const ctl = tbCtl = new AbortController(), key = tbKey();
-  const lines = ms.map(m => { const s = stats(txs.filter(t => monthKey(t.date) === m)); return `${monthLabel(m)}: binnen ${s.inc.toFixed(0)}, uit ${s.exp.toFixed(0)}, gespaard ${s.saved.toFixed(0)}, over ${s.net.toFixed(0)}; ` + s.cats.slice(0, 8).map(([c, v]) => `${c} ${v.toFixed(0)}`).join(", "); }).join("\n");
-  const big = txs.filter(t => ms.includes(monthKey(t.date)) && counted(t) && Math.abs(t.amount) >= 150).sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 25).map(safeLine).join("\n");
-  try {
-    const { text } = await sample(`Je bent een nuchtere budgetcoach. Schrijf een terugblik op ${ms.length === 1 ? monthLabel(ms[0]) : `de periode ${monthLabel(ms[0])} – ${monthLabel(ms[ms.length - 1])}`}.
-${RULES_NL}
-Gebruik deze kopjes (regels die beginnen met "## "):
-## Zo ging het
-(2-3 zinnen: totaal binnen, uit en over, en een eerlijk oordeel)
-## Wat goed ging
-(2-3 punten met "- ", met bedragen)
-## Wat tegenviel
-(2-3 punten met "- ", met bedragen en de maand)
-## Patronen
-(2-3 punten: terugkerende pieken, seizoenen, gewoontes)
-## Wat je ervan leert
-(precies 3 genummerde, concrete lessen voor de komende maanden)
-Houd het kort. Geen tabellen.
-
-PER MAAND (EUR):
-${lines}
-
-GROTE TRANSACTIES (id | datum | omschrijving | bedrag | categorie):
-${big || "geen"}`, { signal: ctl.signal, cache: false, onText: ({ text }) => renderMarkdown(out, text) });
-    if (!isSample) { reports[key] = { text, at: new Date().toISOString() }; save(); }
-    $("tb-meta").textContent = "Zojuist gemaakt"; $("tb-go").textContent = "Nieuwe terugblik";
-  } catch (e) {
-    if (e && e.text) renderMarkdown(out, e.text); else if (!e || e.code !== "cancelled") out.replaceChildren();
-    const m = aiErr(e); if (m) $("tb-note").textContent = m;
-  } finally { if (tbCtl === ctl) { tbCtl = null; $("tb-go").disabled = !sample; $("tb-stop").hidden = true; } }
-};
 
 // ================= one-line AI status above the transaction table =================
 function renderAiStrip() {
@@ -7634,41 +7502,6 @@ function renderRules() {
   }
 }
 // every transaction still under "Overige" gets a second look from the AI, one by one; payees that clearly belong somewhere become a rule
-async function aiReclassOverige(btn, note) {
-  if (!sample) return;
-  const list = txs.filter(t => t.cat === "Overige uitgaven" || t.cat === "Overige inkomsten");
-  if (!list.length) { note.textContent = 'Er staat niets meer onder "Overige". Alles is ingedeeld.'; return; }
-  const chunks = []; for (let i = 0; i < list.length; i += 150) chunks.push(list.slice(i, i + 150));
-  btn.disabled = true; const changes = [];
-  try {
-    for (let ci = 0; ci < chunks.length; ci++) {
-      note.textContent = `De AI bekijkt ${list.length} transacties onder "Overige"` + (chunks.length > 1 ? ` (deel ${ci + 1} van ${chunks.length})` : "") + "…";
-      const res = await sample.json(`Deel banktransacties in die een automatische lezer onder "Overige" heeft gezet. ${aiMode === "full" ? "" : 'Namen van personen zijn vervangen door "Persoon N". '}
-Uitgaven (negatief bedrag) krijgen één van: ${EXPENSE_CATS.join(", ")}. Inkomsten (positief bedrag) krijgen één van: ${INCOME_CATS.join(", ")}. Geld tussen eigen rekeningen krijgt "${TRANSFER}".
-Tips: PayPal, Klarna en Afterpay zijn meestal online aankopen (Winkelen), tenzij de omschrijving iets anders zegt. Een Tikkie of betaalverzoek dat iemand betaalt is meestal een deel van een etentje, uitje of cadeau: kies wat het best past, anders Vrije tijd. Geld van de Belastingdienst is meestal een toeslag. Een overboeking naar een persoon zonder omschrijving mag onder Overige blijven.
-Gebruik je kennis van Nederlandse en Belgische winkels, bedrijven en instanties. Weet je het echt niet, sla de regel dan over.
-Antwoord met ALLEEN een JSON-array: [{"id":12,"categorie":"Winkelen"}]
-
-REGELS (id | datum | omschrijving | bedrag | categorie):
-${chunks[ci].map(safeLine).join("\n")}`, { modelTier: "default" });
-      if (Array.isArray(res)) for (const r of res) {
-        const t = txs.find(x => x.id === Number(r && r.id)), c = String(r && r.categorie || "");
-        if (!t || !list.includes(t) || !ALL_CATS.includes(c) || c.startsWith("Overige") || c === t.cat) continue;
-        if ((t.amount >= 0) !== INCOME_CATS.includes(c) && c !== "Sparen & beleggen" && c !== TRANSFER) continue;
-        if (!changes.some(x => x[0] === t)) changes.push([t, t.cat, c]);
-      }
-    }
-    changes.forEach(([t, , c]) => { t.cat = c; t.checked = true; enforceInvest(t); });
-    const byKey = {}; changes.forEach(([t, , c]) => { const k = ruleKey(t); if (k) (byKey[k] = byKey[k] || new Set()).add(c); });
-    const newRules = Object.entries(byKey).filter(([k, set]) => set.size === 1 && !rules[k] && !k.startsWith("persoon")).map(([k, set]) => (rules[k] = [...set][0], k));
-    save(); render();
-    note.textContent = changes.length ? `${changes.length} van de ${list.length} transacties ingedeeld` + (newRules.length ? `; ${newRules.length} ${newRules.length === 1 ? "ontvanger" : "ontvangers"} onthouden voor de volgende keer` : "") + "." + (changes.length < list.length ? ' Wat de AI niet zeker wist, staat nog onder "Overige".' : "")
-      : 'De AI kon geen van deze transacties met zekerheid indelen.';
-    if (changes.length) showToast(`${changes.length} transacties uit "Overige" ingedeeld.`, () => { changes.forEach(([t, before]) => { t.cat = before; }); newRules.forEach(k => delete rules[k]); save(); render(); note.textContent = "Ongedaan gemaakt."; });
-  } catch (e) { const m = aiErr(e); note.textContent = m || ""; }
-  finally { btn.disabled = !sample; }
-}
-$("ovr-ai").onclick = () => aiReclassOverige($("ovr-ai"), $("ovr-note"));
 // ---------- rows that are in your history twice (same day, same amount): you decide what goes ----------
 // payments through a go-between (Tikkie, betaalverzoek, PayPal) look alike but are often from different people:
 // they only count as the same when they name the same person or shop
@@ -7861,44 +7694,15 @@ function renderGoals() {
     const bar = el("div", { className: "gbar" }), fill = el("span"); fill.style.width = Math.min(100, g.saved / g.amount * 100) + "%"; bar.append(fill);
     const inp = el("input", { type: "number", min: "0", step: "1", value: String(g.saved), "aria-label": "Al gespaard voor " + g.name });
     inp.onchange = () => { g.saved = Math.max(0, Math.round(+inp.value || 0)); save(); renderGoals(); renderPlanning(); };
-    const planBtn = el("button", { className: "ai-btn", textContent: g.plan ? "Nieuw plan" : "Plan met AI" }); planBtn.disabled = !sample;
     const del = el("button", { className: "quiet", textContent: "Verwijderen" });
     del.onclick = () => { const i = goals.indexOf(g); goals.splice(i, 1); save(); renderGoals(); renderPlanning(); showToast(`Doel "${g.name}" verwijderd.`, () => { goals.splice(i, 0, g); save(); renderGoals(); renderPlanning(); }); };
-    const plan = el("div", { className: "ai-out small" }); if (g.plan) renderMarkdown(plan, g.plan.text);
-    planBtn.onclick = () => goalPlan(g, plan, planBtn);
     box.append(el("div", { className: "goal" },
       el("div", { className: "goal-top" }, el("h3", { textContent: g.name }), el("span", { className: status[1], textContent: status[0] })),
       el("div", { className: "goal-top" }, el("strong", { className: "tab", textContent: `${fmt(g.saved)} van ${fmt(g.amount)}` }), el("span", { className: "small muted", textContent: `voor ${monthLabel(g.month)}` })),
       bar,
       el("div", { className: "gmeta" }, el("span", { textContent: done ? "Gefeliciteerd, je doel is bereikt." : `Nog ${fmt(left)} · ${fmt(need)} per maand (${n} ${n === 1 ? "maand" : "maanden"})` + (f && f.short > 0 ? ` · volgens je planning nog ${fmt(f.short)} te kort` : f ? " · past in je planning" : "") })),
-      el("div", { className: "row", style: "justify-content:space-between" }, el("label", { className: "gsaved" }, "Al gespaard", inp), el("span", { className: "row" }, planBtn, del)),
-      plan));
+      el("div", { className: "row", style: "justify-content:space-between" }, el("label", { className: "gsaved" }, "Al gespaard", inp), el("span", { className: "row" }, del))));
   }
-}
-async function goalPlan(g, box, btn) {
-  if (!sample) return;
-  btn.disabled = true; box.replaceChildren(thinking("De AI maakt een plan…"));
-  try {
-    const left = Math.max(0, g.amount - g.saved), n = Math.max(1, monthsBetween(ymNow(), g.month) + 1);
-    const { text } = await sample(`Je bent een nuchtere budgetcoach. Maak een haalbaar spaarplan voor dit doel, op basis van de echte uitgaven hieronder.
-${RULES_NL}
-DOEL: ${g.name}: ${g.amount} EUR vóór ${monthLabel(g.month)}. Al gespaard: ${g.saved} EUR. Nog nodig: ${left.toFixed(0)} EUR in ${n} maanden (${(left / n).toFixed(0)} EUR per maand).
-Gemiddeld houdt deze persoon ${saveCapacity().toFixed(0)} EUR per maand over. Andere doelen: ${goals.filter(x => x !== g).map(x => `${x.name} ${x.amount} EUR voor ${x.month}`).join("; ") || "geen"}.
-Gebruik deze kopjes (regels die beginnen met "## "):
-## Haalbaarheid
-(1-2 zinnen, eerlijk)
-## Waar het geld vandaan komt
-(2-4 punten met "- ": welke uitgavencategorieën met hoeveel per maand omlaag, met de huidige bedragen erbij)
-## Zo doe je het
-(2-3 concrete stappen, bijvoorbeeld een automatische overboeking op de dag van het salaris)
-Houd het kort.
-
-GEGEVENS:
-${dataBlock(120)}`, { cache: false });
-    g.plan = { text, at: new Date().toISOString() }; save();
-    renderMarkdown(box, text);
-  } catch (e) { box.replaceChildren(); const m = aiErr(e); if (m) box.append(el("p", { className: "small out", textContent: m })); }
-  finally { btn.disabled = !sample; btn.textContent = g.plan ? "Nieuw plan" : "Plan met AI"; }
 }
 $("goal-form").addEventListener("submit", e => {
   e.preventDefault();
@@ -9086,7 +8890,7 @@ function applyManualUI() {
   $("qa-fab").hidden = !NOAI(aiMode);
   // fixed texts that speak of statements have a version for entering things yourself
   document.querySelectorAll("[data-manual]").forEach(e => { if (!("normal" in e.dataset)) e.dataset.normal = e.textContent; e.textContent = man ? e.dataset.manual : e.dataset.normal; });
-  ["rep-h", "ap-h", "tba-h"].forEach(id => { const c = $(id).closest("section"); if (c) c.classList.toggle("no-ai", NOAI(aiMode)); }); // AI-only cards
+  ["rep-h"].forEach(id => { const c = $(id).closest("section"); if (c) c.classList.toggle("no-ai", NOAI(aiMode)); }); // AI-only cards
   if (aiMode === "local") { $("chk-h").textContent = "Indeling"; const sub = $("chk-h").nextElementSibling; if (sub) sub.textContent = "Wat nog onder Overige staat, deel je hieronder in."; }
   try { applyTabs(); showView(); renderTabsMenu(); } catch (e) { /* tabs are made further down; they read the mode then */ }
   if (man) renderManPanel();
