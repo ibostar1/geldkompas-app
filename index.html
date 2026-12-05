@@ -939,6 +939,13 @@ body.edit-cards .dragging { opacity: .45 }
 .steps li[data-s="err"] .sd { color: var(--out) }
 .seg { display: inline-flex; gap: 2px; background: var(--surface-2); padding: 3px; border-radius: 11px; flex-wrap: wrap }
 .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; color: var(--muted); box-shadow: none }
+.cat-mode { flex-wrap: nowrap }
+.cat-mode[hidden] { display: none }
+.card.bud-mode { grid-column: span 12 }
+.cat-bud { display: grid; gap: 12px }
+.cat-bud[hidden], .donutwrap[hidden], #cat-range[hidden] { display: none }
+.cat-bud-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+@media (max-width: 560px) { #cat-card .card-head { flex-wrap: wrap } }
 .seg button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgb(22 32 58 / 0.12) }
 #pane-paste { display: grid; gap: 10px }
 .drop { position: relative; border: 1.5px dashed var(--line-strong); border-radius: 16px; padding: 34px 20px; display: grid; gap: 10px; justify-items: center; text-align: center; background: linear-gradient(180deg, var(--dawn-soft), var(--surface)); transition: border-color .15s, background .15s }
@@ -1839,7 +1846,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <a href="#planning" data-view="planning"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5l3.5-4 3 2.5L14 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4H14v3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Planning</a>
         <a href="#inkomsten" data-view="inkomsten"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V5M4.5 8.5 8 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 2.5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Inkomsten</a>
         <a href="#transacties" data-view="transacties"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Transacties<span class="badge" id="tx-badge" hidden></span></a>
-        <a href="#budget" data-view="budget"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8V2.5A5.5 5.5 0 0 1 13.5 8z" fill="currentColor"/></svg>Budget</a>
         <a href="#assistent" data-view="assistent"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v7H7l-3 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Assistent</a>
         <a href="#gegevens" data-view="gegevens"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Gegevens</a>
         <a href="#instellingen" data-view="instellingen"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Instellingen</a>
@@ -1928,9 +1934,10 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     </div>
 
     <div class="grid">
-      <section class="card span-7" aria-labelledby="cat-h">
+      <section class="card span-7" id="cat-card" aria-labelledby="cat-h">
         <div class="card-head">
           <div><h2 id="cat-h">Uitgaven per categorie</h2><p class="small muted" id="cat-sub"></p></div>
+          <div class="seg cat-mode" id="cat-mode" role="tablist" aria-label="Weergave"><button type="button" role="tab" data-m="tiles" aria-selected="true">Tegels</button><button type="button" role="tab" data-m="bud" aria-selected="false">Budget</button></div>
           <select id="cat-range" class="range-select" aria-label="Periode voor uitgaven per categorie">
             <option value="month">Hele maand</option>
             <option value="30d">Afgelopen 30 dagen</option>
@@ -1945,6 +1952,15 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
           <label>Tot en met <input type="date" id="cat-to"></label>
         </div>
         <div class="donutwrap"><div class="donut" id="donut"></div><div class="cats" id="cats"></div></div>
+        <div class="cat-bud" id="cat-bud" hidden>
+          <div class="cat-bud-head"><p class="small muted" id="bud-sub" style="margin:0"></p><div class="row"><button class="primary small" id="bud-auto">Automatisch instellen</button><button class="quiet small" id="bud-clear">Wissen</button></div></div>
+      <div class="bud-sum" id="bud-sum"></div>
+      <div class="bud-alert" id="bud-alert" role="status" hidden></div>
+      <div class="bud-tips" id="bud-tips" hidden></div>
+      <label class="bud-follow"><input type="checkbox" id="bud-follow"> <span>Houd mijn budget automatisch bij<small class="xtip">Na elke nieuwe maand rekent Geldkompas je budget opnieuw uit op basis van je laatste drie maanden. Pas je zelf een bedrag aan, dan stopt dit.</small></span></label>
+      <div class="budget" id="budget"></div>
+      <p class="small muted ai-note" id="bud-note"></p>
+        </div>
       </section>
       <section class="card span-5 flow-card" aria-labelledby="flow-h">
         <div class="card-head"><div><h2 id="flow-h">Verloop van je saldo</h2><p class="small muted xtip" id="flow-sub"></p></div></div>
@@ -1953,6 +1969,23 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="flow-more" id="flow-more"></div>
       </section>
     </div>
+
+    <section class="card" id="as-card" aria-labelledby="as-h">
+      <div class="card-head"><div><h2 id="as-h">Je vermogen nu</h2><p class="small muted xtip">Wat je hebt en wat je schuldig bent. Een schatting is genoeg en het blijft privé.</p></div><button class="quiet small" id="a-add-btn" aria-expanded="false" aria-controls="asset-form">+ Toevoegen</button></div>
+      <div class="worth" id="worth"></div>
+      <form class="asset-form" id="asset-form" hidden>
+        <input type="text" id="a-name" placeholder="Naam, bv. Spaarrekening" required maxlength="50" aria-label="Naam">
+        <select id="a-type" aria-label="Soort">
+          <option value="spaar">Spaargeld</option><option value="beleg">Beleggingen</option><option value="bezit">Bezit (huis, auto)</option><option value="schuld">Schuld of lening</option>
+        </select>
+        <input type="number" id="a-value" min="0" step="50" placeholder="Waarde (€)" required aria-label="Waarde in euro">
+        <input type="number" id="a-rate" step="0.1" placeholder="Rente %/jaar" aria-label="Rente of rendement in procent per jaar">
+        <input type="number" id="a-monthly" min="0" step="10" placeholder="Inleg p/m" aria-label="Inleg of aflossing per maand">
+        <p class="small muted" id="a-hint"></p>
+        <button class="primary" type="submit">Toevoegen</button>
+      </form>
+      <ul class="assets-list" id="assets"></ul>
+    </section>
 
     <section class="card" id="ms-card" aria-labelledby="ms-h">
       <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted xtip">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
@@ -1971,16 +2004,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </div>
     </section>
 
-    <section class="card" id="subs-card" aria-labelledby="subs-h">
-      <div class="card-head">
-        <div><h2 id="subs-h">Vaste lasten &amp; abonnementen</h2><p class="small muted" id="subs-sub">Terugkerende betalingen uit je historie, met wat ze per jaar kosten</p></div>
-        
-      </div>
-      <div class="subs-hunt" id="subs-hunt"></div>
-      <div class="tbl-wrap" style="max-height:none"><table class="subs"><thead><tr><th>Betaling</th><th>Categorie</th><th class="amt">Per keer</th><th class="amt">Per jaar</th><th>Status</th><th class="cxl-h" title="Vink aan wat je wilt opzeggen">Zeg ik op</th></tr></thead><tbody id="subs-body"></tbody></table></div>
-      <div class="ai-out" id="subs-out" style="margin-top:14px"></div>
-      <p class="small muted ai-note" id="subs-note"></p>
-    </section>
   </main>
 
   <!-- ================= TRANSACTIES ================= -->
@@ -2021,26 +2044,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <p class="small muted ai-note" id="chk-note"></p>
     </section>  </main>
 
-  <!-- ================= BUDGET ================= -->
-  <main class="view" id="view-budget" data-view="budget" hidden>
-    <section class="card" aria-labelledby="bud-h">
-      <div class="period-slot"></div>
-      <div class="card-head">
-        <div>
-          <h2 id="bud-h">Budget</h2>
-          <p class="small muted" id="bud-sub">Hoeveel je per categorie kunt uitgeven, en hoe je ervoor staat.</p>
-        </div>
-        <div class="row"><button class="primary" id="bud-auto">Automatisch instellen</button><button class="quiet" id="bud-clear">Wissen</button></div>
-      </div>
-      <div class="bud-sum" id="bud-sum"></div>
-      <div class="bud-alert" id="bud-alert" role="status" hidden></div>
-      <div class="bud-tips" id="bud-tips" hidden></div>
-      <label class="bud-follow"><input type="checkbox" id="bud-follow"> <span>Houd mijn budget automatisch bij<small class="xtip">Na elke nieuwe maand rekent Geldkompas je budget opnieuw uit op basis van je laatste drie maanden. Pas je zelf een bedrag aan, dan stopt dit.</small></span></label>
-      <div class="budget" id="budget"></div>
-      <p class="small muted ai-note" id="bud-note"></p>
-    </section>
-
-  </main>
 
   <!-- ================= PLANNING ================= -->
   <main class="view" id="view-planning" data-view="planning" hidden>
@@ -2079,13 +2082,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="card-head"><div><h2 id="sp-h">Maand voor maand</h2><p class="small muted xtip" id="sp-sub">Klopt een bedrag niet? Tik erop en vul in wat jij verwacht. Je planning rekent meteen mee.</p></div></div>
       <div id="sp-body"></div>
     </section>
-    <section class="card" id="oc-card" aria-labelledby="oc-h">
-      <div class="card-head">
-        <div><h2 id="oc-h">Hoe het uitpakte</h2><p class="small muted" id="oc-sub">Wat je planning verwachtte, naast wat er echt gebeurde</p></div>
-        <select id="oc-month" class="range-select" aria-label="Kies een maand" hidden></select>
-      </div>
-      <div id="oc-body"></div>
-    </section>
 
     <section class="card" id="buy-card" aria-labelledby="buy-h">
       <div class="card-head"><div><h2 id="buy-h">Kan ik dit kopen?</h2><p class="small muted xtip">Vul een bedrag in en zie meteen wat het doet met je saldo, je planning en je doelen.</p></div></div>
@@ -2098,43 +2094,8 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div id="buy-out"></div>
     </section>
 
-    <div class="grid">
-      <section class="card span-5" aria-labelledby="nm-h">
-        <div class="card-head"><div><h2 id="nm-h">Komende maand</h2><p class="small muted" id="nm-sub"></p></div><div class="row nm-nav"><button class="quiet small" id="nm-prev" aria-label="Vorige maand in de planning">‹</button><button class="quiet small" id="nm-next" aria-label="Volgende maand in de planning">›</button></div></div>
-        <div class="nm-big"><span class="label">Verwacht over</span><span class="fc-big" id="nm-net">–</span></div>
-        <div class="fc-rows" id="nm-rows"></div>
-      </section>
-
-      <section class="card span-12" aria-labelledby="as-h">
-        <div class="card-head"><div><h2 id="as-h">Je vermogen nu</h2><p class="small muted xtip">Wat je hebt en wat je schuldig bent. Een schatting is genoeg en het blijft privé.</p></div><button class="quiet small" id="a-add-btn" aria-expanded="false" aria-controls="asset-form">+ Toevoegen</button></div>
-        <div class="worth" id="worth"></div>
-        <form class="asset-form" id="asset-form" hidden>
-          <input type="text" id="a-name" placeholder="Naam, bv. Spaarrekening" required maxlength="50" aria-label="Naam">
-          <select id="a-type" aria-label="Soort">
-            <option value="spaar">Spaargeld</option><option value="beleg">Beleggingen</option><option value="bezit">Bezit (huis, auto)</option><option value="schuld">Schuld of lening</option>
-          </select>
-          <input type="number" id="a-value" min="0" step="50" placeholder="Waarde (€)" required aria-label="Waarde in euro">
-          <input type="number" id="a-rate" step="0.1" placeholder="Rente %/jaar" aria-label="Rente of rendement in procent per jaar">
-          <input type="number" id="a-monthly" min="0" step="10" placeholder="Inleg p/m" aria-label="Inleg of aflossing per maand">
-          <p class="small muted" id="a-hint"></p>
-          <button class="primary" type="submit">Toevoegen</button>
-        </form>
-        <ul class="assets-list" id="assets"></ul>
-      </section>
-    </div>
 
     <div class="grid">
-      <section class="card span-6" aria-labelledby="ai-h2">
-        <div class="card-head"><div><h2 id="ai-h2">Andere inkomsten</h2><p class="small muted xtip">Inkomsten naast je salaris: rente, dividend, verhuur, een bijbaan of freelancewerk. Een schatting is genoeg.</p></div></div>
-        <form class="alt-form" id="alt-form">
-          <input type="text" id="ai-name" placeholder="Omschrijving, bv. Bijbaan" required maxlength="50" aria-label="Omschrijving">
-          <select id="ai-type" aria-label="Soort"><option value="werk">Bijbaan of freelance</option><option value="verhuur">Verhuur</option><option value="dividend">Dividend</option><option value="rente">Rente</option><option value="overig">Overig</option></select>
-          <input type="number" id="ai-amt" min="1" step="1" placeholder="Bedrag (€)" required aria-label="Bedrag in euro">
-          <select id="ai-per" aria-label="Per"><option value="month">per maand</option><option value="year">per jaar</option></select>
-          <button class="primary" type="submit">Toevoegen</button>
-        </form>
-        <ul class="plans" id="alts"></ul>
-      </section>
 
       <section class="card span-6" aria-labelledby="pl-h">
         <div class="card-head"><div><h2 id="pl-h">Geplande posten</h2><p class="small muted xtip">Wat je al ziet aankomen: een vakantie, een verjaardag, een jaarbetaling of een eenmalige meevaller.</p></div></div>
@@ -2164,6 +2125,23 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="goals" id="goals"></div>
     </section>
 
+
+    <section class="card" id="subs-card" aria-labelledby="subs-h">
+      <div class="card-head">
+        <div><h2 id="subs-h">Vaste lasten &amp; abonnementen</h2><p class="small muted" id="subs-sub">Terugkerende betalingen uit je historie, met wat ze per jaar kosten</p></div>
+        
+      </div>
+      <div class="subs-hunt" id="subs-hunt"></div>
+      <div class="tbl-wrap" style="max-height:none"><table class="subs"><thead><tr><th>Betaling</th><th>Categorie</th><th class="amt">Per keer</th><th class="amt">Per jaar</th><th>Status</th><th class="cxl-h" title="Vink aan wat je wilt opzeggen">Zeg ik op</th></tr></thead><tbody id="subs-body"></tbody></table></div>
+      <div class="ai-out" id="subs-out" style="margin-top:14px"></div>
+      <p class="small muted ai-note" id="subs-note"></p>
+    </section>
+
+    <section class="card" id="nm-card" aria-labelledby="nm-h" hidden>
+      <div class="card-head"><div><h2 id="nm-h">Komende maand</h2><p class="small muted" id="nm-sub"></p></div><div class="row nm-nav"><button class="quiet small" id="nm-prev" aria-label="Vorige maand in de planning">‹</button><button class="quiet small" id="nm-next" aria-label="Volgende maand in de planning">›</button></div></div>
+      <div class="nm-big"><span class="label">Verwacht over</span><span class="fc-big" id="nm-net">–</span></div>
+      <div class="fc-rows" id="nm-rows"></div>
+    </section>
   </main>
 
   <!-- ================= TERUGBLIK ================= -->
@@ -2185,6 +2163,14 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="tm-nav"><button type="button" class="quiet small" id="tm-prev" aria-label="Vorige maand">‹</button><select id="tm-month" aria-label="Kies een maand om terug te kijken"></select><button type="button" class="quiet small" id="tm-next" aria-label="Volgende maand">›</button></div>
       </div>
       <div id="tm-body"></div>
+    </section>
+
+    <section class="card" id="oc-card" aria-labelledby="oc-h">
+      <div class="card-head">
+        <div><h2 id="oc-h">Hoe het uitpakte</h2><p class="small muted" id="oc-sub">Wat je planning verwachtte, naast wat er echt gebeurde</p></div>
+        <select id="oc-month" class="range-select" aria-label="Kies een maand" hidden></select>
+      </div>
+      <div id="oc-body"></div>
     </section>
 
     <div class="grid">
@@ -2247,6 +2233,18 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div id="ps-list"></div>
         <p class="small muted ai-note" id="ps-note"></p>
       </details>
+    </section>
+
+    <section class="card" id="alt-card" aria-labelledby="ai-h2">
+      <div class="card-head"><div><h2 id="ai-h2">Andere inkomsten</h2><p class="small muted xtip">Inkomsten naast je salaris: rente, dividend, verhuur, een bijbaan of freelancewerk. Een schatting is genoeg.</p></div></div>
+      <form class="alt-form" id="alt-form">
+        <input type="text" id="ai-name" placeholder="Omschrijving, bv. Bijbaan" required maxlength="50" aria-label="Omschrijving">
+        <select id="ai-type" aria-label="Soort"><option value="werk">Bijbaan of freelance</option><option value="verhuur">Verhuur</option><option value="dividend">Dividend</option><option value="rente">Rente</option><option value="overig">Overig</option></select>
+        <input type="number" id="ai-amt" min="1" step="1" placeholder="Bedrag (€)" required aria-label="Bedrag in euro">
+        <select id="ai-per" aria-label="Per"><option value="month">per maand</option><option value="year">per jaar</option></select>
+        <button class="primary" type="submit">Toevoegen</button>
+      </form>
+      <ul class="plans" id="alts"></ul>
     </section>
   </main>
 
@@ -4181,7 +4179,7 @@ function render() {
   ALL_CATS.filter(c => list.some(t => t.cat === c)).forEach(c => fc.append(el("option", { value: c, textContent: c })));
   fc.value = [...fc.options].some(o => o.value === prev) ? prev : "";
   renderTable();
-  renderBudget(); renderPipeline(); renderPrivacyBox(); renderReview();
+  renderBudget(); applyCatMode(); renderPipeline(); renderPrivacyBox(); renderReview();
   renderReport(); renderStore(); renderHistory(); renderPayslips(); renderIncome(); renderBadges(); renderCalendar(); renderBuyWhen();
   renderSignals(); renderSubs(); renderRules(); renderGoals(); renderAiStrip(); renderPlanning(); renderTerugblik(); applyHidden(); setTimeout(fitTiles, 0);
   if (animateNow) settleSoon();
@@ -4407,7 +4405,8 @@ function go(v) { if (location.hash !== "#" + v) location.hash = v; else showView
 let lastView = null, periodMonthOnly = null, lastRenderOK = false;
 function showView() {
   let v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overzicht";
-  if (v === "budget" && !budgetOn) v = "overzicht";
+  // the budget lives in Uitgaven per categorie now: an old link to #budget opens it there
+  if (v === "budget") { v = "overzicht"; try { history.replaceState(null, "", "#overzicht"); } catch (e) {} if (budgetOn) { setCatMode("bud"); setTimeout(() => { const c = $("cat-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 120); } }
   if (tabHidden(v)) v = firstTab();
   document.querySelectorAll("main.view").forEach(m => m.hidden = m.dataset.view !== v);
   if (v === "instellingen") { try { applySetSec(); } catch (e) { /* still starting up */ } }
@@ -5409,6 +5408,20 @@ function budSet(c, v, msg) {
   budgets[c] = Math.round(v); delete budgetWhy[c]; budgetAuto = false; saveBudget(); renderBudget(); renderCategories();
   showToast(msg, () => { budgets = before.b; budgetWhy = before.w; budgetAuto = before.a; saveBudget(); renderBudget(); renderCategories(); });
 }
+// Uitgaven per categorie shows tiles or your budget (the budget used to be a tab of its own)
+var catMode = (() => { try { return localStorage.getItem(STORE + "-catmode") === "bud" ? "bud" : "tiles"; } catch (e) { return "tiles"; } })();
+function setCatMode(m) { catMode = m; try { localStorage.setItem(STORE + "-catmode", m); } catch (e) {} applyCatMode(); }
+function applyCatMode() {
+  const bud = budgetOn && catMode === "bud", card = $("cat-card"); if (!card) return;
+  $("cat-mode").hidden = !budgetOn;
+  $("cat-mode").querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String((b.dataset.m === "bud") === bud)));
+  card.classList.toggle("bud-mode", bud);
+  card.querySelector(".donutwrap").hidden = bud; $("cat-bud").hidden = !bud; $("cat-range").hidden = bud;
+  $("cat-sub").hidden = bud; // the budget says which month (and which day) itself
+  if (bud) $("cat-custom").hidden = true; else $("cat-custom").hidden = $("cat-range").value !== "custom";
+  const d = $("cat-det"); if (d && bud) d.hidden = true;
+}
+$("cat-mode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) setCatMode(b.dataset.m); });
 function renderBudget() {
   const box = $("budget"); box.replaceChildren();
   if (budgetAuto && txs.length && !isSample) { const a = autoBudgets(); if (a) { budgets = a.budgets; budgetWhy = a.why; } }
@@ -6045,21 +6058,26 @@ const money = v => (v < 0 ? "−" : "") + fmt(Math.abs(v));
 // ================= cards you rarely need fold to one line; open them with a button =================
 // folded by default while they are empty; what you choose is remembered on this device
 const FOLD_CARDS = {
-  "oc-card": () => "Je maanden tegen je planning",
   "buy-card": () => "Reken uit of een aankoop past",
-  "ai-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
   "pl-h": () => plans.length ? `${plans.length} ${plans.length === 1 ? "post" : "posten"} gepland` : "Nog niets gepland",
   "goal-h": () => goals.length ? `${goals.length} ${goals.length === 1 ? "doel" : "doelen"}` : "Nog geen spaardoel",
-  "nm-h": () => "Maand voor maand als lijstje",
-  "as-h": () => assets.length ? `${assets.length} ${assets.length === 1 ? "post" : "posten"} ingevuld` : "Wat je hebt en wat je schuldig bent",
+  "ai-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
+  "subs-card": () => { try { const n = subscriptions().filter(x => !x.stopped).length; return n ? `${n} terugkerende ${n === 1 ? "betaling" : "betalingen"}` : "Terugkerende betalingen"; } catch (e) { return "Terugkerende betalingen"; } },
 };
 const FOLD_USED = { "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
 var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-folds") || "{}") || {}; } catch (e) { return {}; } })();
 function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
 // the extras sit as buttons under Maand voor maand; tap one and its card opens right below
-const FOLD_ICON = { "oc-card": ["📊", "Hoe het uitpakte"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "ai-h2": ["💸", "Andere inkomsten"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "nm-h": ["📆", "Komende maand"], "as-h": ["🏦", "Je vermogen nu"] };
+const FOLD_ICON = { "buy-card": ["🛍️", "Kan ik dit kopen?"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "ai-h2": ["💸", "Andere inkomsten"], "subs-card": ["🔁", "Vaste lasten"] };
 const foldCard = k => document.querySelector(`section.card#${k}`) || document.querySelector(`section.card[aria-labelledby="${k}"]`);
 function setFold(k, folded) { folds[k] = folded; try { localStorage.setItem(STORE + "-folds", JSON.stringify(folds)); } catch (e) {} }
+// Andere inkomsten: on the Inkomsten page when you use that page, otherwise under Planning › Meer functies (never twice)
+const altOnIncome = () => { try { return !tabHidden("inkomsten"); } catch (e) { return false; } };
+function placeAlt() {
+  const c = $("alt-card"); if (!c) return;
+  if (altOnIncome()) { const inc = document.querySelector('main[data-view="inkomsten"]'); if (c.parentElement !== inc) inc.append(c); c.classList.remove("folded"); const fb = c.querySelector(".fold-btn"); if (fb) fb.remove(); const fi = c.querySelector(".fold-ic"); if (fi) fi.remove(); }
+  else { const box = $("sp-extra-cards"); if (box && c.parentElement !== box) box.append(c); }
+}
 function applyFolds() {
   const sp = $("sp-card"); if (!sp) return;
   // once: move the cards together right under Maand voor maand, and make the button bar
@@ -6070,14 +6088,15 @@ function applyFolds() {
       el("div", { className: "card-head" }, el("div", {}, el("h2", { id: "more-h", textContent: "✨ Meer functies" }), el("p", { className: "small muted xtip", textContent: "Tik op wat je wilt gebruiken; het klapt hieronder open." }))));
     sp.after(more);
     box = el("div", { id: "sp-extra-cards", className: "sp-extra-cards" }); more.after(box);
-    Object.keys(FOLD_CARDS).forEach(k => { const c = foldCard(k); if (c) { c.classList.remove("span-5", "span-6", "span-7"); box.append(c); } });
+    Object.keys(FOLD_CARDS).forEach(k => { const c = foldCard(k); if (c && !(k === "ai-h2" && altOnIncome())) { c.classList.remove("span-5", "span-6", "span-7"); box.append(c); } });
     bar = el("div", { id: "sp-extras", className: "sp-extras", role: "group", "aria-label": "Meer functies" }); more.append(bar);
     more.append(el("div", { className: "sp-extras-t big-tiles-t", textContent: "Grote plannen" }), el("div", { id: "big-tiles", className: "big-tiles", role: "group", "aria-label": "Grote plannen" }));
   }
   try { renderBigTiles(); } catch (e) { console.error(e); }
   bar.replaceChildren();
+  placeAlt();
   Object.keys(FOLD_CARDS).forEach(k => {
-    const c = foldCard(k); if (!c) return;
+    const c = foldCard(k); if (!c || (k === "ai-h2" && altOnIncome())) return;
     const [ic, name] = FOLD_ICON[k], f = isFolded(k), head = c.querySelector(":scope > .card-head"), h2 = head && head.querySelector("h2");
     // the button
     const b = el("button", { type: "button", className: "spx" + (f ? "" : " on"), "aria-pressed": String(!f), "aria-controls": c.id || "" }, el("span", { className: "spx-i", "aria-hidden": "true", textContent: ic }), el("span", {}, name, el("small", { textContent: FOLD_CARDS[k]() })));
@@ -8911,7 +8930,7 @@ function psMonths() {
   return Object.values(by).sort((a, b) => a.month.localeCompare(b.month));
 }
 function applyBudgetOn() {
-  document.body.classList.toggle("no-budget", !budgetOn);
+  document.body.classList.toggle("no-budget", !budgetOn); try { applyCatMode(); } catch (e) { /* still starting up */ }
   $("budget-on").checked = budgetOn;
   // the assistant's example question about a budget only makes sense with budgets on
   document.querySelectorAll(".chip-q").forEach(b => { if (/budget/i.test(b.textContent)) b.hidden = !budgetOn; });
@@ -9391,6 +9410,7 @@ function applyTabs() {
   tabOrder().forEach(v => { nav.append(by[v]); by[v].hidden = tabHidden(v) || MENU_TABS.includes(v); });
   try { renderBotNav(); } catch (e) { /* still starting up */ }
   try { applyFoldable(); renderSetNav(); } catch (e) { /* still starting up */ }
+  try { applyFolds(); } catch (e) { /* still starting up */ }
 }
 function saveTabs() { try { localStorage.setItem(TAB_KEY, JSON.stringify(tabPrefs)); } catch (e) {}
   if (!isSample) { if (tabPrefs.order.length || tabPrefs.hidden.length) extra.tabs = normTabs(tabPrefs); else delete extra.tabs; save(); }
