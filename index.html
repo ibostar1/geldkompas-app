@@ -7785,64 +7785,27 @@ const INTRO_ART = [
   // 6 ready: compass
   `<svg viewBox="0 0 360 130"><circle cx="180" cy="65" r="44" ${f(S2)}/><circle cx="180" cy="65" r="30" ${st(LN, 2)}/><path d="M180 37l8 28-8 28-8-28z" ${f(A)}/><circle cx="180" cy="65" r="4" ${f(S2)}/><circle cx="222" cy="32" r="13" ${f(IN)}/><path d="M216 32l4 4 7-7" ${st("var(--on-color)", 2.2)} stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 ];
-const li2 = (ico, b, t) => el("li", {}, el("span", { className: "ico", textContent: ico }), el("span", {}, el("b", { textContent: b }), " " + t));
+INTRO_ART.splice(0, INTRO_ART.length, INTRO_ART[0], INTRO_ART[2], INTRO_ART[3], INTRO_ART[INTRO_ART.length - 1]);
 const INTRO = [
-  { t: "Welkom bij Geldkompas", body: () => [el("p", { textContent: "Zet je bankafschrift erin en je ziet meteen waar je geld heen gaat: per maand, per categorie en over langere tijd. Met signalen als iets afwijkt en tips om meer over te houden." }), el("p", { textContent: "Deze korte rondleiding duurt een minuut." })] },
-  { t: "Je gegevens blijven van jou", body: () => [el("ul", {}, li2("1", "Je bankbestand", "wordt alleen in je eigen browser gelezen en nooit geüpload."), li2("2", "Namen, rekeningnummers en adressen", "worden weggehaald voordat iets anders je gegevens ziet."), li2("3", "In je Claude-account", "bewaren we alleen de geanonimiseerde regels, afgeschermd zodat alleen jij ze kunt zien."))] },
+  { t: "Welkom bij Geldkompas", body: () => [el("p", { textContent: "Zie in één oogopslag waar je geld heen gaat, en plan je komende maanden." }),
+    el("p", { className: "muted", textContent: GK_APP ? "Alles blijft op dit apparaat: geen account, geen cloud, geen AI." : "Privé: je bankbestand wordt op je eigen apparaat gelezen, en namen en rekeningnummers gaan eruit." })] },
   { t: "Hoe wil je beginnen?", pick: true, mode: true, body: () => {
-    const opts = [["full", "✨", "Volledige AI", "Je zet je bankafschrift erin en de AI leest het helemaal, voor de beste indeling."],
-      ["local", "⚙️", "Automatisch", "Je zet je bankafschrift erin en het wordt op dit apparaat ingedeeld, zonder AI."],
-      ["manual", "✍️", "Handmatig", "Geen bestanden en geen AI: je voert je uitgaven en inkomsten zelf in."]].filter(o => !GK_APP || APP_MODES.includes(o[0]));
-    return [el("p", { textContent: "Kies hoe je je geld bijhoudt. Je kunt dit later altijd veranderen bij Instellingen." }),
+    const opts = [["full", "✨", "Volledige AI", "De AI leest je afschrift, via je Claude-account."],
+      ["local", "⚙️", "Automatisch", "Je afschrift wordt op dit apparaat ingedeeld, zonder AI."],
+      ["manual", "✍️", "Handmatig", "Je voert je uitgaven en inkomsten zelf in."]].filter(o => !GK_APP || APP_MODES.includes(o[0]));
+    return [el("p", { className: "muted", textContent: "Later te veranderen bij Instellingen." }),
       el("div", { className: "intro-modes", role: "group", "aria-label": "Kies een modus" }, ...opts.map(([m, i, t, d]) => {
         const b = el("button", { type: "button", "aria-pressed": String(aiModeChosen && aiMode === m) }, el("i", { textContent: i }), el("b", { textContent: t }), el("small", { textContent: d }));
         b.onclick = () => { setAIMode(m, false); showIntro(introAt); };
         return b;
       }))];
   } },
-  { t: "Telefoon of computer?", pick: true, body: () => [el("p", { textContent: "Kies hoe Geldkompas er op dit apparaat uitziet. Je kunt dit later veranderen bij Instellingen › Weergave." }),
+  { t: "Telefoon of computer?", pick: true, body: () => [el("p", { className: "muted", textContent: "Later te veranderen bij Instellingen." }),
     el("div", { className: "intro-modes", role: "radiogroup", "aria-label": "Weergave" }, ...layoutButtons(() => showIntro(introAt), false))] },
-  { t: () => aiMode === "manual" ? "Zo voer je iets in" : "Zo voeg je een afschrift toe", body: () => aiMode === "manual" ? [el("p", { textContent: "Met de knop Betaling toevoegen (op je telefoon de ronde +) voer je een uitgave of inkomst in: bedrag, categorie, klaar." }), el("ul", {}, li2("1", "Vaste posten", "zoals huur en salaris voer je één keer in met Herhalen: elke maand, elk kwartaal of elk jaar."), li2("2", "Maandtotalen", "als je liever per maand een bedrag per categorie invult."), li2("3", "Aanpassen", "kan altijd: met ✎ bij Transacties of Wijzigen bij je vaste posten.")), el("p", { textContent: "Er worden geen bestanden ingelezen en er gaat niets naar de AI." })] : [el("p", { textContent: "Download je afschrift in je bankapp of internetbankieren (CSV, PDF, Excel, CAMT.053, MT940 of ZIP) en kies Afschrift toevoegen. Daarna gaat alles vanzelf:" }), aiMode === "local" ? el("ul", {}, li2("1", "Uitlezen", "op je apparaat"), li2("2", "Indelen en privacyfilter", ""), li2("3", "Slim nakijken", "deelt in zoals jij eerder deed"), li2("4", "Inzichten", "je grafieken en overzichten")) : el("ul", {}, li2("1", "Uitlezen", "op je apparaat"), li2("2", "Indelen en privacyfilter", ""), li2("3", "AI-controle", "verbetert fouten van de lezer"), li2("4", "AI-inzichten", "budgetvoorstel en maandverslag")), el("p", { textContent: "Voeg elke maand je nieuwe afschrift toe. Regels die er al in staan, worden overgeslagen." })] },
-  { t: "Wat je waar vindt", body: () => [el("ul", {}, li2("◆", "Overzicht:", "wat er overbleef, je spaarplant, signalen, categorieën en je mijlpalen. Met › kijk je ook vooruit."), li2("↺", "Terugblik:", "hoe de afgelopen maanden gingen."), li2("↗", "Planning:", "je komende jaar maand voor maand, je vermogen, spaardoelen en wat-als."), li2("€", "Inkomsten:", "waar je geld vandaan komt, met je loonstroken."), li2("≡", "Transacties:", "alles zoeken en indelen. Pas je een categorie aan, dan onthoudt de app dat."), li2("◔", "Budget:", "hoeveel je nog kunt uitgeven deze maand. Zet het aan of uit bij Instellingen › Tabbladen."), li2("⋯", "Meer (bovenaan):", (aiMode === "full" ? "de Assistent, " : "") + "Gegevens (invoer, opslag en back-up), Instellingen en kaarten verbergen.")), ...(layoutNow() === "phone" ? [el("p", { className: "small muted", textContent: "In de telefoonweergave staan je eerste vier tabbladen onderin; de rest en Instellingen vind je daar onder Meer." })] : [])] },
-  { t: () => NOAI(aiMode) ? "Zonder AI" : "AI op je eigen Claude-account", body: () => aiMode === "local" ? [el("p", { textContent: (GK_APP ? "In Automatisch werkt alles op dit apparaat, zonder AI." : "In Automatisch staat de AI helemaal uit: er gaat niets naar Claude.") + " De lezer op dit apparaat herkent je bank, deelt in met vaste woorden en leert van elke categorie die je zelf kiest." }), el("p", { textContent: "Staat iets onder Overige, dan deel je het bij Transacties in één keer per ontvanger in. Daarna gaat het vanzelf goed." })] : aiMode === "manual" ? [el("p", { textContent: (GK_APP ? "In Handmatig worden geen bestanden gelezen: alles wat je ziet, heb je zelf ingevoerd." : "In Handmatig staat de AI helemaal uit: er gaat niets naar Claude.") + " Je ziet wel alles terug in het overzicht, de terugblik en de planning." }), el("p", { textContent: GK_APP ? "Wil je later toch je afschrift laten inlezen? Kies dan bij Instellingen Automatisch. Wat je hebt ingevoerd, blijft staan." : "Wil je later toch een afschrift inlezen of de AI gebruiken? Kies dan bij Instellingen een andere modus. Wat je hebt ingevoerd, blijft staan." })] : [el("p", { textContent: "De AI controleert de indeling, stelt een budget voor, schrijft je maandverslag en beantwoordt je vragen. Dat gebeurt op je eigen Claude-account; de eerste keer vraagt Claude om toestemming." }), el("p", { textContent: "Bij Volledige AI leest de AI je afschrift zelf. Bewaard wordt alleen de versie zonder namen en rekeningnummers." })] },
-  { t: "Welke extra kaarten wil je?", body: () => introCards() },
-  { t: "Klaar om te beginnen", body: () => [el("p", { textContent: say("Je ziet nu voorbeeldgegevens, zodat je kunt rondkijken. Voeg je eigen afschrift toe wanneer je wilt.") }), el("p", { textContent: `Bij Instellingen kies je je modus en een stijl, zet je Budget aan of uit en deel je de tabbladen in. Via ⋯ bovenaan vind je ${aiMode === "full" ? "Gegevens, Instellingen en de Assistent" : "Gegevens en Instellingen"}, verberg of verplaats je kaarten, exporteer je naar Excel of bekijk je deze introductie opnieuw.` })], last: true },
+  { t: "Klaar", last: true, body: () => [el("p", { textContent: (isSample ? "Je ziet nu voorbeeldgegevens om rond te kijken. " : "") + (aiMode === "manual" ? "Voeg iets toe met de ronde + onderin." : "Voeg je afschrift toe wanneer je wilt.") }),
+    el("p", { className: "muted", textContent: "Alles aanpassen doe je bij Instellingen." + (GK_APP ? " Maak daar af en toe een back-up, zodat je niets kwijtraakt." : "") })] },
 ];
-// the iPhone app: no account and no AI; the start says what the app is
-if (GK_APP) {
-  INTRO[0] = { t: "Welkom bij Geldkompas", body: () => [el("p", { textContent: "Houd je geld bij: laat je bankafschrift inlezen of voer je inkomsten en uitgaven zelf in. Je ziet meteen waar je geld heen gaat: per maand, per categorie en over langere tijd, met een planning voor je komende jaar." }), el("p", { textContent: "Deze korte rondleiding duurt een minuut." })] };
-  INTRO[1] = { t: "Je gegevens blijven van jou", body: () => [el("ul", {}, li2("1", "Alles staat op dit apparaat", "en gaat nergens naartoe: geen account, geen cloud."), li2("2", "Geen AI.", "Je voert zelf in, of je laat je bankbestand op het apparaat zelf inlezen."), li2("3", "Maak af en toe een back-up", "bij Gegevens, zodat je niets kwijtraakt als je telefoon of computer stuk gaat. Met een back-up zet je je gegevens ook over naar een ander apparaat."))] };
-}
 let introAt = 0, introReturn = null;
-// the intro step with every card you can switch on or off, per tab; the ones you hid now come first
-const INTRO_TABS = [["overzicht", "Overzicht"], ["terugblik", "Terugblik"], ["planning", "Planning"], ["inkomsten", "Inkomsten"], ["transacties", "Transacties"], ["budget", "Budget"]];
-var icAllOpen = false;
-function introCards() {
-  applyHidden();
-  const wrap = el("div", { className: "ic-wrap" }), snap = hiddenCards.slice(); // the extras stay in the list while you switch them on
-  const list = () => {
-    wrap.replaceChildren();
-    const groups = INTRO_TABS.filter(([v]) => !tabHidden(v) && (v !== "budget" || budgetOn)).map(([v, name]) => {
-      const cards = [...document.querySelectorAll(`main.view[data-view="${v}"] section.card[data-key]`)].filter(c => !c.hidden && (c.classList.contains("user-hidden") || getComputedStyle(c).display !== "none"));
-      return [name, cards];
-    }).filter(([, cs]) => cs.length);
-    const nHidden = groups.reduce((a, [, cs]) => a + cs.filter(c => snap.includes(c.dataset.key)).length, 0);
-    wrap.append(el("p", { textContent: nHidden ? `Deze ${nHidden === 1 ? "kaart staat" : nHidden + " kaarten staan"} nu niet op je scherm. Zet aan wat je er extra bij wilt. Onder Alle kaarten zet je ook andere aan of uit.` : "Zet uit wat je niet nodig hebt. Later kan dit ook met Verberg op elke kaart, of via ⋯ › Kaarten verbergen." }));
-    const item = c => { const k = c.dataset.key, on = !hiddenCards.includes(k), tab = c.closest("main").dataset.view;
-      const b = el("button", { type: "button", className: "ic-item" + (on ? " on" : ""), "aria-pressed": String(on) }, el("span", { textContent: cardTitle(c) }), el("i", { "aria-hidden": "true" }));
-      b.onclick = () => { hiddenCards = on ? [...new Set([...hiddenCards, k])] : hiddenCards.filter(x => x !== k); saveHidden(); list(); const nb = wrap.querySelector(`.ic-item[data-k="${CSS.escape(k + "|" + scope)}"]`); if (nb) nb.focus(); };
-      let scope = ""; b.setScope = sc => { scope = sc; b.dataset.k = k + "|" + sc; }; return b; };
-    // the extras: what is hidden now, so you can switch it on in one tap
-    const extras = groups.flatMap(([name, cs]) => cs.filter(c => snap.includes(c.dataset.key)).map(c => [name, c]));
-    if (extras.length) wrap.append(el("div", { className: "ic-tab", textContent: "Extra kaarten" }), el("div", { className: "ic-list" }, ...extras.map(([name, c]) => { const b = item(c); b.setScope("x"); b.firstChild.textContent = `${cardTitle(c)} · ${name}`; return b; })));
-    const all = el("details", { className: "ic-all" }); all.open = !extras.length || icAllOpen; all.ontoggle = () => icAllOpen = all.open;
-    all.append(el("summary", { textContent: "Alle kaarten per tabblad" }));
-    groups.forEach(([name, cs]) => all.append(el("div", { className: "ic-tab", textContent: name }), el("div", { className: "ic-list" }, ...cs.map(c => { const b = item(c); b.setScope("a"); return b; }))));
-    wrap.append(all);
-  };
-  list();
-  return [wrap];
-}
 function showIntro(i = 0) {
   introAt = Math.max(0, Math.min(INTRO.length - 1, i));
   const s = INTRO[introAt], box = $("intro");
@@ -9282,8 +9245,8 @@ function setLayout(v) { try { if (v === "auto") localStorage.removeItem(LAYOUT_K
 narrowMQ.addEventListener("change", applyLayout);
 document.documentElement.setAttribute("data-layout", layoutNow());
 const LAYOUT_OPTS = [["auto", "🔄", "Automatisch", "Telefoonweergave op een smal scherm, computerweergave op een breed scherm."],
-  ["phone", "📱", "Telefoon", "Je vier belangrijkste tabbladen in een balk onderin, binnen bereik van je duim. De rest onder Meer."],
-  ["desktop", "🖥️", "Computer", "Alle tabbladen in een rij bovenaan, zoals nu."]];
+  ["phone", "📱", "Telefoon", "Je vier belangrijkste tabbladen en Instellingen in een balk onderin."],
+  ["desktop", "🖥️", "Computer", "Alle tabbladen in een rij bovenaan."]];
 function layoutButtons(onPick, withAuto) {
   const cur = layoutPref();
   return LAYOUT_OPTS.filter(o => withAuto || o[0] !== "auto").map(([v, i, t, d]) => {
