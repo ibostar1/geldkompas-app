@@ -413,10 +413,6 @@ a { color: var(--accent) }
 .tm-pop.cat-det { color: var(--fg); position: static; z-index: auto; width: auto !important; margin-top: 12px; box-shadow: none; border: 1px solid var(--line); border-top: 3px solid var(--tp-color, var(--line)) }
 .tm-pop.cat-det.in { animation: catDet .22s ease-out }
 @keyframes catDet { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
-.rep-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 24px; align-items: start }
-.rep-tips { padding: 14px 16px; border-radius: 14px; background: var(--surface-2) }
-.rep-tips h3 { margin: 0 0 8px }
-.rep-plus { font-weight: 500; color: var(--muted); font-size: 0.8em }
 @media (max-width: 760px) { .rep-grid { grid-template-columns: minmax(0, 1fr) } }
 .signals li.go { cursor: pointer } .signals li.go:hover strong { color: var(--accent) }
 .dup-panel { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; display: grid; gap: 10px; font-size: 0.9rem }
@@ -460,23 +456,6 @@ select, input[type=text], input[type=number], input[type=date], input[type=month
 textarea { width: 100%; min-height: 140px; font-family: ui-monospace, Consolas, monospace; font-size: 0.84rem; resize: vertical }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
 .view { display: grid; gap: 22px }
-.mode-switch { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: -8px }
-.mode-switch .seg button { padding: 6px 14px }
-body.simple-mode #view-planning > .mode-switch { order: 0 }
-/* simple mode: Planning shows only what you need, in this order */
-body.simple-mode #view-planning #oc-card, body.simple-mode #view-planning section:has(#nm-h), body.simple-mode #view-planning section:has(#ai-h2),
-body.simple-mode #view-planning section:has(#ap-h), body.simple-mode #wi-details, body.simple-mode #yp-sub, body.simple-mode #view-planning .legend { display: none !important }
-body.simple-mode #view-overzicht .flow-card, body.simple-mode #rep-card, body.simple-mode #subs-card { display: none !important }
-body.simple-mode #view-overzicht .grid > .card { grid-column: 1 / -1 }
-body.simple-mode #view-planning > * { order: 9 }
-body.simple-mode #view-planning > section:has(#yp-h) { order: 1 }
-body.simple-mode #view-planning > #sp-card { order: 2 }
-body.simple-mode #view-planning > #more-card, body.simple-mode #view-planning > #sp-extra-cards { order: 3 }
-body.simple-mode #view-planning > #buy-card { order: 4 }
-body.simple-mode #view-planning > section:has(#goal-h) { order: 5 }
-body.simple-mode #view-planning > .grid:has(#as-h) { order: 6 }
-body.simple-mode #view-planning .grid > .card { grid-column: 1 / -1 }
-body.simple-mode .sp-adv { display: none }
 .pv-switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line) }
 .sp-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 4px }
 .sp-nav select { flex: 0 1 auto; min-width: 0; font-weight: 650 }
@@ -501,15 +480,12 @@ main.view > .grid:empty { display: none }
 .spx.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent) }
 .spx.on .spx-i { background: var(--accent); }
 @media (max-width: 560px) { .sp-extras { display: grid; grid-template-columns: 1fr 1fr } .sp-extras-t { grid-column: 1 / -1 } .spx { border-radius: 14px; padding: 8px; font-size: 0.8rem; align-items: flex-start } .spx-i { width: 26px; height: 26px; font-size: 14px } }
-body.simple-mode .spx[data-k="oc-card"], body.simple-mode .spx[data-k="ai-h2"] { display: none }
 .fold-ic { margin-right: 2px }
 .card.folded { padding-top: 14px; padding-bottom: 14px }
 .card.folded > .card-head { margin-bottom: 0; cursor: pointer; align-items: center }
 .card.folded > .card-head > :not(:first-child):not(.fold-btn) { display: none }
 .card.folded > .card-head p { display: none }
 .card.folded > .card-head h2 { font-size: 1rem }
-.fold-sum { display: none; color: var(--muted); font-size: 0.82rem; margin-top: 2px }
-.card.folded .fold-sum { display: block }
 .card-head:has(> .fold-btn) { flex-wrap: nowrap; align-items: flex-start }
 .card-head:has(> .fold-btn) > :first-child { flex: 1 1 auto; min-width: 0 }
 .card.folded > .card-head:has(> .fold-btn) { align-items: center }
@@ -655,7 +631,6 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 @keyframes ypspark { 0% { transform: translate(0, 0) scale(0.4); opacity: 0 } 20% { opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0 } }
 .yp-pulse { animation: yppulse 2.8s ease-in-out infinite }
 @keyframes yppulse { 0%, 100% { opacity: 0.75 } 50% { opacity: 1 } }
-.yp-rays { transform-box: view-box; animation: ypspin 18s linear infinite }
 @keyframes ypspin { to { transform: rotate(360deg) } }
 .yp-bar { transition: filter .2s } .yp-bar:hover { filter: brightness(1.08) saturate(1.15) }
 @media (prefers-reduced-motion: reduce) { .yp-sweep, .yp-spark { animation: none; opacity: 0 } .yp-pulse, .yp-rays { animation: none } }
@@ -726,7 +701,6 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 .ilist li.txt { grid-template-columns: minmax(0, 1fr) }
 .ilist .a { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap }
 .ilist .d { color: var(--muted); font-size: 0.82rem; display: block }
-.itotal { border-top: 1px solid var(--line-strong); padding-top: 8px; display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem }
 .ai-out { display: grid; gap: 10px; max-width: 76ch }
 .ai-out h4 { font-family: var(--display); font-size: 1rem; font-weight: 650; margin: 6px 0 0 }
 .ai-out p, .ai-out ul { margin: 0 }
@@ -997,7 +971,6 @@ button.danger { background: var(--out); border-color: var(--out); color: #fff } 
   .tabs.more { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent) }
   .card-head { gap: 10px }
   .yp-kpis { width: 100% }
-  .rep-grid { gap: 14px }
   .close-card { padding: 22px 16px 14px } .cp-big { font-size: 2rem }
 }
 /* first-run introduction */
@@ -1035,8 +1008,6 @@ details.yp-more > summary::before { content: "›"; display: inline-block; width
 details.yp-more[open] > summary::before { transform: rotate(90deg) }
 details.yp-more[open] > summary { margin-bottom: 10px }
 .pill-mini { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-color, #fff) }
-.yt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 18px 0 8px }
-.yt-head h3 { margin: 0 }
 .yt-wrap { border: 1px solid var(--line); border-radius: 12px }
 .yt { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 980px }
 .yt th, .yt td { padding: 6px 9px; white-space: nowrap; border-bottom: 1px solid var(--line) }
@@ -1085,11 +1056,8 @@ details.yp-more[open] > summary { margin-bottom: 10px }
 .flow-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px }
 .flow-facts .ff { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2) }
 .flow-facts strong { font-family: var(--num-font); font-variant-numeric: tabular-nums; font-size: 1rem }
-.flow-lists { display: grid; gap: 12px }
-.ff-h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 4px }
 .ff-list li { padding: 6px 0 }
 /* lowest balance warning row */
-.fc-rows .warnrow { color: var(--out); font-weight: 650 }
 /* milestones */
 .streak { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); margin-bottom: 12px }
 .streak-ic { font-size: 1.7rem; line-height: 1 }
@@ -1200,12 +1168,6 @@ table.subs tr.cxl.done td:first-child { text-decoration-color: var(--in) }
 .src-table tr.tot td { font-weight: 700; border-top: 1px solid var(--line-strong) }
 .ps-table .tot td { font-weight: 700; border-top: 1px solid var(--line-strong) }
 .ps-table td:last-child { width: 1%; white-space: nowrap }
-.tax-list { display: grid }
-.tax-h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin: 12px 0 4px }
-.tax-h:first-child { margin-top: 0 }
-.tax-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem }
-.tax-row b { font-variant-numeric: tabular-nums; font-family: var(--num-font); white-space: nowrap }
-.tax-row.zero { color: var(--muted) } .tax-row.zero b { font-weight: 400 }
 @media (max-width: 600px) { .ps-form { grid-template-columns: 1fr 1fr } }/* net worth card */
 .worth { display: grid; gap: 10px; margin-bottom: 16px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2) }
 .worth-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap }
@@ -1287,8 +1249,6 @@ button.wf-row:hover, button.wf-row:focus-visible { background: var(--surface-2) 
 .wf-note { margin: 10px 0 0 }
 @media (max-width: 600px) { .wf-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 3px } .wf-track { grid-column: 1 / -1; order: 3; height: 16px } }
 /* leave balance from the payslips */
-.leave-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px }
-.leave-top strong { font-size: 1.5rem; font-family: var(--num-font); font-variant-numeric: tabular-nums }
 #view-overzicht:not(.future) #fut-card { display: none }
 #view-overzicht.future .hero { border-style: dashed; border-color: var(--accent) }
 #view-overzicht.future .hero .label#h-label::after { content: "Verwachting"; margin-left: 10px; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); letter-spacing: 0; text-transform: none; font-weight: 600 }
@@ -1618,12 +1578,6 @@ details.yp-more.yt-in-card > summary { display: none }
 .big-c-b { position: absolute; top: -8px; right: 8px; font-style: normal; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--in); color: #fff }
 .big-fh { font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--line) }
 .big-fh:first-child { border-top: 0; padding-top: 0 }
-.big-cap { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line) }
-.big-cap.ok { border-color: color-mix(in srgb, var(--in) 40%, transparent) } .big-cap.no { border-color: color-mix(in srgb, var(--out) 40%, transparent) }
-.big-cap-l { font-size: 0.75rem; color: var(--muted) }
-.big-cap > b { font-family: var(--num-font); font-variant-numeric: tabular-nums; font-size: 1.6rem }
-.big-cap > small { color: var(--muted); font-size: 0.74rem; line-height: 1.35 }
-.big-cap .big-act { justify-content: flex-start }
 .big-out { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); min-width: 0 }
 .big-out > * { min-width: 0 }
 .big-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px }
@@ -1668,7 +1622,6 @@ details.yp-more.yt-in-card > summary { display: none }
 .ms-own-list { display: grid; gap: 6px } .ms-own .ms-del { width: 24px; height: 24px; padding: 0; border-radius: 50%; font-size: 0.75rem }
 .ms-own-what { display: grid; gap: 4px; min-width: 0 } .ms-own-what input, .ms-own-what select { width: 100%; min-width: 0; font-size: 0.85rem }
 .ms-add-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px } .ms-add-wrap small { font-size: 0.75rem }
-.ms-simple { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface-2) } .ms-simple small { display: block; font-size: 0.76rem }
 .ms-from { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.9rem }
 @media (max-width: 480px) { .ms-row { grid-template-columns: 22px minmax(0, 1fr) 92px 52px; gap: 6px } }
 .qa-mt { display: grid; gap: 4px }
@@ -1710,8 +1663,6 @@ details.yp-more.yt-in-card > summary { display: none }
 .layout-pick { max-width: 520px }
 /* explanations under titles: only when you switch on Uitleg tonen */
 :root:not([data-tips]) .tip { display: none !important }
-.tips-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; cursor: pointer }
-.tips-row input { margin-top: 3px; flex: none } .tips-row small { display: block; color: var(--muted); font-size: 0.8rem }
 /* the example banner: in full on Overzicht, elsewhere a small pill */
 .demo-pill { display: none; align-self: center; margin-left: 4px; padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 700; white-space: nowrap }
 body:has(#view-overzicht[hidden]) #test-banner, body:has(#view-overzicht[hidden]) #sample-banner { display: none !important }
@@ -1801,11 +1752,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               <span>Instellingen<small>Modus, stijl, onderdelen en tabbladen</small></span>
             </button>
-            <label class="more-item more-toggle" id="simple-menu-item" hidden>
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.5h6M5 9.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <span>Simpele stand<small>Alleen het belangrijkste</small></span>
-              <input type="checkbox" id="simple-menu" class="switch" aria-label="Simpele stand">
-            </label>
             <button class="more-item" id="cards-item" role="menuitem">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 13.5l11-11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               <span>Kaarten verbergen<small id="cards-sub">Kies welke kaarten je ziet en waar</small></span>
@@ -2428,11 +2374,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <section class="card span-5" aria-labelledby="set-parts-h" data-set="parts">
         <div class="card-head"><div><h2 id="set-parts-h">Onderdelen</h2><p class="small muted">Zet uit wat je niet gebruikt. Wat je hebt ingevuld, blijft bewaard.</p></div></div>
         <div class="set-toggles">
-            <label class="more-item more-toggle" hidden>
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6.5h6M5 9.5h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <span>Simpele stand<small>Alleen Overzicht, Transacties en Planning</small></span>
-              <input type="checkbox" id="simple-on" class="switch" aria-label="Simpele stand">
-            </label>
             <label class="more-item more-toggle">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8V2.5A5.5 5.5 0 0 1 13.5 8z" fill="currentColor"/></svg>
               <span>Budget gebruiken<small>Tabblad Budget en budgetten in je overzicht</small></span>
@@ -2550,7 +2491,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="ms-rows" id="ms-rows"></div>
       <label class="ms-from">Beginnen vanaf <select id="ms-from"></select></label>
       <p class="small muted" style="margin:0">Maak je een bedrag leeg, dan stopt die post (wat al geboekt is, blijft staan). Losse uitgaven voer je in wanneer je ze doet, met Betaling toevoegen.</p>
-      <label class="ms-simple" id="ms-simple-wrap"><input type="checkbox" id="ms-simple" class="switch"><span><b>Simpele stand</b><small class="muted">Alleen Overzicht, Transacties en Planning. Later te veranderen bij Instellingen.</small></span></label>
       <p class="qa-msg err" id="ms-msg"></p>
       <div class="qa-actions"><button type="button" id="ms-later">Later invullen</button><button type="button" class="primary" id="ms-go">Klaarzetten</button></div>
     </div>
@@ -5082,11 +5022,6 @@ function renderChart(list, days) {
         w.prepend(x);
         if (!NOAI(aiMode)) more.append(gapAIBox(gaps));
       } }
-  const mv = list.filter(t => counted(t) && t.cat !== "Sparen & beleggen");
-  const topIn = mode === "spend" ? [] : mv.filter(t => t.amount > 0).sort((a, b) => b.amount - a.amount).slice(0, 2), topOut = mv.filter(t => t.amount < 0).sort((a, b) => a.amount - b.amount).slice(0, mode === "spend" ? 4 : 2);
-  const lst = (h, l) => l.length ? el("div", {}, el("h3", { className: "ff-h", textContent: h }), el("ul", { className: "ilist ff-list" }, ...l.map(t => el("li", {}, el("span", {}, payeeName(t.desc), el("span", { className: "d", textContent: fmtDate(t.date) + " · " + t.cat })), el("span", { className: "a " + (t.amount > 0 ? "in" : "out"), textContent: signed(t.amount) }))))) : null;
-  const cols = el("div", { className: "flow-lists" }); [lst("Grootste bijschrijvingen", topIn), lst(mode === "spend" ? "Grootste uitgaven" : "Grootste afschrijvingen", topOut)].forEach(c => c && cols.append(c));
-  void cols; // the biggest in and out are in the chart's dots and in Transacties: no lists repeating them
   $("flow-leg").hidden = true;
 }
 function renderInsights(list, s, label) {
@@ -7245,9 +7180,6 @@ function renderTbMonth() {
   });
   const rest = cats.slice(10).reduce((a, [, v]) => a + v, 0);
   if (rest >= 1) catRows.push(el("p", { className: "small muted", style: "margin:6px 0 0", textContent: `En nog ${fmt(rest)} in ${cats.length - 10} andere ${cats.length - 10 === 1 ? "categorie" : "categorieën"}.` }));
-  const big = list.filter(t => t.amount < 0 && counted(t) && t.cat !== "Sparen & beleggen").sort((a, b) => a.amount - b.amount).slice(0, 5);
-  const ins = list.filter(t => t.amount > 0 && counted(t)).sort((a, b) => b.amount - a.amount).slice(0, 3);
-  const tl = l => el("ul", { className: "ilist ff-list" }, ...l.map(t => el("li", {}, el("span", {}, payeeName(t.desc), el("span", { className: "d", textContent: fmtDate(t.date) + " · " + t.cat })), el("span", { className: "a " + (t.amount > 0 ? "in" : "out"), textContent: signed(t.amount) }))));
   parts.push(el("div", { className: "tm-cols one" },
     el("div", {}, el("h3", { textContent: "Waar het naartoe ging" }), ...(catRows.length ? catRows : [el("p", { className: "muted small", textContent: "Geen uitgaven in deze maand." })]))));
   const toOv = el("button", { type: "button", textContent: "Open in Overzicht" }); toOv.onclick = () => { currentMonth = m; go("overzicht"); render(); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); };
@@ -7565,6 +7497,7 @@ document.querySelectorAll("main.view").forEach(v => v.classList.toggle("cards-ok
 let hiddenCards = (() => { try { const v = localStorage.getItem(STORE + "-hidden"); return v == null ? CARDS_OFF.slice() : JSON.parse(v) || []; } catch (e) { return CARDS_OFF.slice(); } })();
 const cardKey = c => c.id || c.getAttribute("aria-labelledby") || "";
 const cardTitle = c => { const h = c.querySelector("h2"); return h ? h.textContent.replace(/^AI/, "").trim() : cardKey(c); };
+try { localStorage.removeItem(STORE + "-simple"); } catch (e) {}
 // once: the month trend moves out of the overview (it is in Terugblik too); Kaarten aanpassen brings it back
 try { if (!localStorage.getItem(STORE + "-rep-off")) { localStorage.setItem(STORE + "-rep-off", "1"); if (!hiddenCards.includes("rep-card")) { hiddenCards.push("rep-card"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
 try { if (!localStorage.getItem(STORE + "-trend-off")) { localStorage.setItem(STORE + "-trend-off", "1"); if (!hiddenCards.includes("trend-h")) { hiddenCards.push("trend-h"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
@@ -8279,10 +8212,8 @@ function renderMoreMenu() {
 var setSec = null;
 const PLANT_NAMES = { easy: "Makkelijk", normal: "Normaal", ambitious: "Ambitieus", own: "Eigen" };
 // rows: [key, icon, colour, label, value, action (opens elsewhere), switch]; a group starts with its title
-const simpleSw = { get: () => simpleOn(), set: v => { setSimple(v); showToast(simpleMsg(v)); }, sub: "Alleen Overzicht, Transacties en Planning" };
 const SET_ROWS = () => [
   ["Weergave",
-   ["simple", "🍃", "#19a273", "Simpele stand", null, null, simpleSw],
    ["skin", "🎨", "#e0568a", "Stijl", () => $("skin-name").textContent],
    ["layout", "📱", "#3b82f6", "Weergave", () => LAYOUT_NAMES[layoutPref()]],
    ["tips", "💬", "#64748b", "Uitleg tonen", null, null, { get: () => tipsOn(), set: v => setTips(v), sub: "Korte uitleg onder de titels van kaarten" }],
@@ -9263,13 +9194,11 @@ function openManualStart() {
   const now = ymNow(), sel = $("ms-from");
   sel.replaceChildren(el("option", { value: now, textContent: `deze maand (${MONTHS[+now.slice(5) - 1]})` }), el("option", { value: addMonths(now, -1), textContent: `vorige maand (${MONTHS[+addMonths(now, -1).slice(5) - 1]})` }));
   sel.closest("label").hidden = !!recs.length;
-  $("ms-simple-wrap").hidden = !!recs.length; $("ms-simple").checked = typeof extra.simple === "boolean" ? extra.simple : true;
   $("ms-msg").textContent = "";
   if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
   const first = $("ms-rows").querySelector(".ms-amt"); if (first) first.focus();
 }
 function msClose() { const d = $("ms-ask"); if (d.open) d.close(); }
-function msApplySimple() { if (!$("ms-simple-wrap").hidden && $("ms-simple").checked !== simpleOn()) setSimple($("ms-simple").checked); }
 function msStartEmpty() {
   // sample data always goes; your own statements only when you chose so
   if (isSample) { startOwn(); return null; }
@@ -9281,7 +9210,7 @@ function msStartEmpty() {
 }
 $("ms-x").onclick = () => msCancel();
 $("ms-later").onclick = () => {
-  const before = msStartEmpty(); msClose(); msApplySimple(); save(); render();
+  const before = msStartEmpty(); msClose(); save(); render();
   if (before) showToast("Je begint leeg. Vul later je vaste posten in met Inkomsten en vaste lasten.", () => { txs = before.txs; currentMonth = before.month; save(); render(); });
   else showToast("Vul je vaste posten later in met de knop Inkomsten en vaste lasten bij Gegevens.");
 };
@@ -9319,7 +9248,7 @@ $("ms-go").onclick = () => {
   });
   const stopped = recs.filter(r => stop.has(r.id)).length;
   if (!added && !changed && !stopped && !recs.length && !isSample && $("ms-data").hidden) return err("Vul minstens één bedrag in, of kies Later invullen.");
-  const before = msStartEmpty(); msApplySimple();
+  const before = msStartEmpty();
   if (stopped) extra.recurring = recs.filter(r => !stop.has(r.id));
   msClose();
   if (!added && !changed && !stopped && !before) { showToast("Er is niets veranderd."); render(); return; }
@@ -9597,14 +9526,7 @@ const TAB_KEEP = "gegevens"; // always there: this is where you add your stateme
 const AI_TAB = "assistent"; // in Handmatig there is no AI, so no assistant
 const SET_TAB = "instellingen"; // always there too: this is where you change how the app works
 const MENU_TABS = ["gegevens"]; // reached from Instellingen (Privacy en opslag) and from Toevoegen; Instellingen itself is a tab
-const SIMPLE_HIDE = ["terugblik", "inkomsten", "budget"]; // Simpele stand: only Overzicht, Transacties and Planning
-function simpleOn() { if (typeof extra.simple === "boolean") return extra.simple; try { return localStorage.getItem(STORE + "-simple") === "1"; } catch (e) { return false; } }
-function setSimple(on) {
-  extra.simple = !!on; try { localStorage.setItem(STORE + "-simple", on ? "1" : "0"); } catch (e) {}
-  if (!isSample) save();
-  applyTabs(); showView(); renderTabsMenu();
-}
-function tabHidden(v) { return v !== TAB_KEEP && v !== SET_TAB && (tabPrefs.hidden.includes(v) || (v === AI_TAB && NOAI(aiMode)) || (simpleOn() && SIMPLE_HIDE.includes(v))); }
+function tabHidden(v) { return v !== TAB_KEEP && v !== SET_TAB && (tabPrefs.hidden.includes(v) || (v === AI_TAB && NOAI(aiMode))); }
 function tabAnchors() { return [...document.querySelectorAll(".tabs a[data-view]")]; }
 function tabOrder() { const all = tabAnchors().map(a => a.dataset.view), base = ["overzicht", "terugblik", "planning", "inkomsten", "transacties", "budget", "assistent", "gegevens", "instellingen"];
   const rank = v => { const i = tabPrefs.order.indexOf(v); return i >= 0 ? i : 100 + base.indexOf(v); }; return all.slice().sort((a, b) => rank(a) - rank(b)); }
@@ -9613,10 +9535,6 @@ function applyTabs() {
   const nav = document.querySelector(".tabs"); if (!nav) return;
   const by = {}; tabAnchors().forEach(a => by[a.dataset.view] = a);
   tabOrder().forEach(v => { nav.append(by[v]); by[v].hidden = tabHidden(v) || MENU_TABS.includes(v); });
-  const so = $("simple-on"); if (so) so.checked = simpleOn();
-  document.body.classList.toggle("simple-mode", simpleOn());
-  document.querySelectorAll(".mode-switch button").forEach(b => b.setAttribute("aria-selected", String((b.dataset.simple === "1") === simpleOn())));
-  const sm = $("simple-menu"); if (sm) sm.checked = simpleOn();
   try { renderBotNav(); } catch (e) { /* still starting up */ }
   try { applyFoldable(); } catch (e) { /* still starting up */ }
 }
@@ -9634,11 +9552,11 @@ function renderTabsMenu() {
       const j = i + d; b.disabled = j < 0 || j >= order.length;
       b.onclick = e => { e.stopPropagation(); const o = order.slice(); [o[i], o[j]] = [o[j], o[i]]; tabPrefs.order = [...o, ...MENU_TABS]; saveTabs(); const again = $("tabs-menu").querySelectorAll(".tm-row")[j]; if (again) { const bb = again.querySelectorAll(".tm-mv button")[d < 0 ? 0 : 1]; if (bb && !bb.disabled) bb.focus(); } };
       mv.append(b); });
-    const keep = v === TAB_KEEP || v === SET_TAB, sw = el("input", { type: "checkbox", className: "switch", checked: !tabHidden(v), disabled: keep || (v === AI_TAB && NOAI(aiMode)) || (simpleOn() && SIMPLE_HIDE.includes(v)), "aria-label": name(v) + " tonen", title: keep ? (v === SET_TAB ? "Instellingen blijft altijd zichtbaar" : say("Gegevens blijft altijd zichtbaar: hier voeg je je afschriften toe")) : v === AI_TAB && aiMode === "manual" ? "In Handmatig is er geen AI-assistent" : simpleOn() && SIMPLE_HIDE.includes(v) ? "Staat uit in de Simpele stand" : (tabHidden(v) ? "Toon " : "Verberg ") + name(v) });
+    const keep = v === TAB_KEEP || v === SET_TAB, sw = el("input", { type: "checkbox", className: "switch", checked: !tabHidden(v), disabled: keep || (v === AI_TAB && NOAI(aiMode)), "aria-label": name(v) + " tonen", title: keep ? (v === SET_TAB ? "Instellingen blijft altijd zichtbaar" : say("Gegevens blijft altijd zichtbaar: hier voeg je je afschriften toe")) : v === AI_TAB && aiMode === "manual" ? "In Handmatig is er geen AI-assistent" : (tabHidden(v) ? "Toon " : "Verberg ") + name(v) });
     if (v === "budget") sw.checked = budgetOn && !tabPrefs.hidden.includes("budget");
     sw.onchange = () => { if (v === "budget") { if (sw.checked && tabPrefs.hidden.includes("budget")) { tabPrefs.hidden = tabPrefs.hidden.filter(x => x !== "budget"); try { localStorage.setItem(TAB_KEY, JSON.stringify(tabPrefs)); } catch (e) {} if (!isSample) { if (tabPrefs.order.length || tabPrefs.hidden.length) extra.tabs = normTabs(tabPrefs); else delete extra.tabs; } } const c = $("budget-on"); c.checked = sw.checked; c.onchange({ target: c }); return; }
       tabPrefs.hidden = sw.checked ? tabPrefs.hidden.filter(x => x !== v) : [...new Set([...tabPrefs.hidden, v])]; saveTabs(); };
-    const extraNote = simpleOn() && SIMPLE_HIDE.includes(v) ? el("small", { className: "muted", textContent: " (Simpele stand)" }) : v === "budget" ? el("small", { className: "muted tm-sub", textContent: budgetOn ? "Ook je budgetten in het overzicht" : "Uit: je budgetten blijven bewaard" }) : null;
+    const extraNote = v === "budget" ? el("small", { className: "muted tm-sub", textContent: budgetOn ? "Ook je budgetten in het overzicht" : "Uit: je budgetten blijven bewaard" }) : null;
     return el("div", { className: "tm-row" + (tabHidden(v) || (v === "budget" && !budgetOn) ? " off" : "") }, mv, el("span", { className: "tm-name" }, icon, name(v), extraNote), sw);
   });
   const reset = el("button", { type: "button", className: "quiet small", textContent: "Standaard herstellen" });
@@ -9646,11 +9564,6 @@ function renderTabsMenu() {
   m.replaceChildren(...rows, el("div", { className: "tm-foot" }, reset));
 }
 applyTabs(); renderTabsMenu();
-$("simple-on").onchange = e => { setSimple(e.target.checked); showToast(e.target.checked ? "Simpele stand aan: je ziet alleen Overzicht, Transacties en Planning. De rest blijft bewaard." : "Simpele stand uit: alle tabbladen zijn terug."); };
-$("simple-on").onclick = e => e.stopPropagation();
-const simpleMsg = on => on ? "Simpele stand aan: je ziet alleen Overzicht, Transacties en Planning. De rest blijft bewaard." : "Uitgebreide stand: alle tabbladen en kaarten zijn terug.";
-$("simple-menu").onchange = e => { setSimple(e.target.checked); showToast(simpleMsg(e.target.checked)); };
-$("simple-menu").onclick = e => e.stopPropagation();
 
 
 // ================= boot =================
