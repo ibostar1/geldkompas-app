@@ -1355,6 +1355,12 @@ details.privacy-box > summary { cursor: pointer; list-style-position: inside }
 /* year-over-year strip */
 .yoy { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: 0.84rem; color: var(--muted) }
 .yoy strong { color: var(--fg); font-weight: 600 }
+.worth-line { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 14px; padding: 12px 2px 0; border: 0; border-top: 1px dashed var(--line-strong); border-radius: 0; background: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; text-align: left }
+.worth-line:hover { background: none; color: var(--fg) }
+.worth-line b { margin-left: auto; color: var(--fg); font-family: var(--num-font); font-weight: 650; font-size: 1.08rem; font-variant-numeric: tabular-nums; white-space: nowrap }
+.worth-line b.out { color: var(--out) }
+.worth-line b.empty { color: var(--accent); font-family: inherit; font-size: 0.9rem; font-weight: 600 }
+.worth-line .wl-go { color: var(--muted); font-size: 1.15rem; line-height: 1 }
 .yoy .d { font-weight: 600; font-variant-numeric: tabular-nums }
 /* export menu + search toggle */
 .exp-menu { width: min(340px, calc(100vw - 32px)); padding: 14px; gap: 10px }
@@ -1913,6 +1919,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
           <div class="stat"><span class="label"><i style="background:var(--save)"></i>Gespaard</span><span class="v save" id="s-save">–</span><span class="s" id="s-save-s"></span></div>
         </div>
         <div class="yoy" id="yoy" hidden></div>
+        <button type="button" class="worth-line" id="h-worth"><span class="wl-l"><span aria-hidden="true">🏦</span> <span id="h-worth-l">Totaal vermogen</span></span><b id="h-worth-v">–</b><span class="wl-go" aria-hidden="true">›</span></button>
       </div>
       <div class="gauge" id="gauge"></div>
     </section>
@@ -1969,23 +1976,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="flow-more" id="flow-more"></div>
       </section>
     </div>
-
-    <section class="card" id="as-card" aria-labelledby="as-h">
-      <div class="card-head"><div><h2 id="as-h">Je vermogen nu</h2><p class="small muted xtip">Wat je hebt en wat je schuldig bent. Een schatting is genoeg en het blijft privé.</p></div><button class="quiet small" id="a-add-btn" aria-expanded="false" aria-controls="asset-form">+ Toevoegen</button></div>
-      <div class="worth" id="worth"></div>
-      <form class="asset-form" id="asset-form" hidden>
-        <input type="text" id="a-name" placeholder="Naam, bv. Spaarrekening" required maxlength="50" aria-label="Naam">
-        <select id="a-type" aria-label="Soort">
-          <option value="spaar">Spaargeld</option><option value="beleg">Beleggingen</option><option value="bezit">Bezit (huis, auto)</option><option value="schuld">Schuld of lening</option>
-        </select>
-        <input type="number" id="a-value" min="0" step="50" placeholder="Waarde (€)" required aria-label="Waarde in euro">
-        <input type="number" id="a-rate" step="0.1" placeholder="Rente %/jaar" aria-label="Rente of rendement in procent per jaar">
-        <input type="number" id="a-monthly" min="0" step="10" placeholder="Inleg p/m" aria-label="Inleg of aflossing per maand">
-        <p class="small muted" id="a-hint"></p>
-        <button class="primary" type="submit">Toevoegen</button>
-      </form>
-      <ul class="assets-list" id="assets"></ul>
-    </section>
 
     <section class="card" id="ms-card" aria-labelledby="ms-h">
       <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted xtip">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
@@ -2135,6 +2125,23 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="tbl-wrap" style="max-height:none"><table class="subs"><thead><tr><th>Betaling</th><th>Categorie</th><th class="amt">Per keer</th><th class="amt">Per jaar</th><th>Status</th><th class="cxl-h" title="Vink aan wat je wilt opzeggen">Zeg ik op</th></tr></thead><tbody id="subs-body"></tbody></table></div>
       <div class="ai-out" id="subs-out" style="margin-top:14px"></div>
       <p class="small muted ai-note" id="subs-note"></p>
+    </section>
+
+    <section class="card" id="as-card" aria-labelledby="as-h">
+      <div class="card-head"><div><h2 id="as-h">Je vermogen</h2><p class="small muted xtip">Wat je hebt en wat je schuldig bent. Een schatting is genoeg en het blijft privé.</p></div><button class="quiet small" id="a-add-btn" aria-expanded="false" aria-controls="asset-form">+ Toevoegen</button></div>
+      <div class="worth" id="worth"></div>
+      <form class="asset-form" id="asset-form" hidden>
+        <input type="text" id="a-name" placeholder="Naam, bv. Spaarrekening" required maxlength="50" aria-label="Naam">
+        <select id="a-type" aria-label="Soort">
+          <option value="spaar">Spaargeld</option><option value="beleg">Beleggingen</option><option value="bezit">Bezit (huis, auto)</option><option value="schuld">Schuld of lening</option>
+        </select>
+        <input type="number" id="a-value" min="0" step="50" placeholder="Waarde (€)" required aria-label="Waarde in euro">
+        <input type="number" id="a-rate" step="0.1" placeholder="Rente %/jaar" aria-label="Rente of rendement in procent per jaar">
+        <input type="number" id="a-monthly" min="0" step="10" placeholder="Inleg p/m" aria-label="Inleg of aflossing per maand">
+        <p class="small muted" id="a-hint"></p>
+        <button class="primary" type="submit">Toevoegen</button>
+      </form>
+      <ul class="assets-list" id="assets"></ul>
     </section>
 
     <section class="card" id="nm-card" aria-labelledby="nm-h" hidden>
@@ -5983,7 +5990,23 @@ function investSuggestions() {
     .map(s => ({ ...s, monthly: s.recent / Math.max(1, ms.length) }));
 }
 const A_ICON = { spaar: "🏦", beleg: "📈", bezit: "🏠", schuld: "💳" }, A_COL = { spaar: "var(--wealth-1b)", beleg: "var(--wealth-2b)", bezit: "var(--wealth-3b)", schuld: "var(--out)" };
+function renderWorthLine() {
+  const b = $("h-worth"); if (!b) return;
+  const w = worthNow(), v = $("h-worth-v");
+  $("h-worth-l").textContent = assets.length ? "Totaal vermogen" : "Je vermogen";
+  v.textContent = assets.length ? (w.vermogen < 0 ? "−" : "") + eur0.format(Math.abs(w.vermogen)) : "Invullen";
+  v.className = !assets.length ? "empty" : w.vermogen < 0 ? "out" : "";
+  b.setAttribute("aria-label", assets.length ? `Totaal vermogen ${money(w.vermogen)}, bekijk of pas aan in Planning` : "Vul je vermogen in, in Planning");
+  b.hidden = tabHidden("planning");
+}
+function openWorth() {
+  go("planning"); setFold("as-card", false); applyFolds();
+  setTimeout(() => { const c = $("as-card"); if (!c) return; const box = $("sp-extra-cards"); if (box && c.parentElement === box) box.prepend(c);
+    c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); if (!assets.length) { const n = $("a-name"); if (n) n.focus({ preventScroll: true }); } }, 120);
+}
+$("h-worth").onclick = openWorth;
 function renderAssets() {
+  renderWorthLine();
   const ul = $("assets"); ul.replaceChildren();
   const order = ["spaar", "beleg", "bezit", "schuld"], w = worthNow();
   // on top: what you are worth, and what it is made of
@@ -6058,17 +6081,18 @@ const money = v => (v < 0 ? "−" : "") + fmt(Math.abs(v));
 // ================= cards you rarely need fold to one line; open them with a button =================
 // folded by default while they are empty; what you choose is remembered on this device
 const FOLD_CARDS = {
+  "as-card": () => assets.length ? `Nu ${(worthNow().vermogen < 0 ? "−" : "") + eur0.format(Math.abs(worthNow().vermogen))}` : "Spaargeld, beleggingen, schulden",
   "buy-card": () => "Reken uit of een aankoop past",
   "pl-h": () => plans.length ? `${plans.length} ${plans.length === 1 ? "post" : "posten"} gepland` : "Nog niets gepland",
   "goal-h": () => goals.length ? `${goals.length} ${goals.length === 1 ? "doel" : "doelen"}` : "Nog geen spaardoel",
   "ai-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
   "subs-card": () => { try { const n = subscriptions().filter(x => !x.stopped).length; return n ? `${n} terugkerende ${n === 1 ? "betaling" : "betalingen"}` : "Terugkerende betalingen"; } catch (e) { return "Terugkerende betalingen"; } },
 };
-const FOLD_USED = { "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
+const FOLD_USED = { "as-card": () => assets.length > 0, "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
 var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-folds") || "{}") || {}; } catch (e) { return {}; } })();
 function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
 // the extras sit as buttons under Maand voor maand; tap one and its card opens right below
-const FOLD_ICON = { "buy-card": ["🛍️", "Kan ik dit kopen?"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "ai-h2": ["💸", "Andere inkomsten"], "subs-card": ["🔁", "Vaste lasten"] };
+const FOLD_ICON = { "as-card": ["🏦", "Je vermogen"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "ai-h2": ["💸", "Andere inkomsten"], "subs-card": ["🔁", "Vaste lasten"] };
 const foldCard = k => document.querySelector(`section.card#${k}`) || document.querySelector(`section.card[aria-labelledby="${k}"]`);
 function setFold(k, folded) { folds[k] = folded; try { localStorage.setItem(STORE + "-folds", JSON.stringify(folds)); } catch (e) {} }
 // Andere inkomsten: on the Inkomsten page when you use that page, otherwise under Planning › Meer functies (never twice)
