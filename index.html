@@ -410,6 +410,9 @@ a { color: var(--accent) }
 .tm-pop .tp-bud { font-size: 0.8rem; color: var(--in) } .tm-pop .tp-bud.over { color: var(--out) }
 .tm-pop .tp-go { justify-self: stretch; margin-top: 2px }
 .tile.active { outline: 2px solid var(--fg); outline-offset: -2px }
+.tm-pop.cat-det { color: var(--fg); position: static; z-index: auto; width: auto !important; margin-top: 12px; box-shadow: none; border: 1px solid var(--line); border-top: 3px solid var(--tp-color, var(--line)) }
+.tm-pop.cat-det.in { animation: catDet .22s ease-out }
+@keyframes catDet { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
 .rep-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 24px; align-items: start }
 .rep-tips { padding: 14px 16px; border-radius: 14px; background: var(--surface-2) }
 .rep-tips h3 { margin: 0 0 8px }
@@ -485,6 +488,7 @@ body.simple-mode .sp-adv { display: none }
 .sp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line) }
 /* cards you rarely need: folded to one line with a short summary */
 #sp-extra-cards > .card.folded { display: none !important }
+#view-planning > .grid:not(:has(> :not([hidden]))) { display: none }
 .sp-extra-cards { display: grid; gap: var(--gap, 18px) }
 .sp-extra-cards:not(:has(> .card:not(.folded))) { display: none }
 main.view > .grid:empty { display: none }
@@ -2451,7 +2455,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <section class="card span-12" aria-labelledby="set-layout-h" data-set="layout">
         <div class="card-head"><div><h2 id="set-layout-h">Weergave</h2><p class="small muted">Op de telefoon staan je eerste vier tabbladen onderin; de rest vind je onder Meer. Op de computer staan de tabbladen bovenaan. Deze keuze geldt alleen voor dit apparaat.</p></div></div>
         <div class="intro-modes layout-pick" id="layout-pick" role="radiogroup" aria-label="Weergave"></div>
-        <label class="tips-row"><input type="checkbox" id="tips-on"> <span><b>Uitleg tonen</b><small>Korte uitleg onder de titels van kaarten. Handig in het begin; staat standaard uit voor een rustiger scherm.</small></span></label>
       </section>
       <section class="card span-12" aria-labelledby="set-plant-h" data-set="plant">
         <div class="card-head"><div><h2 id="set-plant-h">🌱 Spaarplant</h2><p class="small muted">Bepaal zelf wanneer je plant een bloem, vlinder, bij, fonkelingen en de zon krijgt, en wat er gebeurt als je meer uitgeeft dan er binnenkomt.</p></div></div>
@@ -4759,7 +4762,7 @@ function squarify(items, x, y, w, h) {
   return out;
 }
 function renderDonut(s) {
-  const box = $("donut"), cats = $("cats"); box.replaceChildren(); cats.replaceChildren(); cats.hidden = true;
+  const box = $("donut"), cats = $("cats"); box.replaceChildren(); cats.replaceChildren(); cats.hidden = true; { const d = $("cat-det"); if (d) d.hidden = true; }
   if (!s.cats.length) { box.append(el("p", { className: "muted", textContent: "Nog geen uitgaven in deze periode." })); return; }
   box.append(el("div", { className: "cat-sum" }, el("strong", { textContent: fmt(s.exp) }), el("span", { className: "muted", textContent: `uitgegeven aan ${s.cats.length} ${s.cats.length === 1 ? "categorie" : "categorieën"}` })));
   // very small categories together, so no tile becomes a sliver
@@ -4802,8 +4805,10 @@ function openCategory(c) {
   if (c && ![...$("f-cat").options].some(o => o.value === c)) $("f-cat").append(el("option", { value: c, textContent: c }));
   $("f-cat").value = c || ""; renderTable();
 }
-function hideTilePop() { const p = $("tm-pop"); if (p) p.hidden = true; document.querySelectorAll(".tile.active").forEach(x => x.classList.remove("active")); }
-function hideTilePopSoon() { clearTimeout(popHide); popHide = setTimeout(hideTilePop, 220); }
+// on a phone (or any touch screen) the details open as a panel right under the tiles: nothing floats over the page or the bar
+function tilePopInline() { return !matchMedia("(hover: hover)").matches || (typeof layoutNow === "function" && layoutNow() === "phone"); }
+function hideTilePop() { const p = $("tm-pop"); if (p) p.hidden = true; const d = $("cat-det"); if (d) d.hidden = true; document.querySelectorAll(".tile.active").forEach(x => x.classList.remove("active")); }
+function hideTilePopSoon() { if (tilePopInline()) return; clearTimeout(popHide); popHide = setTimeout(hideTilePop, 220); }
 function showTilePop(t, tile, s) {
   let pop = $("tm-pop");
   if (!pop) {
@@ -4811,10 +4816,20 @@ function showTilePop(t, tile, s) {
     pop.onmouseenter = () => clearTimeout(popHide); pop.onmouseleave = () => hideTilePopSoon();
     pop.onclick = e => e.stopPropagation();
     document.body.append(pop);
-    document.addEventListener("click", hideTilePop); window.addEventListener("scroll", () => { if (!pop.hidden && Date.now() - popScrolling > 900 && !matchMedia("(hover: hover)").matches) hideTilePop(); }, { passive: true });
+    document.addEventListener("click", hideTilePop); window.addEventListener("scroll", () => { if (!pop.hidden && Date.now() - popScrolling > 900 && !matchMedia("(hover: hover)").matches) { pop.hidden = true; } }, { passive: true });
     document.addEventListener("keydown", e => { if (e.key === "Escape") hideTilePop(); });
   }
   clearTimeout(popHide);
+  const inline = tilePopInline();
+  let box = pop;
+  if (inline) {
+    pop.hidden = true;
+    box = $("cat-det");
+    if (!box) { box = el("div", { id: "cat-det", className: "tm-pop cat-det", role: "region", "aria-label": "Details van de categorie" }); box.onclick = e => e.stopPropagation(); }
+    if ($("donut").nextElementSibling !== box) $("donut").after(box);
+    // tap the same tile again: close
+    if (!box.hidden && tile.classList.contains("active")) { hideTilePop(); return; }
+  }
   document.querySelectorAll(".tile.active").forEach(x => x.classList.remove("active")); tile.classList.add("active");
   const cats = t.parts ? t.parts.map(([c]) => c) : [t.c];
   const rows = catTxs.filter(x => cats.includes(x.cat) && x.amount < 0 && counted(x));
@@ -4822,14 +4837,21 @@ function showTilePop(t, tile, s) {
   const top = Object.values(by).sort((a, b) => b.v - a.v).slice(0, 4);
   const bud = t.parts ? 0 : +useBudgets()[t.c] || 0;
   const color = COLORS[t.c] || "var(--c12)";
-  pop.replaceChildren(
+  box.replaceChildren(
     el("div", { className: "tp-head" }, el("span", { className: "tp-ic", textContent: CAT_ICON[t.c] || "•" }), el("div", {}, el("strong", { textContent: t.c }), el("small", { textContent: `${rows.length} ${rows.length === 1 ? "betaling" : "betalingen"} · ${pct(t.v, s.exp)}% van je uitgaven` })), el("b", { className: "tp-amt", textContent: fmt(t.v) })),
     ...(t.parts ? [el("ul", { className: "tp-list" }, ...t.parts.map(([c, v]) => el("li", {}, el("span", { textContent: `${CAT_ICON[c] || "•"} ${c}` }), el("span", { textContent: fmt(v) }))))] : []),
     ...(top.length && !t.parts ? [el("div", { className: "tp-sub", textContent: "Meeste uitgaven bij" }), el("ul", { className: "tp-list" }, ...top.map(o => el("li", {}, el("span", { textContent: o.name + (o.n > 1 ? ` (${o.n}×)` : "") }), el("span", { textContent: fmt(o.v) }))))] : []),
     ...(bud ? [el("div", { className: "tp-bud" + (t.v / (catMonths || 1) > bud ? " over" : "") }, `Budget ${fmt(bud)} per maand · ` + (t.v / (catMonths || 1) > bud ? `${fmt(t.v / (catMonths || 1) - bud)} erboven` : `nog ${fmt(bud - t.v / (catMonths || 1))}`))] : []),
     (() => { const b = el("button", { className: "primary small tp-go", textContent: "Naar transacties →" }); b.onclick = () => { hideTilePop(); openCategory(t.parts ? "" : t.c); }; return b; })());
-  pop.style.setProperty("--tp-color", color);
-  pop.hidden = false;
+  box.style.setProperty("--tp-color", color);
+  box.hidden = false;
+  if (inline) {
+    box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
+    // only if it falls below the screen (or under the bar at the bottom): bring it just into view
+    const br = box.getBoundingClientRect(), bar = document.querySelector("#botnav"), low = innerHeight - (bar && getComputedStyle(bar).display !== "none" ? bar.offsetHeight + 16 : 8);
+    if (br.bottom > low) scrollBy({ top: Math.min(br.bottom - low, br.top - 70), behavior: reduceMotion() ? "auto" : "smooth" });
+    return;
+  }
   // place it next to the tile, inside the screen
   const r = tile.getBoundingClientRect(), pw = Math.min(300, innerWidth - 24); pop.style.width = pw + "px";
   const ph = pop.offsetHeight;
@@ -5514,7 +5536,7 @@ function renderBudget() {
     running ? kpi("Verwachting eind van de maand", eur0.format(tFc), tFc > tBud * 1.02 ? "warn" : "in", tFc > tBud ? `${eur0.format(tFc - tBud)} boven je budget, als je de rest van de maand gewoon doorgaat` : `${eur0.format(tBud - tFc)} binnen je budget, als je de rest van de maand gewoon doorgaat`)
       : kpi("Boven budget", String(over), over ? "out" : "in", over ? rows.filter(r => r.state === "over").map(r => r.c).slice(0, 3).join(", ") : "geen enkele categorie"),
     avgInc > 0 ? kpi("Na je budget houd je over", eur0.format(keep), keep >= avgInc * 0.1 ? "in" : keep >= 0 ? "warn" : "out", `${Math.round(keep / avgInc * 100)}% van je inkomen (gewoonlijk ${eur0.format(avgInc)})`) : null,
-  ] : [el("p", { className: "muted", style: "margin:0", textContent: "Nog geen budget. Met Automatisch instellen krijg je meteen een budget dat past bij wat je gewoonlijk uitgeeft." })]));
+  ] : [el("p", { className: "muted", style: "margin:0", textContent: "Nog geen budget." })]));
   // what needs attention now
   const warn = rows.filter(r => r.bud && (r.state === "over" || r.state === "ahead" || (running && r.fc > r.bud * 1.05 && r.fc - r.bud > 10))).slice(0, 3);
   if (warn.length) {
@@ -6088,12 +6110,13 @@ const FOLD_CARDS = {
   "pl-h": () => plans.length ? `${plans.length} ${plans.length === 1 ? "post" : "posten"} gepland` : "Nog niets gepland",
   "goal-h": () => goals.length ? `${goals.length} ${goals.length === 1 ? "doel" : "doelen"}` : "Nog geen spaardoel",
   "nm-h": () => "Maand voor maand als lijstje",
+  "as-h": () => assets.length ? `${assets.length} ${assets.length === 1 ? "post" : "posten"} ingevuld` : "Wat je hebt en wat je schuldig bent",
 };
 const FOLD_USED = { "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
 var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-folds") || "{}") || {}; } catch (e) { return {}; } })();
 function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
 // the extras sit as buttons under Maand voor maand; tap one and its card opens right below
-const FOLD_ICON = { "oc-card": ["📊", "Hoe het uitpakte"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "ai-h2": ["💸", "Andere inkomsten"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "nm-h": ["📆", "Komende maand"] };
+const FOLD_ICON = { "oc-card": ["📊", "Hoe het uitpakte"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "ai-h2": ["💸", "Andere inkomsten"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "nm-h": ["📆", "Komende maand"], "as-h": ["🏦", "Je vermogen nu"] };
 const foldCard = k => document.querySelector(`section.card#${k}`) || document.querySelector(`section.card[aria-labelledby="${k}"]`);
 function setFold(k, folded) { folds[k] = folded; try { localStorage.setItem(STORE + "-folds", JSON.stringify(folds)); } catch (e) {} }
 function applyFolds() {
@@ -6847,8 +6870,8 @@ function renderSimplePlan(model, parts, rows) {
   };
   itemList(1).forEach(([n, k, e]) => box.append(row("➕", n, k, e, { del: e == null || base[k] != null || mine[k] != null })));
   box.append(el("div", { className: "sp-sec", textContent: "Uit" }));
-  if (manual && !one) box.append(row("🏠", "Vaste lasten", "fixed", parts.fixedTot, { fixed: true, sub: `${nFix} vaste ${nFix === 1 ? "post" : "posten"}, zoals huur en verzekeringen`, btn: editBtn("Wijzig je vaste lasten") }));
-  else box.append(row("🏠", "Vaste lasten", "fixed", one ? (mine.fixed == null ? R.fixed : bv("fixed", parts.fixedTot)) : parts.fixedTot, { sub: `${nFix} vaste ${nFix === 1 ? "post" : "posten"}, zoals huur en verzekeringen` }));
+  if (manual && !one) box.append(row("🏠", "Vaste lasten", "fixed", parts.fixedTot, { fixed: true, sub: `${nFix} vaste ${nFix === 1 ? "post" : "posten"}`, btn: editBtn("Wijzig je vaste lasten") }));
+  else box.append(row("🏠", "Vaste lasten", "fixed", one ? (mine.fixed == null ? R.fixed : bv("fixed", parts.fixedTot)) : parts.fixedTot, { sub: `${nFix} vaste ${nFix === 1 ? "post" : "posten"}` }));
   big.forEach(v => box.append(row(CAT_ICON[v.c] || "•", v.c, "cat:" + v.c, est("cat:" + v.c, v.amt))));
   if (small.length) box.append(row("🧺", "Overige kleine uitgaven", "small", est("small", smallSum), { sub: small.map(v => v.c).join(", ") }));
   itemList(-1).forEach(([n, k, e]) => box.append(row("➖", n, k, e, { del: e == null || base[k] != null || mine[k] != null })));
@@ -7249,7 +7272,7 @@ function renderTerugblik() {
   const rows = ms.map(m => { const list = txs.filter(t => monthKey(t.date) === m); return { m, list, s: stats(list) }; });
   const T = rows.reduce((a, r) => ({ inc: a.inc + r.s.inc, exp: a.exp + r.s.exp, saved: a.saved + r.s.saved, net: a.net + r.s.net }), { inc: 0, exp: 0, saved: 0, net: 0 });
   const n = rows.length;
-  $("tb-sub").textContent = `${monthLabel(ms[0])} – ${monthLabel(ms[n - 1])} · ${n} ${n === 1 ? "maand" : "maanden"}${isSample ? " · voorbeeldgegevens" : ""}`;
+  $("tb-sub").textContent = `${monthLabel(ms[0])} – ${monthLabel(ms[n - 1])} · ${n} ${n === 1 ? "maand" : "maanden"}`;
   // ---- headline numbers ----
   const kpi = (label, value, cls, sub) => el("div", { className: "tb-kpi" }, el("span", { className: "label", textContent: label }), el("strong", { className: cls || "", textContent: value }), sub ? el("small", { textContent: sub }) : null);
   $("tb-kpis").replaceChildren(
@@ -7536,13 +7559,14 @@ function pairTransfers() {
 let toastTimer = null, toastUndo = null;
 // ================= hiding cards you don't need (remembered on this device) =================
 // extra cards start hidden; you switch them on via the intro or ⋯ › Kaarten
-const CARDS_OFF = ["cal-card", "trend-h"];
+const CARDS_OFF = ["cal-card", "trend-h", "rep-card"];
 const CARD_VIEWS = ["overzicht", "terugblik", "planning", "inkomsten", "transacties", "budget"];
 document.querySelectorAll("main.view").forEach(v => v.classList.toggle("cards-ok", CARD_VIEWS.includes(v.dataset.view)));
 let hiddenCards = (() => { try { const v = localStorage.getItem(STORE + "-hidden"); return v == null ? CARDS_OFF.slice() : JSON.parse(v) || []; } catch (e) { return CARDS_OFF.slice(); } })();
 const cardKey = c => c.id || c.getAttribute("aria-labelledby") || "";
 const cardTitle = c => { const h = c.querySelector("h2"); return h ? h.textContent.replace(/^AI/, "").trim() : cardKey(c); };
 // once: the month trend moves out of the overview (it is in Terugblik too); Kaarten aanpassen brings it back
+try { if (!localStorage.getItem(STORE + "-rep-off")) { localStorage.setItem(STORE + "-rep-off", "1"); if (!hiddenCards.includes("rep-card")) { hiddenCards.push("rep-card"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
 try { if (!localStorage.getItem(STORE + "-trend-off")) { localStorage.setItem(STORE + "-trend-off", "1"); if (!hiddenCards.includes("trend-h")) { hiddenCards.push("trend-h"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
 function saveHidden() { try { localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } catch (e) {} applyHidden(); }
 function applyHidden() {
@@ -8261,6 +8285,7 @@ const SET_ROWS = () => [
    ["simple", "🍃", "#19a273", "Simpele stand", null, null, simpleSw],
    ["skin", "🎨", "#e0568a", "Stijl", () => $("skin-name").textContent],
    ["layout", "📱", "#3b82f6", "Weergave", () => LAYOUT_NAMES[layoutPref()]],
+   ["tips", "💬", "#64748b", "Uitleg tonen", null, null, { get: () => tipsOn(), set: v => setTips(v), sub: "Korte uitleg onder de titels van kaarten" }],
    ["tabs", "🗂️", "#f08a24", "Tabbladen", () => `${tabOrder().filter(v => !MENU_TABS.includes(v) && !tabHidden(v) && (v !== "budget" || budgetOn)).length} aan`],
    ["cards", "👁️", "#c0560a", "Kaarten aanpassen", null, () => { go("overzicht"); setEditCards(true); scrollTo({ top: 0, behavior: "auto" }); }],
    ["plant", "🌱", "#3aa35b", "Spaarplant", () => { try { return PLANT_NAMES[plantCfg().preset] || ""; } catch (e) { return ""; } }]],
@@ -8605,7 +8630,7 @@ function renderIncome() {
   const holM = holidayPay(), holTot = ms.reduce((a, m) => a + (holM[m] || 0), 0);
   const reg = inc.filter(t => t.cat === "Salaris" || t.cat === "Toeslagen & uitkeringen").reduce((a, t) => a + t.amount, 0) - holTot;
   const extra = inc.filter(t => ONE_OFF.includes(t.cat)).reduce((a, t) => a + t.amount, 0) + holTot;
-  $("inc-sub").textContent = `${monthLabel(ms[0])} – ${monthLabel(ms[n - 1])} · ${n} ${n === 1 ? "maand" : "maanden"}${isSample ? " · voorbeeldgegevens" : ""}`;
+  $("inc-sub").textContent = `${monthLabel(ms[0])} – ${monthLabel(ms[n - 1])} · ${n} ${n === 1 ? "maand" : "maanden"}`;
   const kpi = (label, value, cls, sub) => el("div", { className: "tb-kpi" }, el("span", { className: "label", textContent: label }), el("strong", { className: cls || "", textContent: value }), sub ? el("small", { textContent: sub }) : null);
   // the same months a year earlier, when there are any
   const prevMs = ms.map(m => addMonths(m, -12)).filter(m => all.includes(m)), prevTot = txs.filter(t => t.amount > 0 && counted(t) && prevMs.includes(monthKey(t.date))).reduce((a, t) => a + t.amount, 0);
@@ -9498,18 +9523,19 @@ $("qa-msave").onclick = () => {
 };
 // ================= folding: long cards show their title and one line until you open them =================
 // explanations: off by default, per device
-function applyTips() { let on = false; try { on = localStorage.getItem("geldkompas-v2-tips") === "1"; } catch (e) {} if (on) document.documentElement.setAttribute("data-tips", ""); else document.documentElement.removeAttribute("data-tips"); const c = document.getElementById("tips-on"); if (c) c.checked = on; }
+function tipsOn() { try { return localStorage.getItem("geldkompas-v2-tips") === "1"; } catch (e) { return false; } }
+function applyTips() { document.documentElement.toggleAttribute("data-tips", tipsOn()); }
+function setTips(v) { try { localStorage.setItem("geldkompas-v2-tips", v ? "1" : "0"); } catch (e) {} applyTips(); showToast(v ? "Uitleg staat aan" : "Uitleg staat uit"); }
 applyTips();
-document.addEventListener("change", e => { if (e.target && e.target.id === "tips-on") { try { localStorage.setItem("geldkompas-v2-tips", e.target.checked ? "1" : "0"); } catch (x) {} applyTips(); } });
-var FOLDABLE = ["tm-h", "tbh-h", "tbr-h", "as-h"];
-function foldState() { try { return JSON.parse(localStorage.getItem("geldkompas-v2-folds") || "{}") || {}; } catch (e) { return {}; } }
+var FOLDABLE = ["tm-h", "tbh-h", "tbr-h"];
+function foldState() { try { return JSON.parse(localStorage.getItem("geldkompas-v2-cardfolds") || "{}") || {}; } catch (e) { return {}; } }
 function applyFoldable() {
   const st = foldState(), ph = layoutNow() === "phone";
   FOLDABLE.forEach(id => { const h = document.getElementById(id), c = h && h.closest("section.card"); if (!c) return;
     const head = c.querySelector(":scope > .card-head"); if (!head) return;
     let b = head.querySelector(":scope > .fold-x");
     if (!b) { b = el("button", { type: "button", className: "quiet fold-x", textContent: "⌄" }); head.append(b);
-      const toggle = () => { const s2 = foldState(); s2[id] = !c.classList.contains("shut"); try { localStorage.setItem("geldkompas-v2-folds", JSON.stringify(s2)); } catch (e) {} applyFoldable(); if (!s2[id]) { try { render(); } catch (e) {} } };
+      const toggle = () => { const s2 = foldState(); s2[id] = !c.classList.contains("shut"); try { localStorage.setItem("geldkompas-v2-cardfolds", JSON.stringify(s2)); } catch (e) {} applyFoldable(); if (!s2[id]) { try { render(); } catch (e) {} } };
       b.onclick = e => { e.stopPropagation(); toggle(); };
       head.addEventListener("click", e => { if (c.classList.contains("shut") && !e.target.closest("button, a, select, input")) toggle(); }); }
     const folded = st[id] != null ? !!st[id] : ph;
