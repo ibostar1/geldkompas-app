@@ -534,6 +534,10 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 .inn-st.higher { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent) }
 .inn-foot { margin: 10px 0 4px; font-size: 0.85rem; color: var(--muted) }
 .inn-tot { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 2px; font-weight: 650 }
+.ilist.chg-list li { align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line) } .chg-list li:last-child { border-bottom: 0 }
+.chg-r { display: inline-flex; align-items: center; gap: 12px } .chg-r .a { min-width: 64px; text-align: right }
+.chg-sp { width: 72px; height: 22px; overflow: visible } .chg-sp polyline { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round } .chg-sp.in polyline { stroke: var(--in) } .chg-sp.out polyline { stroke: var(--out) }
+.tb-rec { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line) }
 .tb-sub-h { margin: 18px 0 2px; font-size: 0.95rem; padding-top: 14px; border-top: 1px solid var(--line) }
 .sp-row .sp-l { min-width: 0; overflow-wrap: anywhere }
 .sp-row .sp-l small { display: block; color: var(--muted); font-size: 0.76rem }
@@ -780,15 +784,6 @@ td.act button { padding: 3px 8px; font-size: 0.85rem }
 .tb-kpi strong { font-family: var(--num-font); font-size: 1.3rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .tb-kpi strong.save { color: var(--save) }
 .tb-kpi small { font-size: 0.78rem; color: var(--muted) }
-.tb-heat { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 12.5px }
-.tb-heat th, .tb-heat td { padding: 6px 7px; white-space: nowrap; border-radius: 6px }
-.tb-heat th { color: var(--muted); font-weight: 600; text-align: right }
-.tb-heat th.mlink { cursor: pointer } .tb-heat th.mlink:hover { color: var(--accent) }
-.tb-heat td.cat { position: sticky; left: 0; background: var(--card-bg, var(--surface)); font-weight: 600; display: flex; align-items: center; gap: 7px; max-width: 170px; overflow: hidden; text-overflow: ellipsis }
-.tb-heat td.cat .dot { width: 9px; height: 9px; border-radius: 3px; flex: none }
-.tb-heat .num { text-align: right; font-variant-numeric: tabular-nums }
-.tb-heat .avg { font-weight: 600; color: var(--muted) }
-.tb-heat tr.tot td { font-weight: 700; border-top: 1px solid var(--line) }
 /* hiding cards */
 main.view section.card.user-hidden, main.view > .grid.all-hidden { display: none !important }
 .grid:has(> .card.user-hidden) > .card:not(.user-hidden) { grid-column: 1 / -1 }
@@ -2165,16 +2160,10 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     </section>
 
     <div class="grid">
-      <section class="card span-7" aria-labelledby="tbh-h">
-        <div class="card-head"><div><h2 id="tbh-h">Uitgaven door de tijd</h2><p class="small muted xtip">Per categorie en per maand. Hoe donkerder, hoe hoger voor die categorie. Klik op een maand om die in het overzicht te openen.</p></div></div>
-        <div class="tbl-wrap" style="max-height:none"><table class="tb-heat" id="tb-heat"></table></div>
-      </section>
-      <section class="card span-5" aria-labelledby="tbr-h">
-        <div class="card-head"><div><h2 id="tbr-h">Wat opviel</h2><p class="small muted xtip">Uitschieters in deze periode, en wat er veranderde</p></div></div>
-        <ul class="ilist" id="tb-records"></ul>
-        <h3 class="tb-sub-h">Wat er veranderde</h3>
-        <p class="small muted" id="tbc-sub" style="margin:0 0 8px">De eerste helft van de periode tegenover de tweede helft, per maand</p>
-        <ul class="ilist" id="tb-changes"></ul>
+      <section class="card span-12" aria-labelledby="tbr-h">
+        <div class="card-head"><div><h2 id="tbr-h">Wat er veranderde</h2><p class="small muted xtip" id="tbc-sub"></p></div></div>
+        <ul class="ilist chg-list" id="tb-changes"></ul>
+        <p class="small muted tb-rec" id="tb-records"></p>
       </section>
     </div>
 
@@ -7173,7 +7162,7 @@ function renderTbMonth() {
   parts.push(el("div", { className: "tm-cols one" },
     el("div", {}, el("h3", { textContent: "Waar het naartoe ging" }), el("div", { className: "tm-catgrid" }, ...(catRows.length ? catRows : [el("p", { className: "muted small", textContent: "Geen uitgaven in deze maand." })])))));
   const toOv = el("button", { type: "button", className: "small", textContent: "Open in Overzicht" }); toOv.onclick = () => { currentMonth = m; go("overzicht"); render(); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); };
-  const toCal = el("button", { type: "button", className: "quiet small", textContent: "In de kalender" }); toCal.onclick = () => { calMonth = m; calDay = null; if (hiddenCards.includes("cal-card")) { hiddenCards = hiddenCards.filter(x => x !== "cal-card"); saveHidden(); } renderCalendar(); const c = $("cal-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); };
+  const toCal = el("button", { type: "button", className: "quiet small", textContent: "In de kalender" }); toCal.onclick = () => { calMonth = m; calDay = null; if (hiddenCards.includes("cal-card")) { hiddenCards = hiddenCards.filter(x => x !== "cal-card"); applyHidden(); hiddenCards.push("cal-card"); } renderCalendar(); const c = $("cal-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); };
   const toTx = el("button", { type: "button", className: "quiet small", textContent: "Transacties" }); toTx.onclick = () => { currentMonth = m; go("transacties"); render(); };
   parts.push(el("div", { className: "tm-acts" }, toOv, toCal, toTx));
   body.replaceChildren(...parts);
@@ -7189,7 +7178,7 @@ function renderTerugblik() {
   if (!opts.some(o => o[0] === tbRange)) tbRange = "12m";
   sel.value = tbRange;
   const ms = tbMonths();
-  const empty = msg => { ["tb-kpis", "tb-chart", "tb-heat", "tb-records", "tb-changes"].forEach(id => $(id).replaceChildren()); $("tb-sub").textContent = msg; };
+  const empty = msg => { ["tb-kpis", "tb-chart", "tb-records", "tb-changes"].forEach(id => $(id).replaceChildren()); $("tb-sub").textContent = msg; };
   if (!ms.length) { empty(say("Voeg een afschrift toe, dan zie je hier hoe het ging.")); return; }
   const rows = ms.map(m => { const list = txs.filter(t => monthKey(t.date) === m); return { m, list, s: stats(list) }; });
   const T = rows.reduce((a, r) => ({ inc: a.inc + r.s.inc, exp: a.exp + r.s.exp, saved: a.saved + r.s.saved, net: a.net + r.s.net }), { inc: 0, exp: 0, saved: 0, net: 0 });
@@ -7243,33 +7232,20 @@ function renderTerugblik() {
   // ---- heat map: every category per month ----
   const catTot = {}; rows.forEach(r => Object.entries(r.s.cm).forEach(([c, v]) => catTot[c] = (catTot[c] || 0) + v));
   const cats = Object.entries(catTot).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c]) => c);
-  const tbl = $("tb-heat"); tbl.replaceChildren();
-  const head = el("tr", {}, el("th", { textContent: "" }), ...rows.map(r => { const [yy, mm] = r.m.split("-"); const th = el("th", { className: "num mlink", textContent: MONTHS[+mm - 1].slice(0, 3) + " '" + yy.slice(2), title: "Open " + monthLabel(r.m) }); th.onclick = () => { currentMonth = r.m; go("overzicht"); render(); }; return th; }), el("th", { className: "num", textContent: "Gem." }));
-  const body = cats.map(c => {
-    const vals = rows.map(r => r.s.cm[c] || 0), max = Math.max(...vals) || 1;
-    const dot = el("span", { className: "dot" }); dot.style.background = COLORS[c] || "var(--c12)";
-    return el("tr", {}, el("td", { className: "cat" }, dot, c), ...vals.map(v => { const td = el("td", { className: "num", textContent: v ? eur0.format(v) : "–", title: `${c}: ${fmt(v)}` }); if (v) td.style.background = `color-mix(in srgb, var(--out) ${Math.round(8 + 42 * v / max)}%, transparent)`; return td; }),
-      el("td", { className: "num avg", textContent: eur0.format(catTot[c] / n) }));
-  });
-  const totRow = el("tr", { className: "tot" }, el("td", { textContent: "Totaal uit" }), ...rows.map(r => el("td", { className: "num", textContent: eur0.format(r.s.exp) })), el("td", { className: "num avg", textContent: eur0.format(T.exp / n) }));
-  tbl.append(el("thead", {}, head), el("tbody", {}, ...body, totRow));
-  // ---- highs and lows ----
-  const li = (t, d, a, cls) => el("li", {}, el("span", {}, t, d ? el("span", { className: "d", textContent: d }) : null), a != null ? el("span", { className: "a " + (cls || ""), textContent: a }) : null);
-  const rec = [];
-  const best = rows.reduce((a, r) => r.s.net > a.s.net ? r : a, rows[0]), worst = rows.reduce((a, r) => r.s.net < a.s.net ? r : a, rows[0]);
-  if (n > 1) { rec.push(li("Beste maand", monthLabel(best.m), signed(best.s.net), "in")); rec.push(li("Zwaarste maand", monthLabel(worst.m) + (worst.s.cats[0] ? ` · vooral ${worst.s.cats[0][0].toLowerCase()}` : ""), signed(worst.s.net), worst.s.net < 0 ? "out" : "")); }
-  const pool = rows.flatMap(r => r.list).filter(counted);
-  const bigOut = pool.filter(t => t.amount < 0 && t.cat !== "Sparen & beleggen").sort((a, b) => a.amount - b.amount)[0];
-  if (bigOut) rec.push(li(`Grootste uitgave: ${payeeName(bigOut.desc)}`, `${fmtDate(bigOut.date)} '${bigOut.date.slice(2, 4)} · ${bigOut.cat}`, fmt(-bigOut.amount), "out"));
-  const bigIn = pool.filter(t => t.amount > 0).sort((a, b) => b.amount - a.amount)[0];
-  if (bigIn) rec.push(li(`Grootste bijschrijving: ${payeeName(bigIn.desc)}`, `${fmtDate(bigIn.date)} '${bigIn.date.slice(2, 4)} · ${bigIn.cat}`, fmt(bigIn.amount), "in"));
-  if (cats[0]) rec.push(li(`Grootste post: ${cats[0]}`, `gemiddeld ${fmt(catTot[cats[0]] / n)} per maand`, fmt(catTot[cats[0]]), ""));
+  // ---- two records worth knowing, on one line ----
+  const li = (t, d, a, cls, spark) => el("li", {}, el("span", {}, t, d ? el("span", { className: "d", textContent: d }) : null), el("span", { className: "chg-r" }, spark || null, a != null ? el("span", { className: "a " + (cls || ""), textContent: a }) : null));
+  const pool = rows.flatMap(r => r.list).filter(counted), rec = [];
   let streak = 0, run = 0; rows.forEach(r => { run = r.s.net > 0 ? run + 1 : 0; streak = Math.max(streak, run); });
-  if (n > 1) rec.push(li("Langste reeks met geld over", streak ? `${streak} ${streak === 1 ? "maand" : "maanden"} op rij` : "nog geen maand met geld over", streak ? `${streak}×` : "–", streak ? "in" : ""));
-  const payees = {}; pool.filter(t => t.amount < 0 && t.cat !== "Sparen & beleggen").forEach(t => { const k = payeeKey(t.desc); if (!k) return; payees[k] = payees[k] || { name: payeeName(t.desc), n: 0, v: 0 }; payees[k].n++; payees[k].v -= t.amount; });
+  if (n > 1 && streak) rec.push(`Langste reeks met geld over: ${streak} ${streak === 1 ? "maand" : "maanden"}`);
+  const payees = {}; pool.filter(t => t.amount < 0 && t.cat !== "Sparen & beleggen").forEach(t => { const k = payeeKey(t.desc); if (!k) return; payees[k] = payees[k] || { name: payeeName(t.desc), n: 0 }; payees[k].n++; });
   const often = Object.values(payees).sort((a, b) => b.n - a.n)[0];
-  if (often && often.n > 2) rec.push(li(`Vaakst betaald: ${often.name}`, `${often.n} keer`, fmt(often.v), ""));
-  $("tb-records").replaceChildren(...rec);
+  if (often && often.n > 2) rec.push(`Vaakst betaald: ${often.name} (${often.n}×)`);
+  $("tb-records").textContent = rec.join(" · "); $("tb-records").hidden = !rec.length;
+  // a small line per change: how it went month by month
+  const spark = vals => { const W = 72, H = 22, mx = Math.max(...vals), mn = Math.min(...vals, 0), sp = mx - mn || 1, ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "chg-sp"); svg.setAttribute("aria-hidden", "true");
+    const pl = document.createElementNS(ns, "polyline"); pl.setAttribute("points", vals.map((v, i) => `${(i / Math.max(1, vals.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 2 - (v - mn) / sp * (H - 4)).toFixed(1)}`).join(" "));
+    svg.append(pl); return svg; };
   // ---- what changed: first half against second half ----
   const ch = $("tb-changes"); ch.replaceChildren();
   if (n < 2) { $("tbc-sub").textContent = "Met twee of meer maanden zie je hier wat er veranderde."; }
@@ -7278,10 +7254,10 @@ function renderTerugblik() {
     $("tbc-sub").textContent = `${A.length === 1 ? monthLabel(A[0].m) : `${monthLabel(A[0].m)} – ${monthLabel(A[A.length - 1].m)}`} tegenover ${Bh.length === 1 ? monthLabel(Bh[0].m) : `${monthLabel(Bh[0].m)} – ${monthLabel(Bh[Bh.length - 1].m)}`}, gemiddeld per maand`;
     const avg = (set, f) => set.reduce((a, r) => a + f(r.s), 0) / set.length;
     const items = [];
-    const di = avg(Bh, s => s.inc) - avg(A, s => s.inc); if (Math.abs(di) >= 20) items.push({ t: `Inkomsten ${di > 0 ? "omhoog" : "omlaag"}`, d: `van ${fmt(avg(A, s => s.inc))} naar ${fmt(avg(Bh, s => s.inc))}`, v: di, good: di > 0, w: Math.abs(di) });
-    const ds = avg(Bh, s => s.net) - avg(A, s => s.net); if (Math.abs(ds) >= 20) items.push({ t: `Je hield ${ds > 0 ? "meer" : "minder"} over`, d: `van ${signed(avg(A, s => s.net))} naar ${signed(avg(Bh, s => s.net))}`, v: ds, good: ds > 0, w: Math.abs(ds) + 1 });
-    Object.keys(catTot).forEach(c => { const a = avg(A, s => s.cm[c] || 0), b = avg(Bh, s => s.cm[c] || 0), d = b - a; if (Math.abs(d) >= 20) items.push({ t: `${c} ${d > 0 ? "steeg" : "daalde"}`, d: `van ${fmt(a)} naar ${fmt(b)}`, v: d, good: d < 0, w: Math.abs(d) }); });
-    items.sort((a, b) => b.w - a.w).slice(0, 7).forEach(o => ch.append(li(o.t, o.d, (o.v > 0 ? "+" : "−") + fmt(Math.abs(o.v)), o.good ? "in" : "out")));
+    const di = avg(Bh, s => s.inc) - avg(A, s => s.inc); if (Math.abs(di) >= 20) items.push({ t: `Inkomsten ${di > 0 ? "omhoog" : "omlaag"}`, d: `${eur0.format(avg(A, s => s.inc))} → ${eur0.format(avg(Bh, s => s.inc))}`, v: di, good: di > 0, w: Math.abs(di), f: s => s.inc });
+    const ds = avg(Bh, s => s.net) - avg(A, s => s.net); if (Math.abs(ds) >= 20) items.push({ t: `Je hield ${ds > 0 ? "meer" : "minder"} over`, d: [avg(A, s => s.net), avg(Bh, s => s.net)].map(v => (v < 0 ? "−" : "+") + eur0.format(Math.abs(v))).join(" → "), v: ds, good: ds > 0, w: Math.abs(ds) + 1, f: s => s.net });
+    Object.keys(catTot).forEach(c => { const a = avg(A, s => s.cm[c] || 0), b = avg(Bh, s => s.cm[c] || 0), d = b - a; if (Math.abs(d) >= 20) items.push({ t: `${CAT_ICON[c] || "•"} ${c} ${d > 0 ? "steeg" : "daalde"}`, d: `${eur0.format(a)} → ${eur0.format(b)} per maand`, v: d, good: d < 0, w: Math.abs(d), f: s => s.cm[c] || 0 }); });
+    items.sort((a, b) => b.w - a.w).slice(0, 5).forEach(o => { const sp = spark(rows.map(r => o.f(r.s))); sp.classList.add(o.good ? "in" : "out"); ch.append(li(o.t, o.d, (o.v > 0 ? "+" : "−") + eur0.format(Math.abs(o.v)), o.good ? "in" : "out", sp)); });
     if (!ch.children.length) ch.append(el("li", { className: "txt muted", textContent: "Weinig veranderd: je inkomsten en uitgaven zijn stabiel gebleven." }));
   }
 }
@@ -7447,6 +7423,7 @@ const cardTitle = c => { const h = c.querySelector("h2"); return h ? h.textConte
 try { localStorage.removeItem(STORE + "-simple"); } catch (e) {}
 // once: the month trend moves out of the overview (it is in Terugblik too); Kaarten aanpassen brings it back
 try { if (!localStorage.getItem(STORE + "-rep-off")) { localStorage.setItem(STORE + "-rep-off", "1"); if (!hiddenCards.includes("rep-card")) { hiddenCards.push("rep-card"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
+try { if (!localStorage.getItem(STORE + "-cal-off")) { localStorage.setItem(STORE + "-cal-off", "1"); if (!hiddenCards.includes("cal-card")) { hiddenCards.push("cal-card"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
 try { if (!localStorage.getItem(STORE + "-trend-off")) { localStorage.setItem(STORE + "-trend-off", "1"); if (!hiddenCards.includes("trend-h")) { hiddenCards.push("trend-h"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
 function saveHidden() { try { localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } catch (e) {} applyHidden(); }
 function applyHidden() {
@@ -9287,7 +9264,7 @@ function tipsOn() { try { return localStorage.getItem("geldkompas-v2-tips") === 
 function applyTips() { document.documentElement.toggleAttribute("data-tips", tipsOn()); }
 function setTips(v) { try { localStorage.setItem("geldkompas-v2-tips", v ? "1" : "0"); } catch (e) {} applyTips(); showToast(v ? "Uitleg staat aan" : "Uitleg staat uit"); }
 applyTips();
-var FOLDABLE = ["tm-h", "tbh-h", "tbr-h"];
+var FOLDABLE = ["tm-h", "tbr-h"];
 function foldState() { try { return JSON.parse(localStorage.getItem("geldkompas-v2-cardfolds") || "{}") || {}; } catch (e) { return {}; } }
 function applyFoldable() {
   const st = foldState(), ph = layoutNow() === "phone";
