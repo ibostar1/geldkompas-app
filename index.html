@@ -1669,6 +1669,7 @@ details.yp-more.yt-in-card > summary { display: none }
 .banner:has(> span > .tag:only-child) { padding-top: 8px; padding-bottom: 8px; align-items: center }
 .demo-pill { display: none; align-self: center; margin-left: 4px; padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 700; white-space: nowrap }
 body:has(#view-overzicht[hidden]) #test-banner, body:has(#view-overzicht[hidden]) #sample-banner { display: none !important }
+.sb-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end }
 body:has(#view-overzicht[hidden]):has(#test-banner:not([hidden])) .demo-pill, body:has(#view-overzicht[hidden]):has(#sample-banner:not([hidden])) .demo-pill { display: inline-block }
 /* transactions: the actions appear when you point at or tap a row */
 #tbody td.act button { opacity: 0; transition: opacity .15s }
@@ -1818,7 +1819,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <button class="primary small" id="eb-done">Klaar</button>
   </div>
   <div class="banner test-banner" id="test-banner" hidden><span><span class="tag">🧪 Voorbeeld</span></span><button id="test-off">Voorbeeld uit</button></div>
-  <div class="banner" id="sample-banner"><span><span class="tag">🧪 Voorbeeld</span></span><button class="primary" id="sample-add">Afschrift toevoegen</button></div>
+  <div class="banner" id="sample-banner"><span><span class="tag">🧪 Voorbeeld</span></span><span class="sb-btns"><button class="quiet" id="sample-empty">Leeg beginnen</button><button class="primary" id="sample-add">Afschrift toevoegen</button></span></div>
   <nav class="botnav" id="botnav" aria-label="Onderdelen"></nav><div class="fab-dim" id="fab-dim" hidden></div><div class="fab-menu" id="fab-menu" role="menu" aria-label="Toevoegen" hidden></div><button type="button" class="qa-fab" id="qa-fab" aria-label="Toevoegen" title="Toevoegen" aria-expanded="false" aria-controls="fab-menu"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <dialog class="qa" id="qa" aria-labelledby="qa-h">
     <div class="qa-head"><h2 id="qa-h">Toevoegen</h2><button type="button" class="quiet qa-x" id="qa-close" aria-label="Sluiten">✕</button></div>
@@ -4397,6 +4398,9 @@ function showView() {
 }
 window.addEventListener("hashchange", showView);
 $("add-btn").onclick = () => { if (aiMode === "manual") openQA(); else go("gegevens"); };
+// leave the example and start at zero: remembered, so a reload does not bring the example back
+$("sample-empty").onclick = () => { if (!isSample) return; try { localStorage.setItem(STORE + "-empty", "1"); } catch (e) {}
+  txs = []; isSample = false; currentMonth = "all"; if (aiModeChosen) extra.aiMode = aiMode; render(); go("overzicht"); showToast("Je begint leeg. Voeg iets toe met de + onderin."); };
 $("sample-add").onclick = () => { if (aiMode === "manual") openQA(); else go("gegevens"); };
 // waterfall: what came in, step by step down to what is left
 function renderWaterfall(steps, sub, note) {
@@ -5006,7 +5010,10 @@ function renderChart(list, days) {
 }
 function renderInsights(list, s, label) {
   // the summary sentence now lives in the result card at the top
-  if (!list.length) { $("h-sub").textContent = txs.length && isMonth(currentMonth) ? `${monthLabel(currentMonth).replace(/^./, c => c.toUpperCase())} is net begonnen: alle categorieën staan nog op nul. ` + say("Zodra je een afschrift met deze maand toevoegt, vult alles zich vanzelf.") : say("Voeg een afschrift toe om je overzicht te zien."); return; }
+  if (!list.length) { $("h-sub").textContent = txs.length && isMonth(currentMonth) ? `${monthLabel(currentMonth).replace(/^./, c => c.toUpperCase())} is net begonnen: alle categorieën staan nog op nul. ` + say("Zodra je een afschrift met deze maand toevoegt, vult alles zich vanzelf.") : say("Voeg een afschrift toe om je overzicht te zien.");
+    if (!txs.length && !isSample) { const b = el("button", { type: "button", className: "quiet small", style: "margin-top:8px;display:block", textContent: "Voorbeeld bekijken" });
+      b.onclick = () => { try { localStorage.removeItem(STORE + "-empty"); } catch (e) {} txs = sampleData(); isSample = true; currentMonth = "all"; render(); go("overzicht"); }; $("h-sub").append(" ", b); }
+    return; }
   const rate = s.inc ? Math.max(0, s.net) / s.inc : 0;
   const top = s.cats.slice(0, 3).map(([c]) => c.toLowerCase());
   $("h-sub").textContent = ""; // the numbers say it
@@ -9400,7 +9407,9 @@ showView();
     }
   }
   if (!ok && testMode) { txs = testData(); isSample = false; ok = true; save(); }
-  if (!ok) { txs = sampleData(); isSample = true; }
+  let startEmpty = false; try { startEmpty = localStorage.getItem(STORE + "-empty") === "1"; } catch (e) {}
+  if (!ok && startEmpty) { txs = []; isSample = false; }
+  else if (!ok) { txs = sampleData(); isSample = true; }
   if (ok) { const ms = dataMonths(); currentMonth = ms[ms.length - 1] || "all"; }
   render();
   // first visit: no data of your own (also not in the Claude account) and the introduction not seen before
