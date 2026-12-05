@@ -1337,6 +1337,11 @@ details.privacy-box > summary { cursor: pointer; list-style-position: inside }
 .fc-rows div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 6px }
 .fc-rows span:last-child { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap }
 table.subs td { vertical-align: middle }
+.lm-table tr.lm-row { cursor: pointer } .lm-table tr.lm-row:hover td { background: var(--surface-2) }
+.lm-table { min-width: 0 !important; table-layout: fixed } .lm-table td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 22% }
+#lm-card .tbl-wrap { overflow-x: visible }
+@media (max-width: 560px) { .lm-table { font-size: 0.8rem } .lm-table th, .lm-table td { padding: 7px 4px } .lm-table th { font-size: 0.62rem } .lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 21% } }
 table.subs tr.subs-more td { text-align: center; padding-top: 10px; border-bottom: 0 }
 @media (max-width: 560px) { table.subs th:nth-child(2), table.subs td:nth-child(2), table.subs th:nth-child(4), table.subs td:nth-child(4), table.subs th:nth-child(5), table.subs td:nth-child(5) { display: none } table.subs tr.subs-more td { display: table-cell } }
 .badge-up { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--out); background: var(--out-soft); border-radius: 99px; padding: 1px 8px }
@@ -1932,7 +1937,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <section class="card" id="subs-card" aria-labelledby="subs-h">
       <div class="card-head">
         <div><h2 id="subs-h">Vaste lasten &amp; abonnementen</h2><p class="small muted" id="subs-sub">Terugkerende betalingen uit je historie, met wat ze per jaar kosten</p></div>
-        <div class="row"><button class="ai-btn" id="subs-ai"><span class="ai-mark">AI</span>Advies</button></div>
+        
       </div>
       <div class="subs-hunt" id="subs-hunt"></div>
       <div class="tbl-wrap" style="max-height:none"><table class="subs"><thead><tr><th>Betaling</th><th>Categorie</th><th class="amt">Per keer</th><th class="amt">Per jaar</th><th>Status</th><th class="cxl-h" title="Vink aan wat je wilt opzeggen">Zeg ik op</th></tr></thead><tbody id="subs-body"></tbody></table></div>
@@ -1961,7 +1966,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <section class="card" id="check-panel" aria-labelledby="chk-h">
       <div class="card-head">
         <div><h2 id="chk-h" data-manual="Indeling">Indeling en controle</h2><p class="small muted" data-manual="Je kiest de categorie zelf bij het invoeren. Klopt er een niet, verander hem dan hierboven in de lijst.">De AI controleert na elke import de indeling. Verbeteringen zie je hier en kun je ongedaan maken.</p></div>
-        <div class="row"><button class="ai-btn" id="chk-go">AI-controle opnieuw</button><button id="chk-stop" hidden>Stop</button></div>
+        
       </div>
       <div class="ai-strip" id="ai-strip"></div>
       <div class="sort-box" id="sort-box" hidden></div>
@@ -1988,7 +1993,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
           <h2 id="bud-h">Budget</h2>
           <p class="small muted" id="bud-sub">Hoeveel je per categorie kunt uitgeven, en hoe je ervoor staat.</p>
         </div>
-        <div class="row"><button class="primary" id="bud-auto">Automatisch instellen</button><button class="ai-btn" id="bud-ai"><span class="ai-mark">AI</span>Voorstel</button><button class="quiet" id="bud-clear">Wissen</button></div>
+        <div class="row"><button class="primary" id="bud-auto">Automatisch instellen</button><button class="quiet" id="bud-clear">Wissen</button></div>
       </div>
       <div class="bud-sum" id="bud-sum"></div>
       <div class="bud-alert" id="bud-alert" role="status" hidden></div>
@@ -2036,6 +2041,14 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="card-head"><div><h2 id="sp-h">Maand voor maand</h2><p class="small muted xtip" id="sp-sub">Klopt een bedrag niet? Tik erop en vul in wat jij verwacht. Je planning rekent meteen mee.</p></div></div>
       <div id="sp-body"></div>
     </section>
+    <section class="card" id="lm-card" aria-labelledby="lm-h">
+      <div class="card-head">
+        <div><h2 id="lm-h">Vorige maand</h2><p class="small muted" id="lm-sub"></p></div>
+        <button type="button" class="quiet small" id="lm-edit">Aanpassen</button>
+      </div>
+      <div id="lm-body"></div>
+    </section>
+
     <section class="card" id="oc-card" aria-labelledby="oc-h">
       <div class="card-head">
         <div><h2 id="oc-h">Hoe het uitpakte</h2><p class="small muted" id="oc-sub">Wat je planning verwachtte, naast wat er echt gebeurde</p></div>
@@ -5275,20 +5288,6 @@ function undoCorrection(c) {
   else { t.amount = c.before.amount; t.cat = c.before.cat; if ("unsure" in c.before) { if (c.before.unsure) t.unsure = c.before.unsure; else delete t.unsure; } }
   corrections = corrections.filter(x => x !== c); save(); render();
 }
-$("chk-go").onclick = async () => {
-  if (!sample) return;
-  const list = visible(); if (!list.length) return;
-  $("chk-go").disabled = true; $("chk-stop").hidden = false; $("chk-note").textContent = "";
-  chkCtl = new AbortController();
-  try {
-    const found = await aiCheckList(list, (i, n) => $("review").replaceChildren(thinking(n > 1 ? `De AI controleert deel ${i + 1} van ${n}…` : "De AI controleert alle regels…")), chkCtl.signal);
-    const n = applyCorrections(found, list);
-    $("chk-note").textContent = n ? "" : "De AI vond geen fouten.";
-  } catch (e) {
-    const m = aiErr(e); renderReview(); if (m) $("chk-note").textContent = m;
-  } finally { $("chk-go").disabled = !sample; $("chk-stop").hidden = true; chkCtl = null; }
-};
-$("chk-stop").onclick = () => chkCtl && chkCtl.abort();
 function renderReview() {
   const box = $("review"); if (!box) return;
   box.replaceChildren();
@@ -5475,15 +5474,6 @@ $("bud-auto").onclick = () => {
   if (Object.keys(before.b).length) showToast("Budget hersteld naar wat je gewoonlijk uitgeeft.", () => { budgets = before.b; budgetWhy = before.w; budgetAuto = false; saveBudget(); renderBudget(); renderCategories(); });
 };
 $("bud-follow").onchange = e => { budgetAuto = e.target.checked; if (budgetAuto) applyAutoBudgets(); saveBudget(); renderBudget(); renderCategories(); };
-$("bud-ai").onclick = async () => {
-  if (!sample || !txs.length) return;
-  const btn = $("bud-ai"); btn.disabled = true; $("bud-note").textContent = "De AI maakt een budgetvoorstel…";
-  try {
-    const n = await budgetAI();
-    $("bud-note").textContent = n ? `De AI stelde voor ${n} categorieën een budget voor. Pas de bedragen gerust aan.` : "De AI gaf geen bruikbaar voorstel. Probeer het opnieuw.";
-  } catch (e) { const m = aiErr(e); if (m != null) $("bud-note").textContent = m; }
-  finally { btn.disabled = !sample; }
-};
 async function budgetAI() {
   const months = [...new Set(txs.map(t => monthKey(t.date)))].sort();
   const per = months.map(m => { const st = stats(txs.filter(t => monthKey(t.date) === m)); return `${monthLabel(m)}: inkomsten ${st.inc.toFixed(0)}, sparen ${st.saved.toFixed(0)}, ` + st.cats.map(([c, v]) => `${c} ${v.toFixed(0)}`).join(", "); }).join("\n");
@@ -6468,6 +6458,7 @@ function renderPlanning() {
   rows.push(row("Op je rekening (eind maand)", money(r.spaar), "sub"));
   $("nm-rows").replaceChildren(...rows);
   recordPlanSnaps(end, scnParts(model, active ? scenario : normScenario()));
+  try { renderLastMonth(scnParts(model, normScenario())); } catch (e) { console.error(e); }
   renderOutcome();
   const worst = end.reduce((a, x) => x.net < a.net ? x : a, end[0]);
   const parts = active ? ["Met je wat-als-keuzes."] : [];
@@ -6550,6 +6541,39 @@ function renderOutcome() {
   }
 }
 $("oc-month").onchange = e => { ocMonth = e.target.value; renderOutcome(); };
+// ---------- Vorige maand: per post what you expected, what it really was, and the difference ----------
+function lastMonthKey() {
+  const prev = addMonths(ymNow(), -1), have = [...new Set(txs.map(t => monthKey(t.date)))].filter(m => m < ymNow()).sort();
+  return have.includes(prev) ? prev : have[have.length - 1] || null;
+}
+function renderLastMonth(parts) {
+  const card = $("lm-card"), body = $("lm-body"); if (!card) return; body.replaceChildren();
+  const m = lastMonthKey();
+  $("lm-edit").hidden = !m || isSample;
+  if (!m) { $("lm-sub").textContent = ""; body.append(el("p", { className: "muted", style: "margin:0", textContent: "Nog niets ingevoerd voor vorige maand." })); return; }
+  const s = stats(txs.filter(t => monthKey(t.date) === m)), snap = planSnaps[m];
+  // expected: what the planning said beforehand, or else what a usual month looks like
+  const exp = {};
+  if (snap && snap.cats) Object.assign(exp, snap.cats);
+  else if (parts) { parts.fixed.filter(f => !f.off).forEach(f => exp[f.cat] = (exp[f.cat] || 0) + f.amt); parts.variable.forEach(v => exp[v.c] = (exp[v.c] || 0) + v.amt); }
+  const expInc = snap ? snap.inc : parts ? parts.inc : 0;
+  $("lm-sub").textContent = monthLabel(m) + " · " + (snap ? "tegenover je planning" : "tegenover een gewone maand");
+  const cell = (v, cls) => el("td", { className: "num" + (cls ? " " + cls : ""), textContent: v == null ? "–" : eur0.format(Math.round(v)) });
+  const dcell = (d, more) => Math.abs(d) < 5 ? el("td", { className: "num muted", textContent: "–" }) : el("td", { className: "num " + ((d > 0) === more ? "in" : "out"), textContent: (d > 0 ? "+" : "−") + eur0.format(Math.round(Math.abs(d))) });
+  const rows = [];
+  rows.push(el("tr", { className: "lm-in" }, el("td", { textContent: "💼 Inkomsten" }), cell(expInc), cell(s.inc), dcell(s.inc - expInc, true)));
+  const cats = [...new Set([...Object.keys(exp), ...Object.keys(s.cm)])].filter(c => c !== "Sparen & beleggen" && ((exp[c] || 0) >= 1 || (s.cm[c] || 0) >= 1))
+    .sort((a, b) => Math.max(s.cm[b] || 0, exp[b] || 0) - Math.max(s.cm[a] || 0, exp[a] || 0));
+  cats.forEach(c => { const tr = el("tr", { className: "lm-row", title: "Bekijk de betalingen" }, el("td", { textContent: `${CAT_ICON[c] || "•"} ${c}` }), cell(exp[c] || 0), cell(s.cm[c] || 0), dcell((s.cm[c] || 0) - (exp[c] || 0), false));
+    tr.onclick = () => { currentMonth = m; $("q-all").checked = false; go("transacties"); if (![...$("f-cat").options].some(o => o.value === c)) $("f-cat").append(el("option", { value: c, textContent: c })); $("f-cat").value = c; render(); };
+    rows.push(tr); });
+  const expOut = Object.values(exp).reduce((a, v) => a + v, 0) - (exp["Sparen & beleggen"] || 0), expNet = snap ? snap.net : expInc - expOut;
+  rows.push(el("tr", { className: "tot" }, el("td", { textContent: "Over" }), cell(expNet), cell(s.net), dcell(s.net - expNet, true)));
+  body.append(el("div", { className: "tbl-wrap", style: "max-height:none" }, el("table", { className: "oc-table lm-table" },
+    el("thead", {}, el("tr", {}, el("th", { textContent: "" }), el("th", { className: "num", textContent: "Verwacht" }), el("th", { className: "num", textContent: "Werkelijk" }), el("th", { className: "num", textContent: "Verschil" }))),
+    el("tbody", {}, ...rows))));
+}
+$("lm-edit").onclick = () => { const m = lastMonthKey(); openQA("qa-month"); if (m && [...$("qa-m").options].some(o => o.value === m)) { $("qa-m").value = m; $("qa-m").dispatchEvent(new Event("change")); } };
 // the year as a spreadsheet: every row of money that comes in and goes out, then savings, investments and net worth
 function renderYearTable(model, rows, parts) {
   const t = $("vm-table"); t.replaceChildren();
@@ -7634,34 +7658,9 @@ function renderSubs() {
   if (gone.length) hunt.append(el("div", { className: "hunt ok" }, el("span", { className: "h-ic", "aria-hidden": "true", textContent: "🏆" }), el("span", {}, `Opgezegd en niet meer betaald: ${gone.map(s => s.name).join(", ")}. Dat scheelt je `, el("strong", { textContent: `${eur0.format(gone.reduce((a, s) => a + s.year, 0))} per jaar` }), ".")));
   if (ups.length) hunt.append(el("div", { className: "hunt warn" }, el("span", { className: "h-ic", "aria-hidden": "true", textContent: "📈" }), el("span", {}, "Duurder geworden: " + ups.map(s => `${s.name} (+${fmt(s.change)} per keer, ${eur0.format(s.change * 12)} per jaar)`).join(", ") + ". Bekijk of je kunt overstappen of onderhandelen.")));
   if (!todo.length && !gone.length) hunt.append(el("p", { className: "small muted xtip", style: "margin:0", textContent: "Vink bij “Zeg ik op” aan wat je wilt opzeggen. Geldkompas telt uit wat je bespaart en ziet vanzelf wanneer het gelukt is." }));
-  if (subAdvice && subAdvice.text && !subCtl) renderMarkdown($("subs-out"), subAdvice.text);
-  else if (!subCtl) $("subs-out").replaceChildren();
+  $("subs-out").replaceChildren(); // no AI advice here any more
 }
 let subCtl = null;
-$("subs-ai").onclick = async () => {
-  if (!sample) return;
-  const subs = subscriptions(); if (!subs.length) return;
-  const out = $("subs-out"); out.replaceChildren(thinking("De AI bekijkt je abonnementen…"));
-  $("subs-ai").disabled = true; $("subs-note").textContent = "";
-  subCtl = new AbortController();
-  try {
-    const { text } = await sample(`Je bent een nuchtere budgetcoach. Bekijk de terugkerende betalingen hieronder en geef kort advies.
-${RULES_NL}
-Gebruik deze kopjes (regels die beginnen met "## "):
-## In het kort
-(1-2 zinnen: totaal per jaar en hoe zwaar dat weegt)
-## Opvallend
-(punten met "- ": prijsstijgingen, dubbele diensten die hetzelfde doen, betalingen die gestopt lijken)
-## Wat je kunt doen
-(3-5 concrete punten met "- " en de besparing per jaar)
-
-BETALINGEN (naam | categorie | laatste bedrag | vorig bedrag | maanden gezien | status):
-${subs.map(s => `${anonymizeQuiet(s.name)} | ${s.cat} | ${s.cur.toFixed(2)}${s.per > 1 ? ` (${PER_NAME[s.per]})` : ""} | ${s.prev != null ? s.prev.toFixed(2) : "-"} | ${s.months} | ${s.stopped ? "niet meer gezien sinds " + s.lastMonth : s.change > 0 ? "duurder" : "actief"}`).join("\n")}
-Inkomsten per maand gemiddeld: ${(txs.filter(t => t.amount > 0 && counted(t)).reduce((a, t) => a + t.amount, 0) / Math.max(1, new Set(txs.map(t => monthKey(t.date))).size)).toFixed(0)} EUR`, { signal: subCtl.signal, onText: ({ text }) => renderMarkdown(out, text) });
-    subAdvice = { text, at: new Date().toISOString() }; save();
-  } catch (e) { if (e && e.text) renderMarkdown(out, e.text); else out.replaceChildren(); const m = aiErr(e); if (m) $("subs-note").textContent = m; }
-  finally { subCtl = null; $("subs-ai").disabled = !sample; }
-};
 
 // ================= 3. savings goals =================
 const ymNow = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
