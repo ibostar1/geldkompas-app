@@ -567,6 +567,28 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 /* ---------- overview: hero ---------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: center; padding: 26px 28px }
 @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); padding: 22px } }
+/* phone: the plant sits beside the amount instead of under it, the round + replaces the add button at the top, a slim example bar */
+.intro-install { margin-top: 6px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent); font: inherit; font-weight: 600; cursor: pointer }
+@media (max-width: 560px) {
+  #add-btn { display: none }
+  .banner { padding: 6px; border-style: solid; border-color: var(--line); flex-wrap: nowrap; gap: 6px }
+  .banner > span:first-child { display: none }
+  #test-banner { padding: 0; border: 0; background: none; box-shadow: none }
+  .banner > button, .banner .sb-btns { flex: 1 } .banner .sb-btns { flex-wrap: nowrap; gap: 6px } .banner .sb-btns button { flex: 1 }
+  .banner button { padding: 8px 10px; font-size: 0.84rem; min-height: 0; white-space: nowrap }
+  body:has(#test-banner:not([hidden])) .demo-pill, body:has(#sample-banner:not([hidden])) .demo-pill { display: inline-block }
+  .demo-pill .dp-t { display: inline !important }
+  .card.hero { grid-template-columns: minmax(0, 1fr) 108px; grid-template-rows: auto auto 1fr; column-gap: 6px; row-gap: 0; padding: 16px 16px 18px; align-items: end }
+  .hero > div:first-child { display: contents }
+  .hero > div:first-child > * { grid-column: 1 / -1 }
+  .hero .period-slot { margin-bottom: 10px }
+  .hero > div:first-child > #h-label { grid-column: 1; grid-row: 2; align-self: end }
+  .hero > div:first-child > #h-net { grid-column: 1; grid-row: 3; align-self: center; font-size: clamp(1.6rem, 8.4vw, 2.35rem); white-space: nowrap; margin: 2px 0 8px }
+  .hero #gauge { grid-column: 2; grid-row: 2 / span 2; align-self: end; gap: 2px; margin-bottom: 6px }
+  .hero #gauge svg { width: 108px }
+  .hero #gauge .safe-chips { display: none }
+  .hero .stats { margin-top: 12px }
+}
 .hero .big { font-family: var(--display); font-size: clamp(2.3rem, 6vw, 3.4rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; margin: 6px 0 8px }
 .hero .sub { color: var(--muted); max-width: 62ch }
 .flowbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface-2); gap: 3px; margin-top: 20px }
@@ -1887,7 +1909,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 
     <div class="grid" id="sig-row">
       <section class="card span-12" id="sig-card" aria-labelledby="sig-h">
-        <div class="card-head"><div><h2 id="sig-h">Signalen</h2><p class="small muted" id="sig-sub">Wat afwijkt van je gewone patroon</p></div></div>
+        <div class="card-head"><div><h2 id="sig-h">Signalen</h2><p class="small muted xtip" id="sig-sub">Wat afwijkt van je gewone patroon</p></div></div>
         <ul class="signals" id="signals"></ul>
       </section>
     </div>
@@ -2554,6 +2576,8 @@ function guessCat(desc, amount) {
 const eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 const eur0 = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const fmt = n => eur.format(n);
+// the three hero tiles on a small phone: whole euros, so the amounts fit
+const statFmt = n => window.matchMedia && matchMedia("(max-width: 400px)").matches ? eur0.format(n) : eur.format(n);
 const signed = n => n < 0 ? "−" + fmt(-n) : (n > 0 ? "+" : "") + fmt(n);
 const MON3 = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const MONTHS = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
@@ -4082,9 +4106,9 @@ function render() {
   const tot = Math.max(s.inc, s.exp + s.saved) || 1;
   [[s.exp, "var(--out)", "Uitgaven"], [s.saved, "var(--save)", "Gespaard of belegd"], [Math.max(0, s.free), "var(--in)", "Vrij over"]].forEach(([v, c, n], i) => { if (v > 0) { const sp = el("span", { title: `${n}: ${fmt(v)}` }); sp.style.width = (v / tot * 100) + "%"; sp.style.background = c; if (animateNow) { sp.className = "growx"; sp.style.animationDelay = (0.15 + i * 0.12) + "s"; } fb.append(sp); } });
   const nIn = list.filter(t => t.amount > 0 && counted(t)).length, nOut = list.filter(t => t.amount < 0 && counted(t)).length;
-  countTo($("s-in"), s.inc, fmt); $("s-in-s").textContent = `${nIn} ${nIn === 1 ? "bijschrijving" : "bijschrijvingen"}`;
-  countTo($("s-out"), s.exp, fmt); $("s-out-s").textContent = days ? `gemiddeld ${fmt(s.exp / days)} per dag` : `${nOut} ${nOut === 1 ? "afschrijving" : "afschrijvingen"}`;
-  countTo($("s-save"), s.saved, fmt); $("s-save-s").textContent = s.inc ? `${pct(s.saved, s.inc)}% van je inkomen` : "–";
+  countTo($("s-in"), s.inc, statFmt); $("s-in-s").textContent = `${nIn} ${nIn === 1 ? "bijschrijving" : "bijschrijvingen"}`;
+  countTo($("s-out"), s.exp, statFmt); $("s-out-s").textContent = days ? `gemiddeld ${fmt(s.exp / days)} per dag` : `${nOut} ${nOut === 1 ? "afschrijving" : "afschrijvingen"}`;
+  countTo($("s-save"), s.saved, statFmt); $("s-save-s").textContent = s.inc ? `${pct(s.saved, s.inc)}% van je inkomen` : "–";
   renderGauge(s);
   { const fixedC = s.cats.filter(([c]) => FIXEDISH.includes(c)), varC = s.cats.filter(([c]) => !FIXEDISH.includes(c));
     renderWaterfall(waterfallSteps(s.inc, fixedC, varC, s.saved), `${label} · van wat er binnenkwam naar wat er overbleef`,
@@ -4137,9 +4161,9 @@ function renderFuture() {
   const fb = $("flowbar"); fb.replaceChildren();
   const tot = Math.max(inc, exp + saved) || 1;
   [[exp, "var(--out)", "Uitgaven"], [saved, "var(--save)", "Gespaard of belegd"], [Math.max(0, r.net - saved), "var(--in)", "Vrij over"]].forEach(([v, c, n]) => { if (v > 0) { const sp = el("span", { title: `${n}: ${fmt(v)}` }); sp.style.width = (v / tot * 100) + "%"; sp.style.background = c; sp.style.opacity = 0.8; fb.append(sp); } });
-  countTo($("s-in"), inc, fmt); $("s-in-s").textContent = r.alt + r.interest >= 1 ? `waarvan ${fmt(r.alt + r.interest)} andere inkomsten` : "verwacht";
-  countTo($("s-out"), exp, fmt); $("s-out-s").textContent = `vast ${fmt(r.fixed)} · dagelijks ${fmt(r.vari)}`;
-  countTo($("s-save"), saved, fmt); $("s-save-s").textContent = "zoals gewoonlijk";
+  countTo($("s-in"), inc, statFmt); $("s-in-s").textContent = r.alt + r.interest >= 1 ? `waarvan ${fmt(r.alt + r.interest)} andere inkomsten` : "verwacht";
+  countTo($("s-out"), exp, statFmt); $("s-out-s").textContent = `vast ${fmt(r.fixed)} · dagelijks ${fmt(r.vari)}`;
+  countTo($("s-save"), saved, statFmt); $("s-save-s").textContent = "zoals gewoonlijk";
   renderGauge({ inc, exp, saved, net: r.net });
   { const fixedC = {}; p.fixed.filter(f => !f.off).forEach(f => fixedC[f.cat] = (fixedC[f.cat] || 0) + f.amt);
     const vt = p.variable.reduce((a, v) => a + v.amt, 0) || 1, varC = p.variable.map(v => [v.c, v.amt / vt * r.vari]);
@@ -5186,12 +5210,19 @@ if (GK_APP) (function () {
     btn.hidden = false; refresh(); return;
   }
   let ev = null;
+  const android = /Android/.test(navigator.userAgent), samsung = /SamsungBrowser/.test(navigator.userAgent);
   if (sub) sub.textContent = "Eigen venster en icoon, werkt ook offline";
+  btn.hidden = false; // always offered: without the browser's own prompt it explains the steps
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; btn.hidden = false; refresh(); });
   window.addEventListener("appinstalled", () => { ev = null; btn.hidden = true; refresh(); showToast("Geldkompas is geïnstalleerd. Je vindt het tussen je apps."); });
   btn.onclick = async () => {
     try { closeMore(); } catch (e) {}
-    if (!ev) { showToast("Installeren kan via het menu van je browser: kies App installeren of Toevoegen aan startscherm."); return; }
+    if (!ev) {
+      showToast(samsung ? "Tik op ☰ onderin, kies Pagina toevoegen aan en dan Startscherm."
+        : android ? "Tik op ⋮ rechtsboven in Chrome en kies App installeren (of Toevoegen aan startscherm)."
+        : "Klik op het installeer-icoon rechts in de adresbalk, of kies in het menu van je browser App installeren.");
+      return;
+    }
     const e = ev; ev = null; e.prompt();
     try { const c = await e.userChoice; if (c.outcome === "accepted") btn.hidden = true; } catch (x) {}
     refresh();
@@ -7853,7 +7884,8 @@ const INTRO = [
   { t: "Telefoon of computer?", pick: true, body: () => [el("p", { className: "muted", textContent: "Later te veranderen bij Instellingen." }),
     el("div", { className: "intro-modes", role: "radiogroup", "aria-label": "Weergave" }, ...layoutButtons(() => showIntro(introAt), false))] },
   { t: "Klaar", last: true, body: () => [el("p", { textContent: (isSample ? "Je ziet nu voorbeeldgegevens om rond te kijken. " : "") + (aiMode === "manual" ? "Voeg iets toe met de ronde + onderin." : "Voeg je afschrift toe wanneer je wilt.") }),
-    el("p", { className: "muted", textContent: "Alles aanpassen doe je bij Instellingen." + (GK_APP ? " Maak daar af en toe een back-up, zodat je niets kwijtraakt." : "") })] },
+    el("p", { className: "muted", textContent: "Alles aanpassen doe je bij Instellingen." + (GK_APP ? " Maak daar af en toe een back-up, zodat je niets kwijtraakt." : "") }),
+    ...(GK_APP && installable() ? [el("button", { type: "button", className: "intro-install", textContent: "⬇️ Installeer als app", onclick: () => $("install").click() })] : [])] },
 ];
 let introAt = 0, introReturn = null;
 function showIntro(i = 0) {
