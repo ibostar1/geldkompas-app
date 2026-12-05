@@ -4064,7 +4064,9 @@ function render() {
   const months = dataMonths().reverse();
   const years = [...new Set(months.map(m => m.slice(0, 4)))];
   const fut = futureMonths();
-  const valid = new Set([...months, ...fut, ...years.filter(y => months.filter(m => m.startsWith(y)).length > 1), ...(years.length > 1 ? ["all"] : [])]);
+  // the overview and the budget are about one month; longer stretches live in Terugblik
+  const monthOnly = lastView === "overzicht" || lastView === "budget"; lastRenderOK = true;
+  const valid = new Set([...months, ...fut, ...(monthOnly ? [] : [...years.filter(y => months.filter(m => m.startsWith(y)).length > 1), ...(years.length > 1 ? ["all"] : [])])]);
   if (!valid.has(currentMonth)) currentMonth = months[0] || "all";
   const ms = $("month"); ms.replaceChildren();
   if (fut.length) { const og = el("optgroup", { label: "Verwachting" }); fut.slice().reverse().forEach(k => og.append(el("option", { value: k, textContent: monthLabel(k) + " (verwachting)" }))); ms.append(og); }
@@ -4396,7 +4398,7 @@ $("imp-file").onchange = async e => {
 // ---------- views (tabs) ----------
 const VIEWS = ["overzicht", "terugblik", "planning", "inkomsten", "transacties", "budget", "assistent", "gegevens", "instellingen"];
 function go(v) { if (location.hash !== "#" + v) location.hash = v; else showView(); }
-let lastView = null;
+let lastView = null, periodMonthOnly = null, lastRenderOK = false;
 function showView() {
   let v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overzicht";
   if (v === "budget" && !budgetOn) v = "overzicht";
@@ -4416,6 +4418,8 @@ function showView() {
     if ((v === "overzicht" || v === "planning" || v === "terugblik") && lastView !== null && txs.length) { animNext(); render(); }
   }
   lastView = v;
+  { const mo = v === "overzicht" || v === "budget"; // the month list differs there: rebuild it when that changes
+    if (mo !== periodMonthOnly) { periodMonthOnly = mo; if (lastRenderOK) render(); } }
   if (v === "overzicht") setTimeout(fitTiles, 30);
   // the month bar lives where a period matters (overview, transactions, budget, assistant), not in every view
   const slot = document.querySelector(`main.view[data-view="${v}"] .period-slot`), mn = $("monthnav");
