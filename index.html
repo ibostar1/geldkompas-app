@@ -1343,6 +1343,7 @@ table.subs td { vertical-align: middle }
 .lm-table { min-width: 0 !important; table-layout: fixed } .lm-table td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 22% }
 .tbl-wrap:has(> .lm-table) { overflow-x: visible }
+#vm-table th .th-sub { display: block; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 0.68rem; opacity: .75 }
 #vm-table .lmc { color: var(--muted); font-style: italic; border-right: 1px dashed var(--border) }
 @media (max-width: 560px) { .lm-table { font-size: 0.8rem } .lm-table th, .lm-table td { padding: 7px 4px } .lm-table th { font-size: 0.62rem } .lm-table th:nth-child(n+2), .lm-table td:nth-child(n+2) { width: 21% } .lm-table th { letter-spacing: 0 } }
 table.subs tr.subs-more td { text-align: center; padding-top: 10px; border-bottom: 0 }
@@ -2024,9 +2025,10 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <button type="button" data-pv="list" title="Een lijst per maand om in te typen">🌱 Simpel</button><button type="button" data-pv="table" title="De hele jaartabel, zoals in Excel">🧭 Complex</button></div></div>
       <details class="yp-more" id="yt-details" hidden>
         <summary>Maand voor maand <span class="pill-mini" id="yt-badge" hidden></span></summary>
-        <p class="small muted yt-hint">Klik op een bedrag om het zelf in te vullen, net als in Excel: in de kolom <b>Gewoonlijk p/m</b> geldt het voor elke maand, in een maandkolom alleen voor die maand. Maak een vakje leeg om terug te gaan naar de verwachting. Klik op een maand voor de details. Totaal = het hele jaar; bij saldi de stand aan het eind.</p>
+        <p class="small muted yt-hint">✏️ Tik op een bedrag om het aan te passen.</p>
+        <p class="small muted yt-hint xtip">De kolom Normaal geldt voor elke maand, een maandkolom alleen voor die maand. Maak een vakje leeg om terug te gaan naar de verwachting.</p>
         <div class="tbl-wrap yt-wrap" style="max-height:none"><table class="yt" id="vm-table"></table></div>
-        <div class="row" id="yt-reset-row" hidden style="justify-content:flex-end;margin-top:8px"><button class="quiet small" id="yt-reset">Mijn aanpassingen wissen</button></div>
+        <div class="row" id="yt-reset-row" hidden style="justify-content:flex-end;margin-top:8px"><button class="quiet small" id="yt-reset">Aanpassingen wissen</button></div>
       </details>
       <details class="yp-more" id="wi-details" hidden>
         <summary>Wat als… <span class="pill-mini" id="wi-badge" hidden>actief</span></summary>
@@ -6625,7 +6627,7 @@ function renderYearTable(model, rows, parts) {
     LM.small = parts.variable.filter(v => v.amt < 25).reduce((a, v) => a + LM.cat[v.c], 0);
     LM.fixed = Math.max(0, LM.out - (lmS.cm["Sparen & beleggen"] || 0) - Object.values(LM.cat).reduce((a, v) => a + v, 0)); }
   const lmTd = v => lmS ? [el("td", { className: "num lmc", textContent: v == null ? "" : Math.abs(v) < 0.5 ? "–" : money(v) })] : [];
-  const head = el("tr", {}, el("th", { textContent: "" }), el("th", { className: "num std", textContent: "Gewoonlijk p/m" }),
+  const head = el("tr", {}, el("th", { textContent: "" }), el("th", { className: "num std" }, "Normaal", el("small", { className: "th-sub", textContent: "elke maand" })),
     ...(lmS ? [el("th", { className: "num lmc", textContent: MONTHS[+lmk.slice(5) - 1].slice(0, 3) + " (echt)", title: monthLabel(lmk) + ": wat er echt gebeurde" })] : []),
     ...rows.map((r, i) => { const th = el("th", { className: "num mlink" + (i === nmIdx ? " on" : ""), textContent: mon(r), title: "Toon " + monthLabel(r.m) }); th.onclick = () => { nmIdx = i; renderPlanning(); }; return th; }),
     el("th", { className: "num", textContent: "Totaal" }));
@@ -6637,7 +6639,7 @@ function renderYearTable(model, rows, parts) {
     // the "usually" column can be typed into too: that amount then counts for every month
     const base = planEdits["*"] || {}, baseOwn = opt.key && base[opt.key] != null, stdV = baseOwn ? +base[opt.key] : opt.std;
     const stdTd = el("td", { className: "num std" + (opt.key ? " ed" : "") + (baseOwn ? " own" : ""), textContent: stdV != null ? fmtc(stdV) : "" });
-    if (opt.key && !isSample) { stdTd.tabIndex = 0; stdTd.title = baseOwn ? "Zelf ingevuld voor elke maand · klik om aan te passen, maak leeg om terug te zetten" : "Klik om aan te passen: geldt dan voor elke maand";
+    if (opt.key && !isSample) { stdTd.tabIndex = 0; stdTd.title = baseOwn ? "Aangepast · leeg = terug" : "Aanpassen voor elke maand";
       const openStd = () => editCell(stdTd, "*", opt.key, stdV || 0, label); stdTd.onclick = openStd; stdTd.onkeydown = e => { if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); openStd(); } }; }
     const labelTd = el("td", { textContent: label });
     if (opt.move) { const mv = el("span", { className: "yt-move" });
@@ -6651,7 +6653,7 @@ function renderYearTable(model, rows, parts) {
         const neg = opt.warn && v < -0.5;
         const td = el("td", { className: "num" + (i === nmIdx ? " on" : "") + (opt.mark && Math.abs(v - (opt.std || 0)) > 0.5 ? " diff" : "") + (opt.key ? " ed" : "") + (own ? " own" : "") + (neg ? " neg-warn" : ""), textContent: fmtc(v) });
         if (neg) { td.prepend(el("span", { className: "nw", "aria-hidden": "true", textContent: "⚠" })); if (!td.title) td.title = opt.warn + " in " + monthLabel(rows[i].m); }
-        if (opt.key && !isSample) { td.tabIndex = 0; td.title = own ? "Zelf ingevuld · klik om aan te passen, maak leeg om terug te zetten" : "Klik om aan te passen voor " + monthLabel(rows[i].m);
+        if (opt.key && !isSample) { td.tabIndex = 0; td.title = own ? "Aangepast · leeg = terug" : "Aanpassen voor " + monthLabel(rows[i].m);
           const open = () => editCell(td, rows[i].m, opt.key, v, label); td.onclick = open; td.onkeydown = e => { if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); open(); } }; }
         return td;
       }),
@@ -6672,9 +6674,9 @@ function renderYearTable(model, rows, parts) {
   const itemRows = sign => orderedNames(sign).map((n, idx, all) => tr(n, rows.map(r => r.items.filter(i => i.name === n && Math.sign(i.amt) === sign).reduce((a, i) => a + Math.abs(i.amt), 0)), { std: 0, mark: true, key: pre(sign) + n, move: all.length > 1 ? { up: idx > 0 ? () => moveRow(sign, n, -1) : null, down: idx < all.length - 1 ? () => moveRow(sign, n, 1) : null } : null,
     del: planned.has(n) ? null : () => { Object.values(planEdits).forEach(o => { if (o) delete o[pre(sign) + n]; }); Object.keys(planEdits).forEach(k => { if (!Object.keys(planEdits[k]).length) delete planEdits[k]; }); scnChanged(); } }));
   const addRow = sign => {
-    const inp = el("input", { type: "text", maxLength: 40, className: "yt-add", placeholder: sign > 0 ? "+ Inkomstenrij toevoegen, bv. Bijbaan" : "+ Uitgavenrij toevoegen, bv. Sportschool", "aria-label": sign > 0 ? "Naam van een nieuwe inkomstenrij" : "Naam van een nieuwe uitgavenrij" });
+    const inp = el("input", { type: "text", maxLength: 40, className: "yt-add", placeholder: "+ Rij toevoegen", "aria-label": sign > 0 ? "Naam van een nieuwe inkomstenrij" : "Naam van een nieuwe uitgavenrij" });
     let done = false;
-    const go = () => { const n = inp.value.trim().replace(/^(in|out):/, ""); if (!n || done) return; done = true; if (itemNames(sign).includes(n)) { showToast(`"${n}" staat er al.`); return; } (planEdits["*"] = planEdits["*"] || {})[pre(sign) + n] = 0; scnChanged(); showToast(`Rij "${n}" toegevoegd. Vul bij Gewoonlijk p/m een bedrag in voor elke maand, of per maand.`); };
+    const go = () => { const n = inp.value.trim().replace(/^(in|out):/, ""); if (!n || done) return; done = true; if (itemNames(sign).includes(n)) { showToast(`"${n}" staat er al.`); return; } (planEdits["*"] = planEdits["*"] || {})[pre(sign) + n] = 0; scnChanged(); showToast(`Rij "${n}" toegevoegd.`); };
     inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
     inp.onblur = () => { if (inp.value.trim()) go(); };
     return el("tr", { className: "add-row" }, el("td", { colSpan: rows.length + 3 + (lmS ? 1 : 0) }, inp));
@@ -6687,7 +6689,7 @@ function renderYearTable(model, rows, parts) {
     - parts.variable.filter(v => v.amt >= 25).reduce((a, v) => a + stdOf("cat:" + v.c, v.amt), 0) - stdOf("small", smallSum) - stdItems(-1);
   const hasBeleg = assets.some(a => a.type === "beleg"), stdInleg = stdOf("inleg", assets.filter(a => a.type === "beleg").reduce((a, x) => a + (+x.monthly || 0), 0));
   const body = [sec("Inkomsten", "in")];
-  body.push(tr(`Inkomen (${model.incomeNote})`, rows.map(r => r.inc), { std: parts.inc, key: "inc", lm: LM.inc }));
+  body.push(tr("Inkomen", rows.map(r => r.inc), { std: parts.inc, key: "inc", lm: LM.inc }));
   if (rows.some(r => r.alt + r.interest >= 0.5 || (r.ed && r.ed.alt != null))) body.push(tr("Andere inkomsten", rows.map(r => r.alt + r.interest), { std: altMonthly() + rows[0].interest, key: "alt" }));
   else body.push(tr("Andere inkomsten", rows.map(() => 0), { key: "alt", cls: "soft" }));
   body.push(...itemRows(1));
@@ -6698,13 +6700,13 @@ function renderYearTable(model, rows, parts) {
   body.push(tr(`Vaste lasten (${parts.fixed.filter(f => !f.off).length})`, rows.map(r => r.fixed), { std: parts.fixedTot, key: "fixed", lm: LM.fixed }));
   const vars = parts.variable.slice().sort((a, b) => b.amt - a.amt), big = vars.filter(v => v.amt >= 25), small = vars.filter(v => v.amt < 25);
   big.forEach(v => body.push(tr(v.c, rows.map(r => r.ed && r.ed["cat:" + v.c] != null ? +r.ed["cat:" + v.c] : v.amt), { std: v.amt, key: "cat:" + v.c, lm: LM.cat && LM.cat[v.c] })));
-  if (small.length) { const s = small.reduce((a, v) => a + v.amt, 0); body.push(tr(`Overige dagelijkse uitgaven (${small.length})`, rows.map(r => r.ed && r.ed.small != null ? +r.ed.small : s), { std: s, key: "small", lm: LM.small })); }
+  if (small.length) { const s = small.reduce((a, v) => a + v.amt, 0); body.push(tr(`Overig (${small.length})`, rows.map(r => r.ed && r.ed.small != null ? +r.ed.small : s), { std: s, key: "small", lm: LM.small })); }
   body.push(...itemRows(-1));
   if (!isSample) body.push(addRow(-1));
   const outTot = rows.map(r => r.fixed + r.vari + r.plannedOut);
   body.push(tr("Totaal uitgaven", outTot, { cls: "sum", lm: LM.out != null ? LM.out - (lmS.cm["Sparen & beleggen"] || 0) : null }));
   body.push(tr("Over per maand", rows.map(r => r.net), { cls: "net", std: stdNet, lm: LM.net, warn: "Je geeft meer uit dan er binnenkomt" }));
-  body.push(sec("Sparen, beleggen en vermogen", "save"));
+  body.push(sec("Vermogen", "save"));
   const autoOn = extra.autoInvest > 0;
   // automatic investing: each month this share of what is on your account goes to your investments
   const autoBtn = el("select", { className: "yt-auto" + (autoOn ? " on" : ""), "aria-label": "Automatisch beleggen",
@@ -6715,18 +6717,19 @@ function renderYearTable(model, rows, parts) {
   autoBtn.onchange = () => { const v = +autoBtn.value; if (v > 0) extra.autoInvest = v; else delete extra.autoInvest;
     keepLater(say("Dit wordt bewaard zodra je je eigen afschrift hebt toegevoegd.")); renderPlanning();
     showToast(v > 0 ? `Elke maand gaat nu ${v}% van wat je overhoudt naar je beleggingen.` + (hasBeleg ? "" : " Voeg bij Vermogen je belegging toe met een verwacht rendement, dan rekent hij ook de groei uit.") : "Automatisch beleggen staat uit."); };
-  body.push(tr(rows.some(r => r.swept >= 0.5) && !autoOn ? "Inleg beleggingen (incl. automatisch)" : "Inleg beleggingen", rows.map(r => autoOn ? r.inleg - r.swept : r.inleg), { std: stdInleg, key: hasBeleg ? "inleg" : null, after: autoBtn }));
-  if (autoOn) body.push(tr(`Automatisch belegd (${extra.autoInvest}% van wat je overhoudt)`, rows.map(r => r.swept), { cls: "soft" }));
-  if (rows.some(r => r.rendement >= 0.5)) body.push(tr("Verwacht rendement (onzeker)", rows.map(r => r.rendement), { cls: "soft" }));
-  body.push(tr("Op je rekening (eind maand)", rows.map(r => r.spaar), { last: true, warn: "Je rekening staat onder nul" }));
+  body.push(tr("Inleg beleggingen", rows.map(r => autoOn ? r.inleg - r.swept : r.inleg), { std: stdInleg, key: hasBeleg ? "inleg" : null, after: autoBtn }));
+  if (autoOn) body.push(tr(`Automatisch belegd (${extra.autoInvest}%)`, rows.map(r => r.swept), { cls: "soft" }));
+  if (rows.some(r => r.rendement >= 0.5)) body.push(tr("Rendement (geschat)", rows.map(r => r.rendement), { cls: "soft" }));
+  body.push(tr("Op je rekening", rows.map(r => r.spaar), { last: true, warn: "Je rekening staat onder nul" }));
   if (rows.some(r => r.beleg)) body.push(tr("Beleggingen (waarde)", rows.map(r => r.beleg), { last: true }));
   if (rows.some(r => r.bezit)) body.push(tr("Bezit", rows.map(r => r.bezit), { last: true }));
   if (rows.some(r => r.schuld)) body.push(tr("Schulden", rows.map(r => -r.schuld), { last: true }));
   body.push(tr("Totaal vermogen", rows.map(r => r.vermogen), { last: true, cls: "grand" }));
   t.append(el("thead", {}, head), el("tbody", {}, ...body));
   ytSpec = spec;
+  { const h = document.querySelector(".yt-hint:not(.xtip)"); if (h) { h.hidden = isSample; h.textContent = `✏️ ${matchMedia("(hover: hover)").matches ? "Klik" : "Tik"} op een bedrag om het aan te passen.`; } }
   const nEd = Object.values(planEdits).reduce((a, o) => a + Object.keys(o || {}).length, 0);
-  $("yt-badge").hidden = !nEd; $("yt-badge").textContent = nEd + " zelf ingevuld"; $("yt-reset-row").hidden = !nEd;
+  $("yt-badge").hidden = !nEd; $("yt-badge").textContent = nEd + " aangepast"; $("yt-reset-row").hidden = !nEd;
 }
 // your amounts as one list you can type into: for every month ("*"), or for one month only
 var spMonth = "*", spFlash = null;
@@ -6895,7 +6898,7 @@ function renderSimplePlan(model, parts, rows) {
 // a cell of the year table becomes an input: your own number for that month, like in a spreadsheet
 function editCell(td, m, key, cur, label) {
   if (td.querySelector("input")) return;
-  const inp = el("input", { type: "number", step: "1", min: "0", inputmode: "decimal", className: "yt-inp", value: String(Math.round(Math.abs(cur))), "aria-label": `${label}, ${m === "*" ? "gewoonlijk per maand" : monthLabel(m)}` });
+  const inp = el("input", { type: "number", step: "1", min: "0", inputmode: "decimal", className: "yt-inp", placeholder: "leeg = terug", value: String(Math.round(Math.abs(cur))), "aria-label": `${label}, ${m === "*" ? "gewoonlijk per maand" : monthLabel(m)}` });
   td.replaceChildren(inp); inp.focus(); inp.select();
   let done = false;
   const finish = keep => {
