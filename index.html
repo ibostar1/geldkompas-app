@@ -724,8 +724,6 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 .inc-lg { display: inline-flex; align-items: center; gap: 0; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--fg); font-size: 0.8rem; box-shadow: none; cursor: pointer }
 .inc-lg b { font-weight: 650; margin-left: 4px; font-variant-numeric: tabular-nums } .inc-lg.off { opacity: 0.45; text-decoration: line-through } .inc-lg:hover { background: var(--surface-2) }
 #inc-leg { gap: 8px }
-.trend-bar { cursor: pointer }
-.trend-bar:hover rect { opacity: 0.8 }
 .payees { list-style: none; margin: 0; padding: 0; display: grid }
 .payees li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 0.92rem }
 .payees li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
@@ -1521,6 +1519,12 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 .monthnav .new-month.back, .monthnav .new-month.back:hover:not(:disabled), .monthnav .new-month.back:focus { background: var(--surface-2); color: var(--fg); filter: none }
 .monthnav .new-month.back:hover:not(:disabled) { background: var(--line) }
 .monthnav .new-month[hidden] { display: none }
+.monthnav.now { display: flex; width: 100%; gap: 8px; padding: 0; background: none !important; border: 0; box-shadow: none; border-radius: 0 }
+.monthnav.now #prev, .monthnav.now #next, .monthnav.now select { display: none }
+.now-lbl { display: flex; align-items: baseline; gap: 8px; margin-right: auto; min-width: 0; font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(1.05rem, 5.2vw, 1.25rem); color: var(--fg) }
+.now-lbl[hidden] { display: none }
+.now-lbl i { font-style: normal; align-self: center; padding: 2px 8px; border-radius: 99px; background: var(--in-soft); color: var(--in); font-family: var(--body); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase }
+.now-lbl small { font-family: var(--body); font-weight: 500; font-size: 0.8rem; color: var(--muted) }
 .monthnav .new-month .nm-short { display: none }
 @media (max-width: 560px) { .monthnav .new-month .nm-long { display: none } .monthnav .new-month .nm-short { display: inline } .monthnav .new-month { padding: 0 10px; margin-left: 2px } }
 .set-modes { display: grid; gap: 8px }
@@ -1844,6 +1848,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <button id="prev" aria-label="Vorige periode">‹</button>
         <select id="month" aria-label="Kies periode"></select>
         <button id="next" aria-label="Volgende periode">›</button>
+        <span class="now-lbl" id="now-lbl" hidden></span>
         <button type="button" class="new-month" id="new-month" hidden>Nieuwe maand</button>
       </div>
     </div>
@@ -1964,13 +1969,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div><div class="ai-out" id="rep-out"><p class="muted">Een persoonlijk verslag van deze periode: hoe je ervoor staat, wat opvalt en wat je volgende maand anders kunt doen. Verslagen worden per maand bewaard.</p></div>
         <p class="small muted ai-note" id="rep-note"></p></div>
       </div>
-    </section>
-    <section class="card" aria-labelledby="trend-h">
-      <div class="card-head">
-        <div><h2 id="trend-h">Maandtrend</h2><p class="small muted" id="trend-sub">Inkomsten en uitgaven per maand. Klik op een maand om die te bekijken.</p></div>
-        <div class="legend" style="margin:0"><span><i class="sq" style="background:var(--in)"></i>Inkomsten</span><span><i class="sq" style="background:var(--out)"></i>Uitgaven</span></div>
-      </div>
-      <div class="chart" id="trend"></div>
     </section>
 
     <section class="card" id="subs-card" aria-labelledby="subs-h">
@@ -2313,7 +2311,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="mode-line" id="mode-line" hidden></div>
       <div id="pane-file">
         <div class="drop" id="drop">
-          <input type="file" id="file" multiple accept=".pdf,.csv,.txt,.tsv,.xlsx,.xls,.xml,.sta,.940,.mt940,.zip,application/pdf,text/csv" aria-label="Kies een of meer bestanden">
+          <input type="file" id="file" multiple accept=".pdf,.csv,.txt,.tsv,.tab,.xlsx,.xls,.xml,.sta,.940,.mt940,.zip,application/pdf,text/csv" aria-label="Kies een of meer bestanden">
           <svg class="pick" width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/><path d="M14 3v5h5" fill="none" stroke="var(--accent)" stroke-width="1.6"/><path d="M12 11v6m-3-3 3 3 3-3" fill="none" stroke="var(--dawn)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <strong class="pick">Sleep je afschriften en loonstroken hierheen of klik om te kiezen</strong>
           <span class="pick small muted">Meerdere bestanden tegelijk kan. Alles wordt in je browser gelezen. Nieuwe maanden komen bij je historie, dubbele regels worden overgeslagen, en loonstroken worden herkend en apart bewaard (alleen de bedragen).</span>
@@ -2548,23 +2546,25 @@ const RULES = [
   [TRANSFER, /tussen eigen rekening|eigen rekening|overboeking eigen|van (mijn |de |uw )?spaarrekening|naar (mijn |de |uw )?(betaal|gezamenlijke )rekening|van (mijn |de |uw )?(betaal|gezamenlijke )rekening|internal transfer|own account|interne overboeking/],
   ["Eenmalige inkomsten", /\bbonus\b|erfenis|nalatenschap|schenking|loterij|gewonnen|prijzengeld|verkoop van|marktplaats|vinted|2dehands|tweedehands/],
   ["Salaris", /randstad|tempo.?team|youngcapital|olympia|start ?people|adecco|manpower|uitzend|payroll|flexhub|tempforce|salaris|\bloon\b|wedde|payroll|salary|vakantiegeld|eindejaarsuitkering/],
-  ["Toeslagen & uitkeringen", /toeslag|uwv|\bsvb\b|kinderbijslag|groeipakket|uitkering|famiris|fons|kidslife|infino|kindgebonden/],
-  ["Sparen & beleggen", /\bokx\b|coinbase|kraken|binance|bybit|bitpanda|crypto\.com|etoro|lightyear|flatex|saxo|\bbux\b|peaks|scalable capital|spaarrek|spaarrekening|naar sparen|sparen|savings|deposito|degiro|meesman|brand new day|beleggen|trade republic|bitvavo|oranje spaar/],
-  ["Wonen", /\bhuur\b|huur |hypotheek|\bvve\b|woningcorp|woonstad|ymere|eigen haard|vestia|havensteder|portaal|syndic/],
-  ["Energie & water", /eneco|vattenfall|essent|greenchoice|budget ?energie|engie|luminus|energiedirect|vandebron|vitens|evides|brabant water|\bpwn\b|waternet|dunea|watergroep|farys|fluvius|oasen|wml/],
-  ["Verzekeringen", /\basr\b|\bikz\b|verzeker|zilveren kruis|\bcz\b|vgz|menzis|ohra|centraal beheer|interpolis|\bnn\b|achmea|ag insurance|ethias|baloise|\baxa\b|mutualiteit|helan|partena|univé|unive|fbto|anwb verz|zorgverz/],
-  ["Abonnementen", /netflix|spotify|disney|videoland|\bhbo\b|apple\.com|icloud|google|youtube|\bkpn\b|ziggo|odido|t-mobile|vodafone|proximus|telenet|orange|simyo|lebara|basic-fit|basic fit|sportcity|fitness|anytime|abonnement|nrc|volkskrant|telegraaf|\bad\.nl|storytel|audible|chatgpt|microsoft|adobe/],
-  ["Boodschappen", /albert heijn|\bah\b|ah to go|jumbo|lidl|aldi|\bplus\b|\bdirk\b|vomar|\bcoop\b|\bspar\b|picnic|crisp|colruyt|delhaize|carrefour|okay|intermarch|hoogvliet|ekoplaza|slagerij|bakkerij|deka|nettorama|poiesz|boni/],
-  ["Uit eten & bezorging", /eten (en|&) drinken|burger|ribs|wafel|waffl|frituur|friet|grill|kitchen|\bfood\b|\bbar\b|thuisbezorgd|takeaway|uber ?eats|deliveroo|mcdonald|burger king|\bkfc\b|domino|new york pizza|restaurant|\bcafe\b|café|starbucks|lunchroom|eetcaf|febo|subway|bistro|brasserie|pizzeria|sushi|snackbar|kebab|bagels/],
-  ["Vervoer", /ovpay|rrreis|\bqbuzz\b|\bebs\b|keolis|flixbus|\bns\b|ns groep|ns reizigers|ov-chip|translink|\bgvb\b|\bret\b|\bhtm\b|arriva|connexxion|nmbs|sncb|de lijn|stib|shell|\bbp\b|esso|tango|tinq|texaco|totalenergies|\bq8\b|parkeer|parking|anwb|\buber\b|\bbolt\b|swapfiets|greenwheels|tankstation|autogarage|apk|wegenbelasting/],
-  ["Winkelen", /paypal|klarna|afterpay|riverty|bol\.com|zalando|amazon|coolblue|mediamarkt|hema|\baction\b|kruidvat|etos|primark|h&m|zara|ikea|blokker|wehkamp|decathlon|gamma|praxis|hornbach|karwei|brico|aliexpress|temu|shein|vinted|marktplaats|bijenkorf|douglas|ici paris/],
-  ["Giften & goede doelen", /goede doel|donatie|\bgift\b|collecte|\bkwf\b|rode kruis|unicef|giro ?555|artsen zonder grenzen|greenpeace|amnesty|\bwnf\b|natuurmonumenten|hartstichting|nierstichting|longfonds|alzheimer nederland|\bkika\b|war ?child|cordaid|oxfam|novib|dierenbescherming|leger des heils|ronald mcdonald|kankerbestrijding|maag lever darm|vluchtelingenwerk|stichting aap|dierenlot|hersenstichting|diabetes fonds|reumafonds|epilepsiefonds/],
+  ["Toeslagen & uitkeringen", /toeslag|uwv|\bsvb\b|kinderbijslag|groeipakket|uitkering|famiris|\bfons\b|kidslife|studiefinanc|\baow\b|bijstand|infino|kindgebonden/],
+  ["Sparen & beleggen", /\bokx\b|coinbase|kraken|binance|bybit|bitpanda|crypto\.com|etoro|lightyear|flatex|saxo|\bbux\b|peaks|scalable capital|spaarrek|spaarrekening|raisin|\bfinst\b|lijfrente|semmie|naar sparen|sparen|savings|deposito|degiro|meesman|brand new day|beleggen|trade republic|bitvavo|oranje spaar/],
+  ["Wonen", /\bhuur\b|huur |hypotheek|\bvve\b|woningcorp|woonstad|ymere|eigen haard|vestia|havensteder|\bportaal\b|syndic|vesteda|mitros|de key|stadgenoot|woonbron|rochdale|vidomes|staedion|woonzorg|lefier|elkien|de alliantie|parteon|woonstichting|woningstichting|wooncorporatie|woningbouw|wonen limburg|obvion|florius|munt hypotheken/],
+  ["Energie & water", /eneco|vattenfall|essent|greenchoice|budget ?energie|engie|luminus|energiedirect|vandebron|oxxio|frank energie|tibber|pure energie|zonneplan|stedin|liander|enexis|energiek|united consumers|\benergie\b|waterbedrijf|drinkwater|vitens|evides|brabant water|\bpwn\b|waternet|dunea|watergroep|farys|fluvius|oasen|wml/],
+  ["Verzekeringen", /\basr\b|\bikz\b|verzeker|zilveren kruis|\bcz\b|vgz|menzis|ohra|centraal beheer|interpolis|\bnn\b|achmea|ag insurance|ethias|baloise|\baxa\b|mutualiteit|helan|partena|univé|\bunive\b|fbto|anwb verz|zorgverz|nationale.?nederlanden|allianz|inshared|ditzo|zekur|aegon|onvz|klaverblad|\bdsw\b|zorg en zekerheid|reaal|vivat|unigarant|de goudse|eigen risico/],
+  ["Abonnementen", /netflix|spotify|disney|videoland|\bhbo\b|apple\.com|icloud|google|youtube|\bkpn\b|ziggo|odido|t-mobile|vodafone|proximus|telenet|\borange\b|simyo|lebara|basic-fit|basic fit|sportcity|fitness|anytime|abonnement|nrc|volkskrant|telegraaf|\bad\.nl|storytel|audible|chatgpt|openai|microsoft|adobe|amazon prime|prime video|\bnpo\b|viaplay|skyshowtime|dazn|nlziet|delta fiber|tele2|youfone|hollandsnieuwe|lycamobile|ben nederland|\bben\.nl|caiway|freedom internet|patreon|duolingo|dropbox|1password|nordvpn|linkedin premium/],
+  ["Boodschappen", /albert heijn|\bah\b|ah to go|jumbo|lidl|aldi|\bplus\b|\bdirk\b|vomar|\bcoop\b|\bspar\b|picnic|crisp|colruyt|delhaize|carrefour|\bokay\b|intermarch|hoogvliet|ekoplaza|slagerij|bakkerij|deka|\bflink\b|getir|jan linders|marqt|amazing oriental|ochama|boon.?s markt|hellofresh|marley spoon|sligro|makro|\btoko\b|groenteboer|kaashandel|nettorama|poiesz|boni/],
+  ["Uit eten & bezorging", /eten (en|&) drinken|burger|ribs|wafel|waffl|frituur|friet|grill|kitchen|\bfood\b|\bbar\b|thuisbezorgd|takeaway|uber.{0,3}eats|deliveroo|mcdonald|burger king|\bkfc\b|domino|new york pizza|restaurant|\bcafe\b|café|starbucks|lunchroom|eetcaf|febo|subway|bistro|brasserie|pizzeria|sushi|snackbar|kebab|bagels|la place|\bwok\b|five guys|coffee|koffie|espresso|kiosk|pannenkoek|shoarma|d[oö]ner|pizza|\bpoke\b|wagamama|vapiano|loetje|happy italy|smullers|dunkin|lunch|broodje|ijssalon|gelato/],
+  ["Vervoer", /ovpay|rrreis|\bqbuzz\b|\bebs\b|keolis|flixbus|\bns\b|ns groep|ns reizigers|ov-chip|translink|\bgvb\b|\bret\b|\bhtm\b|arriva|connexxion|nmbs|sncb|de lijn|stib|shell|\bbp\b|\besso\b|tango|tinq|texaco|totalenergies|\bq8\b|parkeer|parking|anwb|\buber\b|\bbolt\b|swapfiets|greenwheels|tankstation|autogarage|\bapk\b|wegenbelasting|\bgulf\b|tamoil|\bavia\b|ov-?fiets|\blease\b|motorrijtuigenbelasting|q-park|parkeren|yellowbrick|parkmobile|easypark|felyx|check technologies|kwik-?fit|euromaster|fastned|allego|ionity|fietsenmaker|\bmrb\b/],
+  ["Winkelen", /paypal|klarna|afterpay|riverty|bol\.com|zalando|amazon|coolblue|mediamarkt|hema|\baction\b|kruidvat|etos|primark|h&m|zara|ikea|blokker|wehkamp|decathlon|gamma|praxis|hornbach|karwei|brico|aliexpress|temu|shein|vinted|marktplaats|bijenkorf|douglas|ici paris|intertoys|xenos|big bazar|wibra|zeeman|rituals|pull ?& ?bear|jd sports|jack ?& ?jones|hunkem|apple store|\bc&a\b|we fashion|scapino|van haren|nike|adidas|foot locker|intratuin|tuincentrum|welkoop|pets place|dille ?& ?kamille|flying tiger|s[oø]strene|lucardi|pandora|bershka|sissy-boy|the sting|jysk|leen bakker|kwantum|beddenreus/],
+  ["Giften & goede doelen", /goede doel|donatie|\bgift\b|collecte|\bkwf\b|rode kruis|unicef|giro ?555|artsen zonder grenzen|greenpeace|amnesty|\bwnf\b|natuurmonumenten|hartstichting|nierstichting|longfonds|alzheimer nederland|\bkika\b|war ?child|cordaid|oxfam|novib|dierenbescherming|leger des heils|ronald mcdonald|kankerbestrijding|maag lever darm|vluchtelingenwerk|plan international|vergeten kind|sos kinderdorpen|terre des hommes|wakker dier|world vision|islamic relief|dorcas|parochie|\bkerk\b|moskee|synagoge|zakat|sadaqa|stichting aap|dierenlot|hersenstichting|diabetes fonds|reumafonds|epilepsiefonds/],
   ["Zorg", /apotheek|tandarts|huisarts|fysio|ziekenhuis|optic|pearle|specsavers|hans anders|pharma|mondzorg|psycholoog/],
-  ["Vrije tijd", /tikkie|betaalverzoek|pathe|pathé|kinepolis|bioscoop|museum|ticketmaster|eventim|steam|playstation|xbox|nintendo|booking\.com|airbnb|transavia|\bklm\b|ryanair|easyjet|tui|efteling|concert|festival|sportschool|zwembad|bowling/],
-  ["Kinderen & onderwijs", /kinderopvang|creche|crèche|\bkdv\b|\bbso\b|school|\bduo\b|studiefinanc|universiteit|hogeschool|cursus/],
-  ["Belastingen", /belastingdienst|gemeente|waterschap|gemeentelijke|cjib|fod financi|belasting|afvalstoffen|rioolheffing/],
-  ["Contant geld", /geldautomaat|geldopname|\batm\b|opname|chipknip|cash withdrawal/],
+  ["Vrije tijd", /tikkie|betaalverzoek|pathe|pathé|kinepolis|bioscoop|museum|ticketmaster|eventim|steam|playstation|xbox|nintendo|booking\.com|airbnb|transavia|\bklm\b|ryanair|easyjet|\btui\b|efteling|concert|festival|sportschool|zwembad|bowling|center parcs|landal|roompot|\bvue\b|diergaarde|dierentuin|blijdorp|\bartis\b|corendon|sunweb|vakantie|camping|hotel|vueling|wizz ?air|walibi|toverland|duinrell|attractiepark|escape ?room|klimhal|sauna|thermen|theater|schouwburg|\btickets?\b/],
+  ["Kinderen & onderwijs", /kinderopvang|creche|crèche|\bkdv\b|\bbso\b|school|\bduo\b|studiefinanc|universiteit|hogeschool|cursus|ncoi|\bloi\b|opleiding|lesgeld|ouderbijdrage|kinderdagverblijf|gastouder|zwemles|studystore/],
+  ["Belastingen", /belastingdienst|gemeente|waterschap|gemeentelijke|cjib|bsgw|cocensus|svhw|\bgbt\b|bghu|belastingsamenwerking|fod financi|belasting|afvalstoffen|rioolheffing/],
+  ["Contant geld", /geldautomaat|geldopname|geldmaat|\batm\b|opname|chipknip|cash withdrawal/],
 ];
+// money that comes in from these is money back (a return, a claim, a final bill), not income
+const REFUND_FROM = ["Boodschappen","Energie & water","Verzekeringen","Abonnementen","Uit eten & bezorging","Vervoer","Winkelen","Zorg","Vrije tijd"];
 function guessCat(desc, amount) {
   const d = " " + String(desc).toLowerCase() + " ";
   for (const [cat, re] of RULES) {
@@ -2573,6 +2573,8 @@ function guessCat(desc, amount) {
     const incomeCat = INCOME_CATS.includes(cat);
     if (amount >= 0 && incomeCat) return cat;
     if (amount < 0 && !incomeCat) return cat;
+    if (amount >= 0 && cat === "Kinderen & onderwijs" && /studiefinanc|\bduo\b/.test(d)) return "Toeslagen & uitkeringen";
+    if (amount >= 0 && REFUND_FROM.includes(cat)) return "Terugbetalingen";
     // money from the tax office: allowances (toeslagen) unless it is clearly a tax refund
     if (amount >= 0 && cat === "Belastingen") return /belastingdienst|toeslag/.test(d) && !TAX_REFUND.test(d) ? "Toeslagen & uitkeringen" : /belastingdienst|inkomstenbelasting|belasting/.test(d) ? "Belastingteruggave" : "Terugbetalingen";
   }
@@ -2709,7 +2711,14 @@ let ownerId = null;
 function save(touch = true) {
   if (touch && !isSample) { stateAt = new Date().toISOString(); dirty = true; }
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
+  saveTimer = setTimeout(doSave, 250);
+}
+// closing or hiding the app right after a change: write it now instead of after the short wait
+function flushSave() { if (!saveTimer) return; clearTimeout(saveTimer); doSave(); }
+window.addEventListener("pagehide", flushSave);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
+async function doSave() {
+    saveTimer = null;
     if (isSample) return;
     const s = snapshot();
     if (!remembering()) idbDel(IDB_KEY).catch(() => {});
@@ -2720,7 +2729,6 @@ function save(touch = true) {
     lastSaved = new Date();
     if (dirty) { dirty = false; scheduleCloud(); scheduleFile(); }
     renderStore();
-  }, 250);
 }
 // a stable fingerprint per transaction, the same on every device (made from the original text)
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
@@ -2930,7 +2938,7 @@ function anonymize(s) {
   rep(/(?:\+31|\+32|0031|0032|\b0)[\s-]?\d(?:[\s-]?\d){7,9}\b/g, "contact");
   rep(/\b\d{4}\s?[A-Z]{2}\b(?=\s|$|,)/g, "contact");
   rep(/\b[A-Z][a-zà-ÿ]+(?:straat|laan|weg|plein|gracht|kade|singel|dreef|steeg|pad|dijk|park)\s+\d+\s?[a-zA-Z]?\b/g, "contact");
-  rep(/\b(?:kenmerk|referentie|ref|machtiging(?:skenmerk)?|incassant\s?id|eref|mref|crid|klantnummer|factuurnummer|pasvolgnr|pasnr|term(?:inal)?)[:.\s]*\S+/gi, "refs");
+  rep(/\b(?:kenmerk|referentie|ref|machtiging(?:skenmerk)?|incassant\s?id|eref|mref|crid|klantnummer|factuurnummer|pasvolgnr|pasnr|term(?:inal)?)\b[:.]?\s*\S+/gi, "refs");
   rep(/\b\d{6,}\b/g, "refs");
   // titles and initials: Dhr. J. Jansen, S. de Vries, J.P. van der Berg
   d = d.replace(new RegExp(`\\b(?:[Dd]hr|DHR|[Mm]evr|MEVR|[Mm]w|[Hh]r|[Mm]r|[Mm]rs|[Mm]s|[Ff]am)\\.?\\s+(?:[A-Z]\\.\\s?)*(?:(?:${PARTICLE}\\s)*${NAME}(?:\\s|$)){1,3}`, "g"), m => alias(m.replace(/^\w+\.?\s+/, "").trim()) + (/\s$/.test(m) ? " " : ""));
@@ -2961,7 +2969,7 @@ function tidyDesc(s) {
   }
   d = d.replace(/^(BEA|GEA|BETAALAUTOMAAT|PINBETALING)\s*,?\s*(Google Pay|Apple Pay|Betaalpas|Garmin Pay|Fitbit Pay)?\s*/i, "")
     .replace(/^(SumUp|Zettle_?|iZ|CCV|PAY|BCK|SQ|MSP|Mollie|Adyen)\s*\*\s*/i, "")
-    .replace(/\s*·?\s*KAARTNUMMER:?\s*\**\s*\d*/i, "").replace(/\s*,?\s*·?\s*\*\*\d{3,4}\b/, "").replace(/\s*·?\s*Land:\s*[A-Z]{3}\b/i, "").replace(/\s*·?\s*NR:\s*\S+/i, "").replace(/\s*·?\s*\d{2}\.\d{2}\.\d{2}\/\d{2}:\d{2}/, "");
+    .replace(/\s*·?\s*KAARTNUMMER:?\s*\**\s*\d*/i, "").replace(/\s*,?\s*·?\s*\*\*\d{3,4}\b/, "").replace(/\s*·?\s*Land:\s*[A-Z]{3}\b/i, "").replace(/\s*·?\s*NR:\s*\S+/i, "").replace(/\s*,\s*PAS\s?\d{3}\b/i, "").replace(/\s*·?\s*\d{2}\.\d{2}\.\d{2}\/\d{2}:\d{2}/, "");
   d = d.replace(/\s{2,}/g, " ").replace(/^[\s·,;:-]+|[\s·,;:-]+$/g, "").trim();
   return (d || raw).slice(0, 160);
 }
@@ -3118,9 +3126,35 @@ function splitCSV(text, delim) {
 function parseCSVText(text) {
   text = text.replace(/^﻿/, "");
   const sampleLines = text.split(/\r?\n/).filter(l => l.trim()).slice(0, 15).join("\n");
-  const score = d => { const counts = sampleLines.split("\n").map(l => l.split(d).length - 1); return Math.min(...counts.filter(c => c > 0).concat([0])) + counts.filter(c => c > 0).length; };
+  // the delimiter is on (almost) every line, and the same number of times: commas inside amounts are not
+  const score = d => { const counts = sampleLines.split("\n").map(l => l.split(d).length - 1), pos = counts.filter(c => c > 0);
+    return pos.length * 10 + (pos.length === counts.length && new Set(counts).size === 1 ? 5 : 0) + (pos.length ? Math.min(...pos, 99) / 100 : 0); };
   const delim = [";", ",", "\t", "|"].sort((a, b) => score(b) - score(a))[0];
-  return parseRows(splitCSV(text, delim));
+  const rows = splitCSV(text, delim);
+  return parseRows(rows) || parseHeaderless(rows);
+}
+// exports without a header row, recognised by their fixed columns
+function parseHeaderless(rows) {
+  rows = (rows || []).filter(r => r.length > 3); if (!rows.length) return null;
+  const v = (r, i) => String(r[i] == null ? "" : r[i]).trim(), isD = x => !!parseDate(x), all = f => rows.filter(f).length >= Math.max(1, rows.length * 0.9);
+  const kind = all(r => r.length >= 8 && /^EUR$/i.test(v(r, 1)) && /^\d{8}$/.test(v(r, 2))) ? "abn"
+    : all(r => r.length >= 18 && isD(v(r, 0)) && /^EUR$/i.test(v(r, 9))) ? "asn"
+    : all(r => r.length >= 8 && isD(v(r, 0)) && /^(debet|credit)$/i.test(v(r, 3))) ? "triodos" : null;
+  if (!kind) return null;
+  const out = [], iban = x => x.replace(/\s/g, "").toUpperCase();
+  for (const r of rows) {
+    let date, amt, desc, own = "", ctr = "";
+    if (kind === "abn") { date = parseDate(v(r, 2)); amt = parseNumber(v(r, 6)); desc = r.slice(7).join(" ").replace(/\s+/g, " "); own = v(r, 0); }
+    else if (kind === "asn") { date = parseDate(v(r, 0)); amt = parseNumber(v(r, 10)); desc = [v(r, 3), r.slice(17, r.length - 1).join(",").trim().replace(/^'|'$/g, "")].filter(Boolean).join(" · "); own = v(r, 1); ctr = v(r, 2); }
+    else { date = parseDate(v(r, 0)); amt = Math.abs(parseNumber(v(r, 2))) * (/^debet$/i.test(v(r, 3)) ? -1 : 1); desc = [v(r, 4), v(r, 7)].filter(Boolean).join(" · "); own = v(r, 1); ctr = v(r, 5); }
+    if (!date || isNaN(amt) || !amt) continue;
+    const pp = desc.split(" · "); if (pp.length === 2 && pp[1].toLowerCase().includes(pp[0].toLowerCase())) desc = pp[1];
+    const t = mk(date, cleanDesc(desc), amt);
+    if (iban(own).length >= 8) t._own = iban(own);
+    if (iban(ctr).length >= 8) t._ctr = iban(ctr);
+    out.push(t);
+  }
+  return out.length ? out : null;
 }
 function parseRows(rows) {
   if (!rows || rows.length < 2) return null;
@@ -3137,11 +3171,16 @@ function parseRows(rows) {
   const iAmt = idx([/^(bedrag|amount|bedrag \(eur\)|transactiebedrag|bedrag eur|bedrag in eur)$/, /bedrag|amount/], /saldo|balance|valuta|currency|munt/);
   const iDeb = idx([/^(af|debet|debit|uitgaven|afschrijving|withdrawal)/]);
   const iCred = idx([/^(bij|credit|inkomsten|bijschrijving|deposit)/]);
-  const iSign = idx([/af ?\/? ?bij|debet ?\/ ?credit|credit ?\/ ?debit|^d\/c$|^c\/d$|^type$/]);
+  const iSign = idx([/af ?\/? ?bij|debet ?\/? ?credit|credit ?\/? ?debe?t|credit ?\/ ?debit|^d\/c$|^c\/d$|^type$/]);
   const descIdx = [];
-  for (const re of [/naam tegenpartij|tegenpartij naam|naam \/ omschrijving|^naam$|counterparty|payee|^name$|^tegenpartij$|begunstigde/, /omschrijving|mededeling|description|memo|vrije boodschap|details|kenmerk|transactie$/]) {
-    const i = H.findIndex((h, k) => re.test(h) && !descIdx.includes(k) && !/rekening|iban|bic|account|nummer|code|valuta/.test(h));
-    if (i > -1) descIdx.push(i);
+  // a name first, then what it was for; each in order of preference, so an empty reference column or an IBAN column never wins
+  for (const group of [[/naam tegenpartij|tegenpartij naam|naam \/ omschrijving|tegenrekeninghouder/, /^naam$|^name$|payee|begunstigde|counterparty name/, /^tegenpartij$|^counterparty$/],
+    [/^omschrijving|omschrijving-?1|^description|mededeling|vrije boodschap|memo/, /omschrijving|description|details|transactie$/, /kenmerk/]]) {
+    for (const re of group) {
+      const i = H.findIndex((h, k) => re.test(h) && !descIdx.includes(k) && !/rekening(?!houder)|iban|bic|account|nummer|code|valuta/.test(h)
+        && rows.slice(hIdx + 1, hIdx + 30).some(r => String(r[k] || "").trim() && !/^[A-Z]{2}\d{2}[A-Z0-9 ]{8,}$/.test(String(r[k]).trim())));
+      if (i > -1) { descIdx.push(i); break; }
+    }
   }
   if (iDate2 < 0 || (iAmt < 0 && iDeb < 0 && iCred < 0)) return null;
   // own account and counter account: used only to spot transfers between your own accounts, then thrown away
@@ -3171,7 +3210,9 @@ function cleanDesc(s) {
   const name = d.match(/\/NAME\/([^/]+)/i), remi = d.match(/\/REMI\/(?:USTD\/\/)?([^/]+)/i);
   if (name) d = name[1].trim() + (remi ? " · " + remi[1].trim() : "");
   d = d.replace(/\b[A-Z]{2}\d{2}\s?[A-Z]{4}\s?(?:\d{4}\s?){2,7}\d{0,4}\b/g, "")
-       .replace(/\b(Naam|Omschrijving|IBAN|Kenmerk|Datum\/Tijd|Pasvolgnr|Transactie|Term|Valutadatum):\s*/gi, m => /naam|omschrijving/i.test(m) ? "" : "")
+       .replace(/\b(Pasvolgnr|Transactie|Term|Valutadatum|Kenmerk|Machtiging ID|Incassant ID|IBAN|BIC):\s*\S+/gi, "")
+       .replace(/\bDatum\/Tijd:\s*[\d\-/.]+(\s+\d{1,2}:\d{2}(:\d{2})?)?/gi, "").replace(/\b\d{2}-\d{2}-\d{4}\s+\d{1,2}:\d{2}(:\d{2})?/g, "")
+       .replace(/\b(Naam|Omschrijving|IBAN|BIC|Kenmerk|Machtiging ID|Incassant ID|Pasvolgnr|Transactie|Term|Valutadatum):/gi, "")
        .replace(/\s{2,}/g, " ").replace(/^[\s·,;:-]+|[\s·,;:-]+$/g, "").trim();
   return d || "(geen omschrijving)";
 }
@@ -3955,7 +3996,11 @@ function stats(list) {
 }
 // "Persoon 3" stays its own payee: never merge different (anonymised) people into one
 const personOf = d => { const m = String(d).match(/\bPersoon (\d+)\b/); return m ? "Persoon " + m[1] : null; };
-const payeeKey = d => { const p = personOf(String(d).replace(/·.*$/, "")) || personOf(d); return p ? "persoon " + p.split(" ")[1] : payeeKeyRaw(d); };
+// the same description always gives the same payee: remembered, because the planning asks thousands of times
+const PAYEE_CACHE = new Map();
+const payeeKey = d => { d = String(d); let k = PAYEE_CACHE.get(d); if (k !== undefined) return k;
+  const p = personOf(d.replace(/·.*$/, "")) || personOf(d); k = p ? "persoon " + p.split(" ")[1] : payeeKeyRaw(d);
+  if (PAYEE_CACHE.size > 20000) PAYEE_CACHE.clear(); PAYEE_CACHE.set(d, k); return k; };
 const payeeKeyRaw = d => d.toLowerCase().replace(/[·].*$/, "").replace(/\b(bv|b\.v\.|nv|se|ab|gmbh|ltd)\b/g, "").replace(/[^a-zà-ÿ& ]+/g, " ").replace(/\b(rotterdam|amsterdam|utrecht|den haag|eindhoven|groningen|antwerpen|gent|brussel|leuven|centrum|centraal|nl|be)\b/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 3).join(" ");
 const payeeName = d => { const p = personOf(d.replace(/·.*$/, "")); if (p) return p; const k = d.replace(/\s*·.*$/, "").replace(/\s+\d[\d\s]*.*$/, "").replace(/\s+(rotterdam|amsterdam|utrecht|den haag|antwerpen|gent|brussel|centrum|centraal).*$/i, "").trim(); return k || d; };
 function fixedCosts(list) {
@@ -4075,7 +4120,10 @@ function render() {
   // the overview and the budget are about one month; longer stretches live in Terugblik
   const monthOnly = lastView === "overzicht" || lastView === "budget"; lastRenderOK = true;
   const valid = new Set([...months, ...fut, ...(monthOnly ? [] : [...years.filter(y => months.filter(m => m.startsWith(y)).length > 1), ...(years.length > 1 ? ["all"] : [])])]);
+  if (lastView === "overzicht") currentMonth = months[0] || "all"; // the overview is always now: the latest month; older months are in Terugblik
   if (!valid.has(currentMonth)) currentMonth = months[0] || "all";
+  { const nl = $("now-lbl"), run = currentMonth === ymNow();
+    nl.replaceChildren(el("i", { textContent: run || !months.length ? "Nu" : "Laatste" }), el("b", { textContent: months.length ? monthLabel(currentMonth) : "Nog geen gegevens" }), ...(run ? [el("small", { textContent: "tot vandaag" })] : [])); }
   const ms = $("month"); ms.replaceChildren();
   if (fut.length) { const og = el("optgroup", { label: "Verwachting" }); fut.slice().reverse().forEach(k => og.append(el("option", { value: k, textContent: monthLabel(k) + " (verwachting)" }))); ms.append(og); }
   for (const y of years) {
@@ -4134,7 +4182,7 @@ function render() {
   fc.value = [...fc.options].some(o => o.value === prev) ? prev : "";
   renderTable();
   renderBudget(); renderPipeline(); renderPrivacyBox(); renderReview();
-  renderTrend(); renderReport(); renderStore(); renderHistory(); renderPayslips(); renderIncome(); renderBadges(); renderCalendar(); renderBuyWhen();
+  renderReport(); renderStore(); renderHistory(); renderPayslips(); renderIncome(); renderBadges(); renderCalendar(); renderBuyWhen();
   renderSignals(); renderSubs(); renderRules(); renderGoals(); renderAiStrip(); renderPlanning(); renderTerugblik(); applyHidden(); setTimeout(fitTiles, 0);
   if (animateNow) settleSoon();
   animateNow = false; // later renders (small edits) stay still
@@ -4202,56 +4250,6 @@ function renderFuture() {
 }
 
 // ---------- month trend: income vs expenses per month, last 12 months ----------
-function renderTrend() {
-  const box = $("trend"); box.replaceChildren();
-  const all = [...new Set(txs.map(t => monthKey(t.date)))].sort();
-  if (!all.length) { box.append(el("p", { className: "muted", textContent: "Nog geen gegevens." })); return; }
-  // continuous run of months ending at the latest (or the selected year's last), max 12
-  let end = all[all.length - 1];
-  if (isYear(currentMonth)) end = all.filter(m => m.startsWith(currentMonth)).pop() || end;
-  if (isMonth(currentMonth) && currentMonth > end) end = currentMonth;
-  const seq = []; let [y, m] = end.split("-").map(Number);
-  while (seq.length < 12) { const k = `${y}-${String(m).padStart(2, "0")}`; if (k < all[0]) break; seq.unshift(k); m--; if (!m) { m = 12; y--; } }
-  const rows = seq.map(k => { const s = stats(txs.filter(t => monthKey(t.date) === k)); return { k, inc: s.inc, exp: s.exp, net: s.net, has: txs.some(t => monthKey(t.date) === k) }; });
-  $("trend-sub").textContent = seq.length < 2 ? "Voeg meer maanden toe om je ontwikkeling te zien. Klik op een maand om die te bekijken." :
-    `Gemiddeld ${fmt(rows.reduce((a, r) => a + r.exp, 0) / rows.filter(r => r.has).length)} uitgaven per maand over ${rows.filter(r => r.has).length} maanden. Klik op een maand om die te bekijken.`;
-  const W = 1080, H = 240, L = 64, R = 12, T = 14, B = 30;
-  const hi0 = Math.max(100, ...rows.map(r => Math.max(r.inc, r.exp)));
-  let lo = Math.min(0, ...rows.map(r => r.net));
-  const stepV = niceStep((hi0 - lo) / 4); const hi = Math.ceil(hi0 / stepV) * stepV; lo = Math.floor(lo / stepV) * stepV;
-  const y_ = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  const slot = (W - L - R) / rows.length, bw = Math.min(26, slot * 0.28);
-  const svg = S("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Inkomsten en uitgaven per maand" });
-  for (let v = lo; v <= hi + 1e-9; v += stepV) {
-    svg.append(S("line", { x1: L, x2: W - R, y1: y_(v), y2: y_(v), stroke: "var(--line)", "stroke-dasharray": Math.abs(v) < 1e-9 ? "" : "2 4" }));
-    svg.append(S("text", { x: L - 10, y: y_(v) + 4, "text-anchor": "end" }, eur0.format(v || 0)));
-  }
-  const pts = [];
-  rows.forEach((r, i) => {
-    const cx = L + slot * i + slot / 2;
-    const g = S("g", { class: "trend-bar", tabindex: "0", role: "button", "aria-label": `${monthLabel(r.k)}: inkomsten ${fmt(r.inc)}, uitgaven ${fmt(r.exp)}` });
-    if (r.k === currentMonth) g.append(S("rect", { x: L + slot * i + 2, y: T - 6, width: slot - 4, height: H - T - B + 6, rx: 10, fill: "var(--accent-soft)" }));
-    const bi = S("rect", { x: cx - bw - 2, y: y_(r.inc), width: bw, height: Math.max(0, y_(0) - y_(r.inc)), rx: 4, fill: "var(--in)" });
-    const be = S("rect", { x: cx + 2, y: y_(r.exp), width: bw, height: Math.max(0, y_(0) - y_(r.exp)), rx: 4, fill: "var(--out)" });
-    if (animateNow) [bi, be].forEach((b, j) => { b.setAttribute("class", "grow"); b.style.animationDelay = (0.1 + i * 0.05 + j * 0.04) + "s"; });
-    g.append(bi, be);
-    g.append(S("rect", { x: L + slot * i, y: T, width: slot, height: H - T - B, fill: "transparent" }));
-    const [yy, mm] = r.k.split("-");
-    g.append(S("text", { x: cx, y: H - 9, "text-anchor": "middle", "font-weight": r.k === currentMonth ? "700" : "400" }, MONTHS[+mm - 1].slice(0, 3) + (mm === "01" || i === 0 ? " '" + yy.slice(2) : "")));
-    g.append(S("title", {}, `${monthLabel(r.k)}\nInkomsten ${fmt(r.inc)}\nUitgaven ${fmt(r.exp)}\nOver (incl. sparen) ${fmt(r.net)}`));
-    // picking a month swaps the figures in place: no replay of all animations, and the page stays where it is
-    const pick = () => {
-      if (!r.has || r.k === currentMonth) return;
-      currentMonth = r.k; render();
-      showToast(`Je bekijkt nu ${monthLabel(r.k)}.`, null, { label: "Naar boven", fn: () => window.scrollTo({ top: 0, behavior: "smooth" }) });
-    };
-    g.addEventListener("click", pick); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-    svg.append(g);
-    if (r.has) pts.push([cx, y_(r.net)]);
-  });
-  const wrap = el("div", { style: "overflow-x:auto" }); svg.style.minWidth = Math.max(420, rows.length * 56) + "px"; wrap.append(svg); box.append(wrap);
-}
-
 // ---------- saved AI report for the selected month ----------
 function renderReport() {
   if (repCtl) return; // streaming
@@ -4426,12 +4424,14 @@ function showView() {
     if ((v === "overzicht" || v === "planning" || v === "terugblik") && lastView !== null && txs.length) { animNext(); render(); }
   }
   lastView = v;
-  { const mo = v === "overzicht" || v === "budget"; // the month list differs there: rebuild it when that changes
-    if (mo !== periodMonthOnly) { periodMonthOnly = mo; if (lastRenderOK) render(); } }
+  { const mo = v === "overzicht" || v === "budget", latest = dataMonths().slice(-1)[0]; // the month list differs there: rebuild it when that changes
+    const stale = mo !== periodMonthOnly || (v === "overzicht" && latest && currentMonth !== latest);
+    periodMonthOnly = mo; if (stale && lastRenderOK) render(); }
   if (v === "overzicht") setTimeout(fitTiles, 30);
   // the month bar lives where a period matters (overview, transactions, budget, assistant), not in every view
   const slot = document.querySelector(`main.view[data-view="${v}"] .period-slot`), mn = $("monthnav");
   if (slot) { slot.append(mn); mn.hidden = false; } else mn.hidden = true;
+  mn.classList.toggle("now", v === "overzicht"); $("now-lbl").hidden = v !== "overzicht"; // the overview shows now, without browsing months
   if (typeof applyHidden === "function" && $("cards-badge")) applyHidden();
 }
 window.addEventListener("hashchange", showView);
@@ -5845,6 +5845,7 @@ function planModel() {
     return { c, amt: Math.max(0, (bud || avg) - covered), src: bud ? "budget" : "gemiddeld" };
   }).filter(v => v.amt >= 1);
   const longHistory = months.length >= 13;
+  let payeeMonths = null; // payee → the months it appears in, built once per model
   return {
     months, basis, n, income: (regInc > 0 ? regInc : Math.max(0, allInc)) + recInc, incomeNote: recInc && regInc <= 0 ? "je vaste inkomsten" : regInc > 0 ? "salaris en toeslagen" : "gemiddeld", oneOff, oneOffOut, holiday, recs,
     holidayFor(m) {
@@ -5858,8 +5859,9 @@ function planModel() {
     yearlyFor(m) {
       if (!longHistory) return [];
       const prev = addMonths(m, -12), monthly = new Set(fixedList.map(f => f.key));
+      if (!payeeMonths) { payeeMonths = new Map(); txs.forEach(x => { const k = payeeKey(x.desc); if (!payeeMonths.has(k)) payeeMonths.set(k, new Set()); payeeMonths.get(k).add(monthKey(x.date)); }); }
       return txs.filter(t => monthKey(t.date) === prev && counted(t) && Math.abs(t.amount) >= 100 && t.cat !== "Sparen & beleggen" && !monthly.has(subKey(t.desc)) && !HOLIDAY_RE.test(t.orig || t.desc))
-        .filter(t => new Set(txs.filter(x => payeeKey(x.desc) === payeeKey(t.desc)).map(x => monthKey(x.date))).size <= 2)
+        .filter(t => payeeMonths.get(payeeKey(t.desc)).size <= 2)
         .filter(t => t.amount < 0 ? FIXEDISH.includes(t.cat) || t.cat === "Belastingen" : t.cat === "Salaris" || t.cat === "Toeslagen & uitkeringen")
         .map(t => ({ name: payeeName(t.desc) + " (vorig jaar)", amt: t.amount, yearly: true }));
     },
