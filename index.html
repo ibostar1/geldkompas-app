@@ -1664,6 +1664,7 @@ details.yp-more.yt-in-card > summary { display: none }
 /* explanations under titles: only when you switch on Uitleg tonen */
 :root:not([data-tips]) .tip { display: none !important }
 /* the example banner: in full on Overzicht, elsewhere a small pill */
+.banner:has(> span > .tag:only-child) { padding-top: 8px; padding-bottom: 8px; align-items: center }
 .demo-pill { display: none; align-self: center; margin-left: 4px; padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 700; white-space: nowrap }
 body:has(#view-overzicht[hidden]) #test-banner, body:has(#view-overzicht[hidden]) #sample-banner { display: none !important }
 body:has(#view-overzicht[hidden]):has(#test-banner:not([hidden])) .demo-pill, body:has(#view-overzicht[hidden]):has(#sample-banner:not([hidden])) .demo-pill { display: inline-block }
@@ -1814,8 +1815,8 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <div class="eb-chips" id="eb-chips"></div>
     <button class="primary small" id="eb-done">Klaar</button>
   </div>
-  <div class="banner test-banner" id="test-banner" hidden><span><span class="tag">🧪 Voorbeeld</span>Je bekijkt een jaar aan verzonnen gegevens. Je echte gegevens worden niet aangeraakt en er gaat niets naar je Claude-account.</span><button id="test-off">Voorbeeld uit</button></div>
-  <div class="banner" id="sample-banner"><span><span class="tag">Voorbeeld</span>Je ziet verzonnen gegevens. Voeg je eigen afschrift toe en Geldkompas doet de rest.</span><button class="primary" id="sample-add">Afschrift toevoegen</button></div>
+  <div class="banner test-banner" id="test-banner" hidden><span><span class="tag">🧪 Voorbeeld</span></span><button id="test-off">Voorbeeld uit</button></div>
+  <div class="banner" id="sample-banner"><span><span class="tag">🧪 Voorbeeld</span></span><button class="primary" id="sample-add">Afschrift toevoegen</button></div>
   <nav class="botnav" id="botnav" aria-label="Onderdelen"></nav><div class="botmore" id="botmore" role="menu" aria-label="Meer onderdelen" hidden></div><div class="fab-dim" id="fab-dim" hidden></div><div class="fab-menu" id="fab-menu" role="menu" aria-label="Toevoegen" hidden></div><button type="button" class="qa-fab" id="qa-fab" aria-label="Toevoegen" title="Toevoegen" aria-expanded="false" aria-controls="fab-menu"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <dialog class="qa" id="qa" aria-labelledby="qa-h">
     <div class="qa-head"><h2 id="qa-h">Toevoegen</h2><button type="button" class="quiet qa-x" id="qa-close" aria-label="Sluiten">✕</button></div>
@@ -1858,7 +1859,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="stats">
           <div class="stat"><span class="label"><i style="background:var(--in)"></i>Inkomsten</span><span class="v in" id="s-in">–</span><span class="s" id="s-in-s"></span></div>
           <div class="stat"><span class="label"><i style="background:var(--out)"></i>Uitgaven</span><span class="v out" id="s-out">–</span><span class="s" id="s-out-s"></span></div>
-          <div class="stat"><span class="label"><i style="background:var(--save)"></i>Gespaard of belegd</span><span class="v save" id="s-save">–</span><span class="s" id="s-save-s"></span></div>
+          <div class="stat"><span class="label"><i style="background:var(--save)"></i>Gespaard</span><span class="v save" id="s-save">–</span><span class="s" id="s-save-s"></span></div>
         </div>
         <div class="yoy" id="yoy" hidden></div>
       </div>
@@ -4087,11 +4088,9 @@ function render() {
   if (isFut) renderFuture();
   else {
   // hero
-  $("h-label").textContent = isMonth(currentMonth) ? "Overgehouden" : `Overgehouden · gemiddeld ${fmt(s.net / monthsInPeriod())} per maand`;
+  $("h-label").textContent = "Overgehouden";
   const hn = $("h-net"); countTo(hn, s.net, signed); hn.className = "big " + (s.net >= 0 ? "" : "out");
-  $("h-sub").textContent = !list.length ? "Nog geen transacties in deze periode." :
-    s.net >= 0 ? `Er kwam ${fmt(s.inc)} binnen. Na uitgaven${s.saved ? " en sparen" : ""} bleef er ${fmt(s.net)} over.` :
-    `Er ging ${fmt(-s.net)} meer uit dan er binnenkwam.`;
+  $("h-sub").textContent = !list.length ? "Nog geen transacties in deze periode." : "";
   renderYoY(s);
   const fb = $("flowbar"); fb.replaceChildren();
   const tot = Math.max(s.inc, s.exp + s.saved) || 1;
@@ -4131,8 +4130,7 @@ function renderRunning(s) {
   const coming = planRecs().filter(x => { const every = x.every || 1, next = addMonths(x.upto, every); return next === currentMonth && `${currentMonth}-${pad2(dayIn(currentMonth, x.day))}` > today; })
     .sort((a, b) => a.day - b.day);
   const list = coming.slice(0, 3).map(x => `${x.desc.toLowerCase()} ${signed(x.amount)} op de ${x.day}e`);
-  $("h-sub").textContent += ` Aan het eind van ${mName} verwacht je ${signed(r.net)} over, net als in je Planning.` +
-    (list.length ? ` Nog te komen: ${list.join(", ")}${coming.length > 3 ? ` en ${coming.length - 3} meer` : ""}.` : "");
+  void list; $("h-sub").textContent = `Eind ${mName}: ${signed(r.net)}`;
 }
 // ---------- months after your last statement: the overview shows what to expect ----------
 function futureMonths() {
@@ -4148,8 +4146,7 @@ function renderFuture() {
   const inc = r.inc + r.alt + r.interest + plannedIn, exp = r.fixed + r.vari + plannedOut, saved = Math.min(Math.max(0, r.net), model.saving);
   $("h-label").textContent = "Verwacht over";
   const hn = $("h-net"); countTo(hn, r.net, signed); hn.className = "big " + (r.net >= 0 ? "" : "out");
-  $("h-sub").textContent = `Zo ziet ${MONTHS[+r.m.slice(5) - 1]} eruit als het gaat zoals gewoonlijk${active ? ", met je wat-als-keuzes uit Planning" : ""}. Je verwacht ${fmt(inc)} binnen te krijgen en ${fmt(exp)} uit te geven.` +
-    (model.saving >= 1 ? ` Gewoonlijk zet je ${fmt(model.saving)} per maand opzij.` : "") + ` Gebaseerd op ${model.n} ${model.n === 1 ? "maand" : "maanden"} historie.`;
+  $("h-sub").textContent = "";
   $("yoy").hidden = true;
   const fb = $("flowbar"); fb.replaceChildren();
   const tot = Math.max(inc, exp + saved) || 1;
@@ -5029,13 +5026,7 @@ function renderInsights(list, s, label) {
   if (!list.length) { $("h-sub").textContent = txs.length && isMonth(currentMonth) ? `${monthLabel(currentMonth).replace(/^./, c => c.toUpperCase())} is net begonnen: alle categorieën staan nog op nul. ` + say("Zodra je een afschrift met deze maand toevoegt, vult alles zich vanzelf.") : say("Voeg een afschrift toe om je overzicht te zien."); return; }
   const rate = s.inc ? Math.max(0, s.net) / s.inc : 0;
   const top = s.cats.slice(0, 3).map(([c]) => c.toLowerCase());
-  // short: the amounts themselves are in the tiles right below
-  $("h-sub").textContent =
-    // only what the numbers do not show already
-    (s.net >= 0 && s.saved > s.net + 0.5 ? `${fmt(s.saved - s.net)} van wat je opzij zette, kwam uit je buffer. ` : "") +
-    // where it went is in the category card right below
-
-    (s.xferN ? ` ${s.xferN} ${s.xferN === 1 ? "eigen overboeking telt" : "eigen overboekingen tellen"} niet mee.` : "");
+  $("h-sub").textContent = ""; // the numbers say it
 }
 // search text, or an amount: "59,95", ">100", "<20", "50-100" (always on the amount without sign)
 function amountQuery(q) {
@@ -7357,7 +7348,7 @@ function renderAiStrip() {
 // ================= same month last year =================
 function renderYoY(s) {
   const box = $("yoy"); box.replaceChildren();
-  if (isSample || !isMonth(currentMonth)) { box.hidden = true; return; }
+  box.hidden = true; return; // no comparison line at the top: Terugblik has it
   const [y, m] = currentMonth.split("-"), prevKey = `${+y - 1}-${m}`;
   const prevList = txs.filter(t => monthKey(t.date) === prevKey);
   if (!prevList.length) { box.hidden = true; return; }
@@ -9090,7 +9081,7 @@ function applyManualUI() {
   $("imp-h").textContent = man ? "Zelf invoeren" : "Afschrift toevoegen";
   const ab = $("add-btn"); ab.querySelector(".lbl-l").textContent = man ? "Toevoegen" : "Afschrift toevoegen"; ab.title = man ? "Een betaling of maandtotalen invoeren" : "";
   $("sample-add").textContent = man ? "Zelf invoeren" : "Afschrift toevoegen";
-  const bt = $("sample-banner").querySelector(":scope > span"); if (bt) bt.lastChild.textContent = man ? "Je ziet verzonnen gegevens. Voer je eigen uitgaven en inkomsten in, dan verdwijnen deze voorbeelden." : "Je ziet verzonnen gegevens. Voeg je eigen afschrift toe en Geldkompas doet de rest.";
+  // the banner is just the tag and the button: no sentence
   const pk = document.querySelector(".ps-pick"); if (pk) pk.hidden = man;
   $("qa-fab").hidden = !NOAI(aiMode);
   // fixed texts that speak of statements have a version for entering things yourself
@@ -9587,7 +9578,7 @@ function setWhatIf(on) {
 // ---------- the test version: on and off, each time with a fresh start of the page ----------
 if (GK_APP) { // in the app there is no Claude account: say where things stay
   const tp = document.querySelector('#view-instellingen section[data-set="test"] .card-head p'); if (tp) tp.textContent = "Bekijk de app met een heel jaar aan verzonnen gegevens, en probeer alles uit: invoeren, plannen, rekenhulpen. Je echte gegevens blijven apart en worden niet aangeraakt. Zet het weer uit om terug te gaan naar je eigen gegevens.";
-  const bt = $("test-banner").querySelector(":scope > span"); if (bt) bt.lastChild.textContent = "Je bekijkt een jaar aan verzonnen gegevens. Je echte gegevens worden niet aangeraakt.";
+  // the test banner is just the tag and the button
 }
 $("test-on").checked = testMode; $("test-tools").hidden = !testMode; $("test-banner").hidden = !testMode;
 $("test-sub").textContent = testMode ? "Aan: je bekijkt verzonnen gegevens" : "Uit: je ziet je eigen gegevens";
