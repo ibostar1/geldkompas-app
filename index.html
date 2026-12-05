@@ -7162,9 +7162,8 @@ function renderTbMonth() {
   parts.push(el("div", { className: "tm-cols one" },
     el("div", {}, el("h3", { textContent: "Waar het naartoe ging" }), el("div", { className: "tm-catgrid" }, ...(catRows.length ? catRows : [el("p", { className: "muted small", textContent: "Geen uitgaven in deze maand." })])))));
   const toOv = el("button", { type: "button", className: "small", textContent: "Open in Overzicht" }); toOv.onclick = () => { currentMonth = m; go("overzicht"); render(); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); };
-  const toCal = el("button", { type: "button", className: "quiet small", textContent: "In de kalender" }); toCal.onclick = () => { calMonth = m; calDay = null; if (hiddenCards.includes("cal-card")) { hiddenCards = hiddenCards.filter(x => x !== "cal-card"); applyHidden(); hiddenCards.push("cal-card"); } renderCalendar(); const c = $("cal-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); };
   const toTx = el("button", { type: "button", className: "quiet small", textContent: "Transacties" }); toTx.onclick = () => { currentMonth = m; go("transacties"); render(); };
-  parts.push(el("div", { className: "tm-acts" }, toOv, toCal, toTx));
+  parts.push(el("div", { className: "tm-acts" }, toOv, toTx));
   body.replaceChildren(...parts);
 }
 $("tm-month").onchange = e => { tmMonth = e.target.value; renderTbMonth(); };
