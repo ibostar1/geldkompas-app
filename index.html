@@ -6138,9 +6138,11 @@ var LABEL_EXTRA = { none: 0, ab: 10000, ap: 20000, app: 30000 };
 function maxLoan(s) {
   const inc = (s.ink || 0) + (s.ink2 || 0); if (inc <= 0) return null;
   const toets = s.vast === "kort" ? Math.max(5, s.rente) : s.rente, q = woonquote(inc, toets);
-  const debt = (s.duo || 0) * 1.25 + (s.lening || 0) + (s.limiet || 0) * 0.02, perMonth = Math.max(0, inc * q / 12 - debt), pay1 = annuity(1, toets, 360);
-  const base = pay1 > 0 ? perMonth / pay1 : 0;
-  return { base, total: base + (LABEL_EXTRA[s.label] || 0), q, toets, perMonth, inc, debt, debtCost: pay1 > 0 ? Math.min(base, debt / pay1) : 0, pay1 };
+  const debt = (s.duo || 0) * 1.25 + (s.lening || 0) + (s.limiet || 0) * 0.02, perMonth = inc * q / 12, pay1 = annuity(1, toets, 360);
+  // debts cost a fixed amount of room, reckoned at a 5% test rate: so a higher rate never gives more room
+  // (the woonquote rises with the rate; subtracting the debt from the monthly room would let the loan grow with the rate)
+  const free = pay1 > 0 ? inc * q / 12 / pay1 : 0, debtLoan = debt / annuity(1, 5, 360), base = Math.max(0, free - debtLoan);
+  return { base, total: base + (LABEL_EXTRA[s.label] || 0), q, toets, perMonth, inc, debt, debtCost: Math.min(free, debtLoan), pay1 };
 }
 function bigStat(label, v, opt = {}) { return el("div", { className: "big-stat" + (opt.hero ? " hero" : "") }, el("span", { textContent: label }), el("b", { className: opt.cls || "", textContent: v }), opt.sub ? el("small", { textContent: opt.sub }) : null); }
 // what this does to what you have left each month
@@ -6303,7 +6305,7 @@ function hypoMaxCalc() {
   out.push(el("div", { className: "big-act" }, go));
   out.push(bigWhy([
     el("p", { className: "big-note", textContent: `Van ${e0(ml.inc)} bruto mag ${(ml.q * 100).toFixed(1).replace(".", ",")}% naar je woonlasten: ${e0(ml.inc * ml.q / 12)} per maand. Dat percentage (de woonquote) hangt af van je inkomen en de rente.` }),
-    ml.debt > 0.5 ? el("p", { className: "big-note", textContent: `Daar gaat ${e0(ml.debt)} per maand af voor je schulden: je studieschuld telt zwaarder mee (× 1,25), leningen en lease met hun maandbedrag, en een limiet met 2% per maand. Er blijft ${e0(ml.perMonth)} per maand over.` }) : null,
+    ml.debt > 0.5 ? el("p", { className: "big-note", textContent: `Je schulden tellen mee als ${e0(ml.debt)} per maand (studieschuld × 1,25, leningen en lease met hun maandbedrag, een limiet met 2%). Dat kost je ${e0(Math.round(ml.debtCost / 1000) * 1000)} leenruimte, gerekend met 5% rente, zodat een hogere rente je nooit meer laat lenen.` }) : null,
     el("p", { className: "big-note", textContent: `Dat bedrag wordt omgerekend naar een hypotheek over 30 jaar bij ${String(ml.toets).replace(".", ",")}% rente${s.vast === "kort" && s.rente < 5 ? " (bij een rentevaste periode korter dan 10 jaar wordt met minstens 5% gerekend)" : ""}${LABEL_EXTRA[s.label] ? `, plus ${e0(LABEL_EXTRA[s.label])} voor het energielabel` : ""}. Je leent nooit meer dan wat het huis waard is.` }),
     el("p", { className: "big-note", textContent: "Een schatting volgens de Nibud-methode (2026), niet de officiële tabel. Leeftijd (AOW), een tijdelijk contract of zzp-inkomen en de geldverstrekker zelf kunnen het bedrag veranderen. Een adviseur rekent het precies uit." })].filter(Boolean)));
   return out;
