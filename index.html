@@ -1361,6 +1361,17 @@ details.privacy-box > summary { cursor: pointer; list-style-position: inside }
 .worth-line b.out { color: var(--out) }
 .worth-line b.empty { color: var(--accent); font-family: inherit; font-size: 0.9rem; font-weight: 600 }
 .worth-line .wl-go { color: var(--muted); font-size: 1.15rem; line-height: 1 }
+/* the worth: a chip top right on a wide screen, a line under the numbers on a smaller one */
+.hero > div:first-child { position: relative }
+.worth-chip { position: absolute; top: 0; right: 0; display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px 6px 10px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font-size: 0.8rem; font-weight: 500; white-space: nowrap }
+.worth-chip:hover { background: var(--surface-2); color: var(--fg) }
+.worth-chip b { color: var(--fg); font-family: var(--num-font); font-size: 0.95rem; font-weight: 650; font-variant-numeric: tabular-nums }
+.worth-chip b.out { color: var(--out) }
+.worth-chip b.empty { color: var(--accent); font-family: inherit; font-size: 0.8rem; font-weight: 600 }
+.worth-chip .wl-go { color: var(--muted) }
+@media (min-width: 900px) { .worth-line { display: none } }
+@media (max-width: 899px) { .worth-chip { display: none } }
+.worth-line[hidden], .worth-chip[hidden] { display: none !important }
 .yoy .d { font-weight: 600; font-variant-numeric: tabular-nums }
 /* export menu + search toggle */
 .exp-menu { width: min(340px, calc(100vw - 32px)); padding: 14px; gap: 10px }
@@ -1909,6 +1920,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <section class="card hero" aria-label="Resultaat van de periode">
       <div>
         <div class="period-slot"></div>
+        <button type="button" class="worth-chip" id="h-worth-chip"><span aria-hidden="true">🏦</span> <span id="h-worth-cl">Vermogen</span> <b id="h-worth-cv">–</b><span class="wl-go" aria-hidden="true">›</span></button>
         <span class="label" id="h-label">Over deze maand</span>
         <div class="big" id="h-net">–</div>
         <p class="sub" id="h-sub"></p>
@@ -5998,13 +6010,15 @@ function renderWorthLine() {
   v.className = !assets.length ? "empty" : w.vermogen < 0 ? "out" : "";
   b.setAttribute("aria-label", assets.length ? `Totaal vermogen ${money(w.vermogen)}, bekijk of pas aan in Planning` : "Vul je vermogen in, in Planning");
   b.hidden = tabHidden("planning");
+  const c = $("h-worth-chip"), cv = $("h-worth-cv");
+  if (c) { c.hidden = b.hidden; $("h-worth-cl").textContent = assets.length ? "Vermogen" : "Vermogen invullen"; cv.textContent = assets.length ? v.textContent : ""; cv.className = v.className === "empty" ? "" : v.className; c.setAttribute("aria-label", b.getAttribute("aria-label")); }
 }
 function openWorth() {
   go("planning"); setFold("as-card", false); applyFolds();
   setTimeout(() => { const c = $("as-card"); if (!c) return; const box = $("sp-extra-cards"); if (box && c.parentElement === box) box.prepend(c);
     c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); if (!assets.length) { const n = $("a-name"); if (n) n.focus({ preventScroll: true }); } }, 120);
 }
-$("h-worth").onclick = openWorth;
+$("h-worth").onclick = openWorth; $("h-worth-chip").onclick = openWorth;
 function renderAssets() {
   renderWorthLine();
   const ul = $("assets"); ul.replaceChildren();
