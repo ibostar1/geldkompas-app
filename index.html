@@ -7325,12 +7325,14 @@ async function buildWorkbook(scope, useOrig) {
   // 2. Categories per month
   const ms = months.map(m => stats(list.filter(t => monthKey(t.date) === m)));
   const catRows = (title, cats, key) => {
-    const rows = [[title]];
+    const rows = [];
     cats.forEach(c => { const vals = ms.map(s => r2(key === "cm" ? (s.cm[c] || 0) : (Object.fromEntries(s.incCats)[c] || 0))); const tot = vals.reduce((a, b) => a + b, 0); if (tot) rows.push([c, ...vals, r2(tot), r2(tot / months.length)]); });
-    return rows;
+    return rows.length ? [[title], ...rows] : [];
   };
   const savedRow = ["Sparen & beleggen", ...ms.map(s => r2(s.saved)), r2(ms.reduce((a, s) => a + s.saved, 0)), r2(ms.reduce((a, s) => a + s.saved, 0) / Math.max(1, months.length))];
-  const cat = [["Categorie", ...months.map(monthLabel), "Totaal", "Gemiddeld per maand"], ...catRows("Uitgaven", EXPENSE_CATS.filter(c => c !== "Sparen & beleggen"), "cm"), [], savedRow, [], ...catRows("Inkomsten", INCOME_CATS, "inc")];
+  const outRows = catRows("Uitgaven", [...new Set([...EXPENSE_CATS, ...ms.flatMap(s => Object.keys(s.cm))])].filter(c => c !== "Sparen & beleggen"), "cm"),
+    inRows = catRows("Inkomsten", [...new Set([...INCOME_CATS, ...ms.flatMap(s => s.incCats.map(x => x[0]))])], "inc");
+  const cat = [["Categorie", ...months.map(monthLabel), "Totaal", "Gemiddeld per maand"], ...outRows, ...(savedRow[months.length + 1] ? [[], savedRow] : []), ...(inRows.length ? [[], ...inRows] : [])];
   sheet("Categorieën", cat, { money: months.map((_, i) => i + 1).concat([months.length + 1, months.length + 2]), widths: [24, ...months.map(() => 14), 14, 18] });
   // 3. Budget vs actual (average per month)
   const avg = c => list.filter(t => t.cat === c && t.amount < 0).reduce((a, t) => a - t.amount, 0) / Math.max(1, months.length);
@@ -7340,9 +7342,9 @@ async function buildWorkbook(scope, useOrig) {
   sheet("Budget", bud, { money: [1, 2, 3], pct: [4], widths: [24, 16, 28, 14, 10] });
   // 4. Transactions
   const kind = t => t.cat === TRANSFER ? "Eigen overboeking" : t.cat === "Sparen & beleggen" ? "Sparen" : t.amount >= 0 ? "Inkomst" : "Uitgave";
-  const tx = [["Datum", "Maand", "Omschrijving", "Categorie", "Soort", "Bedrag", "Gecontroleerd door AI"]];
-  list.forEach(t => { const [yy, mm, dd] = t.date.split("-").map(Number); tx.push([new Date(Date.UTC(yy, mm - 1, dd, 12)), monthLabel(monthKey(t.date)), useOrig && t.orig ? t.orig : t.desc, t.cat, kind(t), t.amount, t.checked ? "ja" : "nee"]); });
-  sheet("Transacties", tx, { date: [0], money: [5], widths: [12, 16, 48, 22, 16, 13, 10], filter: true });
+  const tx = [["Datum", "Maand", "Omschrijving", "Categorie", "Soort", "Bedrag"]];
+  list.forEach(t => { const [yy, mm, dd] = t.date.split("-").map(Number); tx.push([new Date(Date.UTC(yy, mm - 1, dd, 12)), monthLabel(monthKey(t.date)), useOrig && t.orig ? t.orig : t.desc, t.cat, kind(t), t.amount]); });
+  sheet("Transacties", tx, { date: [0], money: [5], widths: [12, 16, 48, 22, 16, 13], filter: true });
   // 5. Subscriptions
   const sb = [["Betaling", "Categorie", "Per keer", "Per jaar", "Status"]];
   subscriptions().forEach(s => sb.push([useOrig ? s.name : anonymizeQuiet(s.name), s.cat, r2(s.cur), s.stopped ? 0 : r2(s.year), s.stopped ? `Niet meer gezien sinds ${monthLabel(s.lastMonth)}` : s.change > 0 ? `${fmt(s.change)} duurder sinds ${monthLabel(s.changedIn)}` : "Actief"]));
@@ -7358,16 +7360,20 @@ $("xl-menu").addEventListener("click", e => e.stopPropagation());
 document.addEventListener("click", () => closeXl());
 $("xl-go").onclick = async () => {
   if (!txs.length) { $("xl-note").textContent = "Er is nog niets om te exporteren."; return; }
-  if (!downloads) { $("xl-note").textContent = "Downloaden kan alleen als je Geldkompas via Claude opent."; return; }
   const scope = document.querySelector('input[name="xl-scope"]:checked').value, btn = $("xl-go");
   btn.disabled = true; $("xl-note").textContent = "Excel-bestand maken…";
   try {
     const data = await buildWorkbook(scope, $("xl-orig").checked);
     const name = `geldkompas-${scope === "all" ? "alles" : currentMonth}${isSample ? "-voorbeeld" : ""}.xlsx`;
-    await downloads.save({ filename: name, data });
+    if (downloads) await downloads.save({ filename: name, data });
+    else { // outside Claude (the app from GitHub): the share sheet on a phone, a normal download on a computer
+      const file = new File([data], name, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "Geldkompas" });
+      else { const a = el("a", { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    }
     $("xl-note").textContent = `${name} opgeslagen.`;
   } catch (e) {
-    $("xl-note").textContent = e && e.code === "declined" ? "Opslaan geannuleerd." : e && e.message === "lib" ? "De Excel-module kon niet geladen worden. Controleer je internetverbinding." : "Het Excel-bestand kon niet worden gemaakt.";
+    $("xl-note").textContent = e && (e.code === "declined" || e.name === "AbortError") ? "Opslaan geannuleerd." : e && e.message === "lib" ? "De Excel-module kon niet geladen worden. Controleer je internetverbinding." : "Het Excel-bestand kon niet worden gemaakt.";
   } finally { btn.disabled = false; }
 };
 
