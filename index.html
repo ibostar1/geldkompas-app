@@ -412,6 +412,8 @@ a { color: var(--accent) }
 .tile.active { outline: 2px solid var(--fg); outline-offset: -2px }
 .tm-pop.cat-det { color: var(--fg); position: static; z-index: auto; width: auto !important; margin-top: 12px; box-shadow: none; border: 1px solid var(--line); border-top: 3px solid var(--tp-color, var(--line)) }
 .tm-pop.cat-det.in { animation: catDet .22s ease-out }
+/* tiles show only the emoji and the amount: the name is in the panel that opens */
+#donut .tile .nm, #donut .tile .pc { display: none }
 @keyframes catDet { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
 @media (max-width: 760px) { .rep-grid { grid-template-columns: minmax(0, 1fr) } }
 .signals li.go { cursor: pointer } .signals li.go:hover strong { color: var(--accent) }
@@ -4690,7 +4692,7 @@ function squarify(items, x, y, w, h) {
 function renderDonut(s) {
   const box = $("donut"), cats = $("cats"); box.replaceChildren(); cats.replaceChildren(); cats.hidden = true; { const d = $("cat-det"); if (d) d.hidden = true; }
   if (!s.cats.length) { box.append(el("p", { className: "muted", textContent: "Nog geen uitgaven in deze periode." })); return; }
-  box.append(el("div", { className: "cat-sum" }, el("strong", { textContent: fmt(s.exp) }), el("span", { className: "muted", textContent: `uitgegeven aan ${s.cats.length} ${s.cats.length === 1 ? "categorie" : "categorieën"}` })));
+  box.append(el("div", { className: "cat-sum" }, el("strong", { textContent: fmt(s.exp) })));
   // very small categories together, so no tile becomes a sliver
   const big = s.cats.filter(([, v]) => v / s.exp >= 0.025), small = s.cats.filter(([, v]) => v / s.exp < 0.025);
   const list = big.map(([c, v]) => ({ c, v }));
@@ -4716,7 +4718,7 @@ function renderDonut(s) {
     }
     // hover (or tap on a phone) shows a balloon with the details and a button to the transactions
     tile.onclick = e => { e.stopPropagation(); showTilePop(t, tile, s); };
-    tile.onmouseenter = () => { if (matchMedia("(hover: hover)").matches) { clearTimeout(popHide); clearTimeout(popShow); popShow = setTimeout(() => showTilePop(t, tile, s), 140); } };
+    tile.onmouseenter = () => { if (!tilePopInline() && matchMedia("(hover: hover)").matches) { clearTimeout(popHide); clearTimeout(popShow); popShow = setTimeout(() => showTilePop(t, tile, s), 140); } };
     tile.onmouseleave = () => { clearTimeout(popShow); hideTilePopSoon(); };
     map.append(tile);
   });
@@ -4732,7 +4734,7 @@ function openCategory(c) {
   $("f-cat").value = c || ""; renderTable();
 }
 // on a phone (or any touch screen) the details open as a panel right under the tiles: nothing floats over the page or the bar
-function tilePopInline() { return !matchMedia("(hover: hover)").matches || (typeof layoutNow === "function" && layoutNow() === "phone"); }
+function tilePopInline() { return true; }
 function hideTilePop() { const p = $("tm-pop"); if (p) p.hidden = true; const d = $("cat-det"); if (d) d.hidden = true; document.querySelectorAll(".tile.active").forEach(x => x.classList.remove("active")); }
 function hideTilePopSoon() { if (tilePopInline()) return; clearTimeout(popHide); popHide = setTimeout(hideTilePop, 220); }
 function showTilePop(t, tile, s) {
@@ -4764,9 +4766,9 @@ function showTilePop(t, tile, s) {
   const bud = t.parts ? 0 : +useBudgets()[t.c] || 0;
   const color = COLORS[t.c] || "var(--c12)";
   box.replaceChildren(
-    el("div", { className: "tp-head" }, el("span", { className: "tp-ic", textContent: CAT_ICON[t.c] || "•" }), el("div", {}, el("strong", { textContent: t.c }), el("small", { textContent: `${rows.length} ${rows.length === 1 ? "betaling" : "betalingen"} · ${pct(t.v, s.exp)}% van je uitgaven` })), el("b", { className: "tp-amt", textContent: fmt(t.v) })),
+    el("div", { className: "tp-head" }, el("span", { className: "tp-ic", textContent: CAT_ICON[t.c] || "•" }), el("div", {}, el("strong", { textContent: t.c })), el("b", { className: "tp-amt", textContent: fmt(t.v) })),
     ...(t.parts ? [el("ul", { className: "tp-list" }, ...t.parts.map(([c, v]) => el("li", {}, el("span", { textContent: `${CAT_ICON[c] || "•"} ${c}` }), el("span", { textContent: fmt(v) }))))] : []),
-    ...(top.length && !t.parts ? [el("div", { className: "tp-sub", textContent: "Meeste uitgaven bij" }), el("ul", { className: "tp-list" }, ...top.map(o => el("li", {}, el("span", { textContent: o.name + (o.n > 1 ? ` (${o.n}×)` : "") }), el("span", { textContent: fmt(o.v) }))))] : []),
+    ...(top.length && !t.parts ? [el("ul", { className: "tp-list" }, ...top.map(o => el("li", {}, el("span", { textContent: o.name + (o.n > 1 ? ` (${o.n}×)` : "") }), el("span", { textContent: fmt(o.v) }))))] : []),
     ...(bud ? [el("div", { className: "tp-bud" + (t.v / (catMonths || 1) > bud ? " over" : "") }, `Budget ${fmt(bud)} per maand · ` + (t.v / (catMonths || 1) > bud ? `${fmt(t.v / (catMonths || 1) - bud)} erboven` : `nog ${fmt(bud - t.v / (catMonths || 1))}`))] : []),
     (() => { const b = el("button", { className: "primary small tp-go", textContent: "Naar transacties →" }); b.onclick = () => { hideTilePop(); openCategory(t.parts ? "" : t.c); }; return b; })());
   box.style.setProperty("--tp-color", color);
