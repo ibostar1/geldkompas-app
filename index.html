@@ -1576,7 +1576,8 @@ details.yp-more.yt-in-card > summary { display: none }
 .big-q { margin: 0; font-weight: 650 }
 .big-peek { display: none }
 @media (max-width: 720px) { .big-peek:not([hidden]) { display: flex; position: sticky; bottom: 0; z-index: 3; width: 100%; justify-content: space-between; align-items: center; gap: 10px; border-radius: 0; border: 0; border-top: 1px solid var(--line); padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); background: var(--fg); color: var(--surface); font-weight: 650; text-align: left } }
-.big-mode { grid-column: 1 / -1 } .big-mode button { font-size: 0.84rem; padding: 9px 6px }
+.big-mode { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(3, 1fr) } .big-mode button { font-size: 0.84rem; padding: 9px 6px }
+.big-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px } .big-checks li { display: flex; gap: 10px; align-items: baseline; padding: 9px 12px; border-radius: 10px; background: var(--surface-2) } .big-checks li b { margin-left: auto; white-space: nowrap } .big-checks .ok i { color: var(--in) } .big-checks .no i { color: var(--out) } .big-checks .warn i { color: var(--warn) } .big-checks i { font-style: normal; font-weight: 800 }
 .big-chips { display: flex; flex-wrap: wrap; gap: 6px } .big-chips span { padding: 6px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font-size: 0.8rem } .big-chips b { font-family: var(--num-font) }
 .big-say { margin: 0; font-size: 0.88rem; line-height: 1.45 }
 .big-ch { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px }
@@ -6184,10 +6185,10 @@ function bigChoice(t, k, items, def) {
   return box;
 }
 function bigWhy(kids) { return el("details", { className: "big-why" }, el("summary", { textContent: "Hoe is dit berekend?" }), el("div", { className: "big-why-b" }, ...kids)); }
-function hypoMode() { return bigIn("hypo").mode === "huis" ? "huis" : "max"; }
+function hypoMode() { const m = bigIn("hypo").mode; return m === "huis" || m === "betaal" ? m : "max"; }
 function hypoModeSeg() {
   const box = el("div", { className: "qa-type big-seg big-mode", role: "tablist", "aria-label": "Wat wil je weten?" });
-  [["max", "💶 Hoeveel kan ik lenen?"], ["huis", "🏠 Een huis doorrekenen"]].forEach(([v, l]) => { const b = el("button", { type: "button", role: "tab", textContent: l, "aria-selected": String(hypoMode() === v), "aria-pressed": String(hypoMode() === v) });
+  [["max", "💶 Hoeveel lenen?"], ["betaal", "✅ Kan ik dit betalen?"], ["huis", "🏠 Huis doorrekenen"]].forEach(([v, l]) => { const b = el("button", { type: "button", role: "tab", textContent: l, "aria-selected": String(hypoMode() === v), "aria-pressed": String(hypoMode() === v) });
     b.onclick = () => { if (hypoMode() === v) return; bigIn("hypo").mode = v; bigSave(); openBig("hypo"); }; box.append(b); });
   return box;
 }
@@ -6205,6 +6206,23 @@ var BIG_FORM = {
     bigNum("hypo", "lening", "Leningen en lease per maand", 0, { pre: "€", hint: "Persoonlijke lening, autolening, private lease" }),
     bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet, ook als je hem niet gebruikt" }),
     bigMore([bigSel("hypo", "label", "Energielabel van het huis", [["none", "C of lager / weet ik niet"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none")])
+  ] : hypoMode() === "betaal" ? [
+    hypoModeSeg(),
+    bigNum("hypo", "prijs", "Wat kost het huis?", 375000, { pre: "€" }),
+    bigNum("hypo", "eigen", "Eigen geld", 25000, { pre: "€" }),
+    bigNum("hypo", "ink", "Je bruto jaarinkomen", 0, { pre: "€" }),
+    bigNum("hypo", "huur", "Huur die dan stopt", 0, { pre: "€", suf: "p/m" }),
+    bigMore([
+      bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€" }),
+      bigNum("hypo", "rente", "Rente", 3.9, { suf: "%", max: 20 }),
+      bigNum("hypo", "kk", "Kosten koper", 12000, { pre: "€" }),
+      bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€" }),
+      bigNum("hypo", "lening", "Leningen en lease p/m", 0, { pre: "€" }),
+      bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet" }),
+      bigSel("hypo", "vast", "Rente vast", [["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"]], "lang"),
+      bigSel("hypo", "label", "Energielabel", [["none", "C of lager"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
+      bigNum("hypo", "aftrek", "Renteaftrek", 37, { suf: "%", max: 50 })
+    ])
   ] : [
     hypoModeSeg(),
     bigNum("hypo", "prijs", "Wat kost het huis?", 375000, { pre: "€" }),
@@ -6220,7 +6238,6 @@ var BIG_FORM = {
       bigSel("hypo", "label", "Energielabel", [["none", "C of lager"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
       bigNum("hypo", "kk", "Kosten koper", 12000, { pre: "€", hint: "Belasting, notaris, taxatie en advies" }),
       bigNum("hypo", "jaar", "Looptijd", 30, { suf: "jaar", max: 40 }),
-      bigNum("hypo", "woon", "Energie, VvE en gemeente", 300, { pre: "€", suf: "p/m" }),
       bigNum("hypo", "huur", "Huur die dan stopt", 0, { pre: "€", suf: "p/m" }),
       bigNum("hypo", "aftrek", "Renteaftrek", 37, { suf: "%", max: 50 }),
       bigMonth("hypo", "start", "Vanaf", 6),
@@ -6265,7 +6282,7 @@ function hypoMaxCalc() {
     el("small", { textContent: `tussen ${e0(Math.floor(L * 0.95 / 1000) * 1000)} en ${e0(Math.ceil(L * 1.05 / 1000) * 1000)}, afhankelijk van de geldverstrekker` }))];
   out.push(el("div", { className: "big-stats" },
     bigStat("Huis dat je kunt kopen", e0(Math.floor(K / 5000) * 5000), { sub: `met ${e0(s.eigen)} eigen geld; ${e0(kk)} gaat op aan kosten koper` }),
-    bigStat("Kost je dan per maand", e0(bruto - aftrek), { sub: `${e0(bruto)} bruto, min ongeveer ${e0(aftrek)} belastingvoordeel` })));
+    bigStat("Kost je dan per maand", e0(bruto), { sub: `bruto · netto ${e0(bruto - aftrek)} na belastingvoordeel` })));
   if (K < L - 500) out.push(el("p", { className: "big-warn", textContent: `Je eigen geld is te weinig voor de kosten koper (${e0(kk)}). Daardoor kun je maar een huis van ${e0(Math.floor(K / 5000) * 5000)} kopen.` }));
   if (ml.debt > 0.5) out.push(el("p", { className: "big-say", textContent: `💳 Je schulden kosten je ongeveer ${e0(r1k(ml.debtCost))} leenruimte. Zonder schulden kon je ongeveer ${e0(r1k(L + ml.debtCost))} lenen.` }));
   // what if: the rate a bit lower or higher, and alone
@@ -6285,15 +6302,35 @@ function hypoMaxCalc() {
     el("p", { className: "big-note", textContent: "Een schatting volgens de Nibud-methode (2026), niet de officiële tabel. Leeftijd (AOW), een tijdelijk contract of zzp-inkomen en de geldverstrekker zelf kunnen het bedrag veranderen. Een adviseur rekent het precies uit." })].filter(Boolean)));
   return out;
 }
+// can you pay this house? three checks: can you borrow it, is your own money enough, and does the gross monthly cost fit your budget
+function hypoPayCalc() {
+  const s = bigIn("hypo"), loan = Math.max(0, s.prijs + s.kk - s.eigen), bruto = annuity(loan, s.rente, 360), aftrek = loan * s.rente / 100 / 12 * (s.aftrek || 37) / 100;
+  const ml = maxLoan(s), over = bigOver("hypo"), after = over == null ? null : over - bruto + (s.huur || 0);
+  const checks = [];
+  checks.push(ml ? [loan <= ml.total ? "ok" : "no", "Lenen", `${e0(loan)} van ${e0(Math.round(ml.total / 1000) * 1000)}`] : ["warn", "Lenen", "vul je inkomen in"]);
+  checks.push([s.eigen >= s.kk ? "ok" : "no", "Kosten koper", `${e0(s.kk)} van ${e0(s.eigen)}`]);
+  checks.push(after == null ? ["warn", "Per maand", e0(bruto) + " bruto"] : [after < 0 ? "no" : over > 0 && after < over * 0.15 ? "warn" : "ok", "Over per maand", s0(after)]);
+  const bad = checks.some(c => c[0] === "no"), tight = checks.some(c => c[0] === "warn");
+  const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Kan ik dit huis betalen?" }),
+    el("b", { className: bad ? "out" : tight ? "" : "in", textContent: bad ? "✗ Waarschijnlijk niet" : tight ? "~ Krap" : "✓ Waarschijnlijk wel" }),
+    el("small", { textContent: `${e0(bruto)} bruto p/m · netto ${e0(bruto - aftrek)}` }))];
+  out.push(el("ul", { className: "big-checks" }, ...checks.map(([st, l, v]) => el("li", { className: st }, el("i", { "aria-hidden": "true", textContent: st === "ok" ? "✓" : st === "no" ? "✗" : "!" }), el("span", { textContent: l }), el("b", { textContent: v })))));
+  const go = el("button", { type: "button", className: "primary", textContent: "Reken dit huis door" });
+  go.onclick = () => { s.mode = "huis"; bigSave(); openBig("hypo"); };
+  out.push(el("div", { className: "big-act" }, go));
+  return out;
+}
 var BIG_CALC = {
   hypo: () => {
     if (hypoMode() === "max") return hypoMaxCalc();
+    if (hypoMode() === "betaal") return hypoPayCalc();
     const s = bigIn("hypo"), n = Math.max(1, Math.round(s.jaar * 12)), loan = Math.max(0, s.prijs + s.kk - s.eigen), lin = s.vorm === "lin", r = s.rente / 100 / 12, ann = annuity(loan, s.rente, n);
     let debt = loan, totR = 0, first = null; const yrs = [];
     for (let i = 0; i < n; i++) { const rent = debt * r, afl = lin ? loan / n : ann - rent; if (!first) first = { rent, afl }; totR += rent; debt -= afl; const y = Math.floor(i / 12); (yrs[y] = yrs[y] || { r: 0, a: 0 }); yrs[y].r += rent; yrs[y].a += afl; }
-    const bruto = first ? first.rent + first.afl : 0, aftrek = first ? first.rent * s.aftrek / 100 : 0, netto = bruto - aftrek, totaal = netto + s.woon;
-    const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Je huis kost je per maand ongeveer" }), el("b", { textContent: e0(totaal) }),
-      el("small", { textContent: `alles bij elkaar: hypotheek na belastingvoordeel en ${e0(s.woon)} voor energie, VvE en gemeente` }))];
+    const bruto = first ? first.rent + first.afl : 0, aftrek = first ? first.rent * s.aftrek / 100 : 0, netto = bruto - aftrek, totaal = bruto;
+    // you pay the gross amount every month; the tax benefit only comes back after the year
+    const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Bruto per maand" }), el("b", { textContent: e0(bruto) }),
+      el("small", { textContent: `netto ${e0(netto)} · ${e0(aftrek * 12)} belastingvoordeel krijg je na het jaar terug` }))];
     // can you borrow it?
     const ml = maxLoan(s);
     if (ml) {
@@ -6307,7 +6344,10 @@ var BIG_CALC = {
     if (loan > s.prijs + 0.5) out.push(el("p", { className: "big-warn", textContent: `Let op: je leent ${e0(loan - s.prijs)} meer dan de koopsom. Kosten koper moet je meestal zelf betalen.` }));
     out.push(...[].concat(bigEffect("hypo", totaal, s.huur)));
     out.push(bigActions("hypo", () => ({ plans: [
-      { name: "🏠 Woonlasten koophuis", amount: Math.round(totaal), kind: "out", month: s.start, repeat: "monthly", until: addMonths(s.start, n - 1) },
+      { name: "🏠 Hypotheek (bruto)", amount: Math.round(totaal), kind: "out", month: s.start, repeat: "monthly", until: addMonths(s.start, n - 1) },
+      ...(aftrek >= 1 ? (() => { const dec = s.start.slice(0, 4) + "-12", m1 = 13 - +s.start.slice(5);
+        return [{ name: "🏠 Belastingteruggave hypotheek", amount: Math.round(aftrek * m1), kind: "in", month: dec, repeat: "once" },
+          { name: "🏠 Belastingteruggave hypotheek", amount: Math.round(aftrek * 12), kind: "in", month: addMonths(dec, 12), repeat: "yearly" }]; })() : []),
       ...(s.huur > 0 ? [{ name: "🏠 Huur stopt", amount: Math.round(s.huur), kind: "in", month: s.start, repeat: "monthly" }] : []),
       ...(s.eigen > 0 ? [{ name: "🏠 Eigen geld en kosten koper", amount: Math.round(s.eigen), kind: "out", month: s.start, repeat: "once" }] : [])] }), "Je huis"));
     // the details, for who wants them
@@ -6399,7 +6439,7 @@ function openBig(t) {
   const d = $("big-dlg"); if (!d || !BIG_TOOLS[t]) return; bigTool = t;
   const [ic, name] = BIG_TOOLS[t];
   $("big-h").textContent = `${ic} ${name}`;
-  $("big-sub").textContent = t === "hypo" ? (hypoMode() === "max" ? "Reken uit hoeveel je ongeveer kunt lenen met je inkomen, de rente en je schulden." : "Reken uit wat een koophuis je per maand kost, en wat er dan nog overblijft.") : t === "auto" ? "Vergelijk contant kopen, lenen en private lease: wat betaal je per maand, en wat kost het echt?" : "Ineens betalen, eerst sparen, lenen of gespreid: zie wat elke manier per maand doet.";
+  $("big-sub").textContent = t === "hypo" ? (hypoMode() === "max" ? "Reken uit hoeveel je ongeveer kunt lenen met je inkomen, de rente en je schulden." : hypoMode() === "betaal" ? "Kun je het lenen, heb je genoeg eigen geld en past het in je budget?" : "Reken uit wat een koophuis je per maand kost, en wat er dan nog overblijft.") : t === "auto" ? "Vergelijk contant kopen, lenen en private lease: wat betaal je per maand, en wat kost het echt?" : "Ineens betalen, eerst sparen, lenen of gespreid: zie wat elke manier per maand doet.";
   $("big-form").replaceChildren(...BIG_FORM[t]());
   bigCalc(); if (!d.open) d.showModal(); d.scrollTop = 0;
 }
