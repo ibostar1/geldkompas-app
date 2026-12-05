@@ -1702,6 +1702,10 @@ details.yp-more.yt-in-card > summary { display: none }
   :root[data-layout="phone"] .botmore:not([hidden]) { right: max(16px, calc(50% - 250px)); bottom: 92px }
 }
 .layout-pick { max-width: 520px }
+/* explanations under titles: only when you switch on Uitleg tonen */
+:root:not([data-tips]) .tip { display: none !important }
+.tips-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; cursor: pointer }
+.tips-row input { margin-top: 3px; flex: none } .tips-row small { display: block; color: var(--muted); font-size: 0.8rem }
 /* the example banner: in full on Overzicht, elsewhere a small pill */
 .demo-pill { display: none; align-self: center; margin-left: 4px; padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 700; white-space: nowrap }
 body:has(#view-overzicht[hidden]) #test-banner, body:has(#view-overzicht[hidden]) #sample-banner { display: none !important }
@@ -1945,7 +1949,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="donutwrap"><div class="donut" id="donut"></div><div class="cats" id="cats"></div></div>
       </section>
       <section class="card span-5 flow-card" aria-labelledby="flow-h">
-        <div class="card-head"><div><h2 id="flow-h">Verloop van je saldo</h2><p class="small muted" id="flow-sub"></p></div></div>
+        <div class="card-head"><div><h2 id="flow-h">Verloop van je saldo</h2><p class="small muted tip" id="flow-sub"></p></div></div>
         <div class="chart" id="chart"></div>
         <div class="legend" id="flow-leg"></div>
         <div class="flow-more" id="flow-more"></div>
@@ -1953,7 +1957,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     </div>
 
     <section class="card" id="ms-card" aria-labelledby="ms-h">
-      <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
+      <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted tip">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
       <div class="streak" id="streak"></div>
       <div class="badges" id="badges"></div>
     </section>
@@ -2041,7 +2045,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="bud-sum" id="bud-sum"></div>
       <div class="bud-alert" id="bud-alert" role="status" hidden></div>
       <div class="bud-tips" id="bud-tips" hidden></div>
-      <label class="bud-follow"><input type="checkbox" id="bud-follow"> <span>Houd mijn budget automatisch bij<small>Na elke nieuwe maand rekent Geldkompas je budget opnieuw uit op basis van je laatste drie maanden. Pas je zelf een bedrag aan, dan stopt dit.</small></span></label>
+      <label class="bud-follow"><input type="checkbox" id="bud-follow"> <span>Houd mijn budget automatisch bij<small class="tip">Na elke nieuwe maand rekent Geldkompas je budget opnieuw uit op basis van je laatste drie maanden. Pas je zelf een bedrag aan, dan stopt dit.</small></span></label>
       <div class="budget" id="budget"></div>
       <p class="small muted ai-note" id="bud-note"></p>
     </section>
@@ -2081,7 +2085,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     </section>
 
     <section class="card" id="sp-card" aria-labelledby="sp-h">
-      <div class="card-head"><div><h2 id="sp-h">Maand voor maand</h2><p class="small muted" id="sp-sub">Klopt een bedrag niet? Tik erop en vul in wat jij verwacht. Je planning rekent meteen mee.</p></div></div>
+      <div class="card-head"><div><h2 id="sp-h">Maand voor maand</h2><p class="small muted tip" id="sp-sub">Klopt een bedrag niet? Tik erop en vul in wat jij verwacht. Je planning rekent meteen mee.</p></div></div>
       <div id="sp-body"></div>
     </section>
     <section class="card" id="oc-card" aria-labelledby="oc-h">
@@ -2093,7 +2097,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     </section>
 
     <section class="card" id="buy-card" aria-labelledby="buy-h">
-      <div class="card-head"><div><h2 id="buy-h">Kan ik dit kopen?</h2><p class="small muted">Vul een bedrag in en zie meteen wat het doet met je saldo, je planning en je doelen.</p></div></div>
+      <div class="card-head"><div><h2 id="buy-h">Kan ik dit kopen?</h2><p class="small muted tip">Vul een bedrag in en zie meteen wat het doet met je saldo, je planning en je doelen.</p></div></div>
       <form class="buy-form" id="buy-form">
         <input type="text" id="buy-name" placeholder="Wat, bv. Nieuwe laptop" maxlength="50" aria-label="Wat wil je kopen">
         <input type="number" id="buy-amt" min="1" step="1" placeholder="Bedrag (€)" required inputmode="decimal" aria-label="Bedrag in euro">
@@ -2111,7 +2115,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </section>
 
       <section class="card span-12" aria-labelledby="as-h">
-        <div class="card-head"><div><h2 id="as-h">Je vermogen nu</h2><p class="small muted">Wat je hebt en wat je schuldig bent. Een schatting is genoeg en het blijft privé.</p></div><button class="quiet small" id="a-add-btn" aria-expanded="false" aria-controls="asset-form">+ Toevoegen</button></div>
+        <div class="card-head"><div><h2 id="as-h">Je vermogen nu</h2><p class="small muted tip">Wat je hebt en wat je schuldig bent. Een schatting is genoeg en het blijft privé.</p></div><button class="quiet small" id="a-add-btn" aria-expanded="false" aria-controls="asset-form">+ Toevoegen</button></div>
         <div class="worth" id="worth"></div>
         <form class="asset-form" id="asset-form" hidden>
           <input type="text" id="a-name" placeholder="Naam, bv. Spaarrekening" required maxlength="50" aria-label="Naam">
@@ -2130,7 +2134,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 
     <div class="grid">
       <section class="card span-6" aria-labelledby="ai-h2">
-        <div class="card-head"><div><h2 id="ai-h2">Andere inkomsten</h2><p class="small muted">Inkomsten naast je salaris: rente, dividend, verhuur, een bijbaan of freelancewerk. Een schatting is genoeg.</p></div></div>
+        <div class="card-head"><div><h2 id="ai-h2">Andere inkomsten</h2><p class="small muted tip">Inkomsten naast je salaris: rente, dividend, verhuur, een bijbaan of freelancewerk. Een schatting is genoeg.</p></div></div>
         <form class="alt-form" id="alt-form">
           <input type="text" id="ai-name" placeholder="Omschrijving, bv. Bijbaan" required maxlength="50" aria-label="Omschrijving">
           <select id="ai-type" aria-label="Soort"><option value="werk">Bijbaan of freelance</option><option value="verhuur">Verhuur</option><option value="dividend">Dividend</option><option value="rente">Rente</option><option value="overig">Overig</option></select>
@@ -2142,7 +2146,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </section>
 
       <section class="card span-6" aria-labelledby="pl-h">
-        <div class="card-head"><div><h2 id="pl-h">Geplande posten</h2><p class="small muted">Wat je al ziet aankomen: een vakantie, een verjaardag, een jaarbetaling of een eenmalige meevaller.</p></div></div>
+        <div class="card-head"><div><h2 id="pl-h">Geplande posten</h2><p class="small muted tip">Wat je al ziet aankomen: een vakantie, een verjaardag, een jaarbetaling of een eenmalige meevaller.</p></div></div>
         <form class="plan-form" id="plan-form">
           <input type="text" id="p-name" placeholder="Omschrijving, bv. Vakantie" required maxlength="60" aria-label="Omschrijving">
           <input type="number" id="p-amt" min="1" step="1" placeholder="Bedrag (€)" required aria-label="Bedrag in euro">
@@ -2189,7 +2193,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="tb-kpis" id="tb-kpis"></div>
       <div class="chart" id="tb-chart"></div>
       <div class="legend"><span><i class="sq" style="background:var(--in)"></i>Over in die maand</span><span><i class="sq" style="background:var(--out)"></i>Tekort</span><span id="tb-leg-bal" hidden></span></div>
-      <p class="small muted" style="margin:8px 0 0">Klik op een maand in de grafiek om hem hieronder te bekijken.</p>
+      <p class="small muted tip" style="margin:8px 0 0">Klik op een maand in de grafiek om hem hieronder te bekijken.</p>
     </section>
 
     <section class="card" id="tm-card" aria-labelledby="tm-h">
@@ -2202,11 +2206,11 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 
     <div class="grid">
       <section class="card span-7" aria-labelledby="tbh-h">
-        <div class="card-head"><div><h2 id="tbh-h">Uitgaven door de tijd</h2><p class="small muted">Per categorie en per maand. Hoe donkerder, hoe hoger voor die categorie. Klik op een maand om die in het overzicht te openen.</p></div></div>
+        <div class="card-head"><div><h2 id="tbh-h">Uitgaven door de tijd</h2><p class="small muted tip">Per categorie en per maand. Hoe donkerder, hoe hoger voor die categorie. Klik op een maand om die in het overzicht te openen.</p></div></div>
         <div class="tbl-wrap" style="max-height:none"><table class="tb-heat" id="tb-heat"></table></div>
       </section>
       <section class="card span-5" aria-labelledby="tbr-h">
-        <div class="card-head"><div><h2 id="tbr-h">Wat opviel</h2><p class="small muted">Uitschieters in deze periode, en wat er veranderde</p></div></div>
+        <div class="card-head"><div><h2 id="tbr-h">Wat opviel</h2><p class="small muted tip">Uitschieters in deze periode, en wat er veranderde</p></div></div>
         <ul class="ilist" id="tb-records"></ul>
         <h3 class="tb-sub-h">Wat er veranderde</h3>
         <p class="small muted" id="tbc-sub" style="margin:0 0 8px">De eerste helft van de periode tegenover de tweede helft, per maand</p>
@@ -2240,7 +2244,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
   <main class="view" id="view-inkomsten" data-view="inkomsten" hidden>
     <section class="card" id="inc-card" aria-labelledby="inc-h">
       <div class="card-head">
-        <div><h2 id="inc-h">Je inkomen</h2><p class="small muted">Wat er elke maand binnenkomt, en of het deze maand klopt</p></div>
+        <div><h2 id="inc-h">Je inkomen</h2><p class="small muted tip">Wat er elke maand binnenkomt, en of het deze maand klopt</p></div>
         <div class="row inc-tools" style="gap:8px"><button class="quiet small" id="inc-refresh" type="button" title="Reken je inkomsten, loonstroken en belasting opnieuw uit">↻ Vernieuwen</button></div>
       </div>
       <div class="row nm-nav inc-nav"><button class="quiet small" id="inn-prev" aria-label="Vorige maand">‹</button><span class="cal-month" id="inn-month"></span><button class="quiet small" id="inn-next" aria-label="Volgende maand">›</button></div>
@@ -2445,8 +2449,9 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="tabs-inline" id="tabs-menu" role="group" aria-label="Tabbladen indelen"></div>
       </section>
       <section class="card span-12" aria-labelledby="set-layout-h" data-set="layout">
-        <div class="card-head"><div><h2 id="set-layout-h">Weergave</h2><p class="small muted">Op de telefoon staan je eerste vier tabbladen onderin, binnen bereik van je duim; de rest vind je onder Meer. Op de computer staan de tabbladen bovenaan. Deze keuze geldt alleen voor dit apparaat.</p></div></div>
+        <div class="card-head"><div><h2 id="set-layout-h">Weergave</h2><p class="small muted">Op de telefoon staan je eerste vier tabbladen onderin; de rest vind je onder Meer. Op de computer staan de tabbladen bovenaan. Deze keuze geldt alleen voor dit apparaat.</p></div></div>
         <div class="intro-modes layout-pick" id="layout-pick" role="radiogroup" aria-label="Weergave"></div>
+        <label class="tips-row"><input type="checkbox" id="tips-on"> <span><b>Uitleg tonen</b><small>Korte uitleg onder de titels van kaarten. Handig in het begin; staat standaard uit voor een rustiger scherm.</small></span></label>
       </section>
       <section class="card span-12" aria-labelledby="set-plant-h" data-set="plant">
         <div class="card-head"><div><h2 id="set-plant-h">🌱 Spaarplant</h2><p class="small muted">Bepaal zelf wanneer je plant een bloem, vlinder, bij, fonkelingen en de zon krijgt, en wat er gebeurt als je meer uitgeeft dan er binnenkomt.</p></div></div>
@@ -5070,7 +5075,8 @@ function renderInsights(list, s, label) {
     (s.net < 0 ? `Je gaf ${fmt(-s.net)} meer uit dan er binnenkwam. `
       : s.saved > s.net + 0.5 ? `Je zette ${fmt(s.saved - s.net)} meer opzij dan je overhield; dat kwam uit je buffer. ` : "") +
     (s.inc && s.net > 0 ? `${pct(s.net, s.inc)}% van je inkomen over, ${rate >= 0.2 ? "sterk" : rate >= 0.1 ? "gezond" : "minder dan de richtlijn van 10%"}. ` : "") +
-    (top.length ? `Het meeste ging naar ${top.length > 1 ? top.slice(0, -1).join(", ") + " en " + top[top.length - 1] : top[0]}.` : "") +
+    // where it went is in the category card right below
+
     (s.xferN ? ` ${s.xferN} ${s.xferN === 1 ? "eigen overboeking telt" : "eigen overboekingen tellen"} niet mee.` : "");
 }
 // search text, or an amount: "59,95", ">100", "<20", "50-100" (always on the amount without sign)
@@ -5442,7 +5448,7 @@ function renderBudget() {
   const m = budgetMonth(), list = txs.filter(t => monthKey(t.date) === m), s = stats(list);
   const [y, mo] = m.split("-").map(Number), days = new Date(y, mo, 0).getDate();
   const running = m === ymNow(), day = running ? new Date().getDate() : days, frac = day / days, left = days - day;
-  $("bud-sub").textContent = `${monthLabel(m)}${running ? ` · dag ${day} van ${days}` : ""} · wat je uitgaf tegenover je budget` + (isMonth(currentMonth) && currentMonth !== m ? " (de gekozen maand heeft nog geen gegevens)" : "");
+  $("bud-sub").textContent = `${monthLabel(m)}${running ? ` · dag ${day} van ${days}` : ""}` + (isMonth(currentMonth) && currentMonth !== m ? " (de gekozen maand heeft nog geen gegevens)" : "");
   // the three months before this one: how did each category do?
   const prevMs = [...new Set(txs.map(t => monthKey(t.date)))].filter(x => x < m).sort().slice(-3);
   const prev = prevMs.map(x => ({ m: x, s: stats(txs.filter(t => monthKey(t.date) === x)) }));
@@ -5799,7 +5805,7 @@ function renderCategories() {
   renderDonut(s);
   const avg = p.months > 1.05 && s.exp ? ` · gemiddeld ${fmt(s.exp / p.months)} per maand` : "";
   const today = isoDay(new Date()), runningNow = p.from <= today && p.to > today;
-  $("cat-sub").textContent = p.label + (runningNow ? " (loopt nog)" : "") + (s.exp ? avg : " · geen uitgaven") + " · wijs of tik een tegel aan voor details";
+  $("cat-sub").textContent = p.label + (runningNow ? " (loopt nog)" : "") + (s.exp ? avg : " · geen uitgaven");
 }
 function saveCatRange() {
   try { localStorage.setItem(STORE + "-catrange", catRange); localStorage.setItem(STORE + "-catcustom", JSON.stringify(catCustom)); } catch (e) {}
@@ -6097,7 +6103,7 @@ function applyFolds() {
   if (!box) {
     // its own widget "Meer functies" under Maand voor maand; the cards you open come right below it
     const more = el("section", { className: "card", id: "more-card", "aria-labelledby": "more-h" },
-      el("div", { className: "card-head" }, el("div", {}, el("h2", { id: "more-h", textContent: "✨ Meer functies" }), el("p", { className: "small muted", textContent: "Tik op wat je wilt gebruiken; het klapt hieronder open." }))));
+      el("div", { className: "card-head" }, el("div", {}, el("h2", { id: "more-h", textContent: "✨ Meer functies" }), el("p", { className: "small muted tip", textContent: "Tik op wat je wilt gebruiken; het klapt hieronder open." }))));
     sp.after(more);
     box = el("div", { id: "sp-extra-cards", className: "sp-extra-cards" }); more.after(box);
     Object.keys(FOLD_CARDS).forEach(k => { const c = foldCard(k); if (c) { c.classList.remove("span-5", "span-6", "span-7"); box.append(c); } });
@@ -6497,9 +6503,10 @@ function renderPlanning() {
   $("wi-details").hidden = true;
   // one honest subtitle instead of a separate banner
   const lbl = model.basis.length > 1 ? `${monthLabel(model.basis[0])} – ${monthLabel(model.basis[model.basis.length - 1])}` : monthLabel(model.basis[0]);
-  $("yp-sub").textContent = `${monthLabel(horizon[0])} – ${monthLabel(horizon[horizon.length - 1])} · ${model.n < 3 ? "ruwe schatting" : "schatting"} op basis van ${lbl}${isSample ? " (voorbeeldgegevens)" : ""}`
-    + (model.oneOff >= 1 ? ` · ${fmt(model.oneOff)} aan eenmalige inkomsten en terugbetalingen telt niet mee` : "")
-    + (model.oneOffOut >= 1 ? ` · ${fmt(model.oneOffOut)} aan eenmalige rekeningen (zoals een aanslag of jaarpremie) telt niet mee als maandlast` : "");
+  $("yp-sub").textContent = `${monthLabel(horizon[0])} – ${monthLabel(horizon[horizon.length - 1])} · ${model.n < 3 ? "ruwe schatting" : "schatting"}`;
+  $("yp-sub").title = `Op basis van ${lbl}${isSample ? " (voorbeeldgegevens)" : ""}`
+    + (model.oneOff >= 1 ? `. ${fmt(model.oneOff)} aan eenmalige inkomsten en terugbetalingen telt niet mee` : "")
+    + (model.oneOffOut >= 1 ? `. ${fmt(model.oneOffOut)} aan eenmalige rekeningen telt niet mee als maandlast` : "");
   // ---- KPIs ----
   const d = end[11].vermogen - now.vermogen;
   $("yp-kpis").replaceChildren(
@@ -6536,16 +6543,14 @@ function renderPlanning() {
   recordPlanSnaps(end, scnParts(model, active ? scenario : normScenario()));
   renderOutcome();
   const worst = end.reduce((a, x) => x.net < a.net ? x : a, end[0]);
-  const parts = [`Over 12 maanden is je vermogen naar verwachting ${money(end[11].vermogen)}${assets.length ? ` (nu ${money(now.vermogen)})` : ""}${active ? ", met je wat-als-keuzes" : ""}.`];
-  if (end[11].beleg || end[11].bezit || end[11].schuld) parts.push(`Daarvan is ${money(end[11].spaar)} spaargeld.`);
+  const parts = [`Over 12 maanden: ${money(end[11].vermogen)}${active ? " met je wat-als-keuzes" : ""}.`];
   if (worst.net < 0) parts.push(`Krapste maand: ${monthLabel(worst.m)} (${signed(worst.net)})${worst.items.length ? `, door ${worst.items.filter(i => i.amt < 0).map(i => i.name).join(" en ") || "lagere inkomsten"}` : ""}.`);
-  else parts.push(`Elke maand houd je naar verwachting iets over; de krapste is ${monthLabel(worst.m)} (${signed(worst.net)}).`);
+  else parts.push(`Krapste maand: ${monthLabel(worst.m)} (${signed(worst.net)}).`);
   const feas = goalFeasibility();
   goals.slice().sort((a, b) => a.month.localeCompare(b.month)).forEach(g => {
     const f = feas.get(g); if (!f) return;
     parts.push(`${g.name} (${fmt(g.amount)} in ${monthLabel(g.month)}): ${f.short <= 0 ? "haalbaar." : `nog ${fmt(f.short)} te kort${f.need > Math.max(0, g.amount - g.saved) ? " als ook je eerdere doelen gehaald worden" : ""}.`}`);
   });
-  if (!assets.length) parts.push("Vul bij Je vermogen nu in wat je hebt, dan rekent de planning vanaf het juiste bedrag.");
   $("yp-summary").textContent = parts.join(" ");
   // ---- what if: every amount is yours to set ----
   if (document.activeElement !== $("wi-cut")) $("wi-cut").value = scenario.cut || "";
@@ -6770,7 +6775,7 @@ function renderSimplePlan(model, parts, rows) {
   prev.disabled = at <= 0; next.disabled = at >= keys.length - 1; prev.onclick = () => step(-1); next.onclick = () => step(1);
   sel.onchange = () => spGo(sel.value);
   box.append(el("div", { className: "sp-nav" }, prev, sel, next));
-  box.append(el("p", { className: "small muted sp-note", textContent: one ? `Alleen voor ${mName} (de gemarkeerde staaf in de grafiek). Wat je hier invult, gaat in die maand voor op je gewone bedragen.` : "Dit geldt voor elke maand. Wil je één maand anders? Tik op die maand in de grafiek, of kies hem hierboven." }));
+  box.append(el("p", { className: "small muted sp-note tip", textContent: one ? `Alleen voor ${mName} (de gemarkeerde staaf in de grafiek). Wat je hier invult, gaat in die maand voor op je gewone bedragen.` : "Dit geldt voor elke maand. Wil je één maand anders? Tik op die maand in de grafiek, of kies hem hierboven." }));
   const setVal = (key, v) => {
     const t = planEdits[M] = planEdits[M] || {};
     if (v == null) delete t[key]; else t[key] = Math.max(0, Math.round(v * 100) / 100);
@@ -6868,7 +6873,7 @@ function renderSimplePlan(model, parts, rows) {
     auto.onchange = () => { const v = +auto.value; if (v > 0) extra.autoInvest = v; else delete extra.autoInvest;
       keepLater(say("Dit wordt bewaard zodra je je eigen afschrift hebt toegevoegd.")); renderPlanning();
       showToast(v > 0 ? `Elke maand gaat nu ${v}% van wat je overhoudt naar je beleggingen.` + (hasBeleg ? "" : " Voeg bij Vermogen je belegging toe met een verwacht rendement, dan rekent hij ook de groei uit.") : "Automatisch beleggen staat uit."); };
-    inv.append(el("div", { className: "sp-row" }, el("span", { className: "sp-l" }, "🤖 Automatisch beleggen", el("small", { textContent: one && v0 ? `Deze maand: ${fmt(R.swept || 0)} automatisch. Je spaargeld blijft staan.` : "Elke maand gaat dit deel van wat je overhoudt naar je beleggingen. Je spaargeld blijft staan." })), auto, el("span")));
+    inv.append(el("div", { className: "sp-row" }, el("span", { className: "sp-l" }, "🤖 Automatisch beleggen", el("small", { className: "tip", textContent: one && v0 ? `Deze maand: ${fmt(R.swept || 0)} automatisch. Je spaargeld blijft staan.` : "Elke maand gaat dit deel van wat je overhoudt naar je beleggingen. Je spaargeld blijft staan." })), auto, el("span")));
     box.append(inv);
   }
   if (net < -0.5) box.append(el("p", { className: "small out", style: "margin:2px 0 0", textContent: one ? "Deze maand geef je meer uit dan er binnenkomt." : "Je geeft zo meer uit dan er binnenkomt. Kijk welk bedrag omlaag kan." }));
@@ -7828,7 +7833,7 @@ function renderSubs() {
   const active = subs.filter(s => !s.stopped), total = active.reduce((a, s) => a + s.year, 0);
   const ups = active.filter(s => s.change > 0);
   const avgInc = txs.filter(t => t.amount > 0 && counted(t)).reduce((a, t) => a + t.amount, 0) / Math.max(1, new Set(txs.map(t => monthKey(t.date))).size);
-  $("subs-sub").textContent = `${active.length} terugkerende betalingen: ongeveer ${eur0.format(total / 12)} per maand, ${eur0.format(total)} per jaar` + (avgInc ? ` (${pct(total / 12, avgInc)}% van je inkomen)` : "") + (ups.length ? ` · ${ups.length} duurder geworden` : "");
+  $("subs-sub").textContent = `${active.length} vaste lasten · ${eur0.format(total / 12)} per maand` + (avgInc ? ` (${pct(total / 12, avgInc)}% van je inkomen)` : "") + (ups.length ? ` · ${ups.length} duurder geworden` : "");
   const shown = subsAll ? subs.slice(0, 20) : subs.filter(x => !x.stopped).sort((a, b) => b.year - a.year).slice(0, 4);
   for (const s of shown) {
     const st = s.stopped ? el("span", { className: "badge-stop", textContent: `Niet meer gezien sinds ${monthLabel(s.lastMonth)}` })
@@ -7851,7 +7856,7 @@ function renderSubs() {
   if (todo.length) hunt.append(el("div", { className: "hunt in" }, el("span", { className: "h-ic", "aria-hidden": "true", textContent: "✂️" }), el("span", {}, `Als je opzegt wat je aanvinkte (${todo.map(s => s.name).join(", ")}), bespaar je `, el("strong", { textContent: `${eur0.format(yr(todo) / 12)} per maand` }), " en ", el("strong", { textContent: `${eur0.format(yr(todo))} per jaar` }), ".")));
   if (gone.length) hunt.append(el("div", { className: "hunt ok" }, el("span", { className: "h-ic", "aria-hidden": "true", textContent: "🏆" }), el("span", {}, `Opgezegd en niet meer betaald: ${gone.map(s => s.name).join(", ")}. Dat scheelt je `, el("strong", { textContent: `${eur0.format(gone.reduce((a, s) => a + s.year, 0))} per jaar` }), ".")));
   if (ups.length) hunt.append(el("div", { className: "hunt warn" }, el("span", { className: "h-ic", "aria-hidden": "true", textContent: "📈" }), el("span", {}, "Duurder geworden: " + ups.map(s => `${s.name} (+${fmt(s.change)} per keer, ${eur0.format(s.change * 12)} per jaar)`).join(", ") + ". Bekijk of je kunt overstappen of onderhandelen.")));
-  if (!todo.length && !gone.length) hunt.append(el("p", { className: "small muted", style: "margin:0", textContent: "Vink bij “Zeg ik op” aan wat je wilt opzeggen. Geldkompas telt uit wat je bespaart en ziet vanzelf wanneer het gelukt is." }));
+  if (!todo.length && !gone.length) hunt.append(el("p", { className: "small muted tip", style: "margin:0", textContent: "Vink bij “Zeg ik op” aan wat je wilt opzeggen. Geldkompas telt uit wat je bespaart en ziet vanzelf wanneer het gelukt is." }));
   if (subAdvice && subAdvice.text && !subCtl) renderMarkdown($("subs-out"), subAdvice.text);
   else if (!subCtl) $("subs-out").replaceChildren();
 }
@@ -9135,7 +9140,7 @@ function applyManualUI() {
   // fixed texts that speak of statements have a version for entering things yourself
   document.querySelectorAll("[data-manual]").forEach(e => { if (!("normal" in e.dataset)) e.dataset.normal = e.textContent; e.textContent = man ? e.dataset.manual : e.dataset.normal; });
   ["rep-h", "ap-h", "tba-h"].forEach(id => { const c = $(id).closest("section"); if (c) c.classList.toggle("no-ai", NOAI(aiMode)); }); // AI-only cards
-  if (aiMode === "local") { $("chk-h").textContent = "Indeling"; const sub = $("chk-h").nextElementSibling; if (sub) sub.textContent = "De lezer deelt in met vaste woorden, je eigen regels en je eerdere keuzes, zonder AI. Wat nog onder Overige staat, deel je hieronder per ontvanger in."; }
+  if (aiMode === "local") { $("chk-h").textContent = "Indeling"; const sub = $("chk-h").nextElementSibling; if (sub) sub.textContent = "Wat nog onder Overige staat, deel je hieronder in."; }
   try { applyTabs(); showView(); renderTabsMenu(); } catch (e) { /* tabs are made further down; they read the mode then */ }
   if (man) renderManPanel();
   if (typeof renderSync === "function") renderSync();
@@ -9492,6 +9497,10 @@ $("qa-msave").onclick = () => {
   $("qa-mmsg").className = "qa-msg"; $("qa-mmsg").textContent = changed ? `✓ Maandtotalen van ${monthLabel(m)} opgeslagen.` : "Niets veranderd.";
 };
 // ================= folding: long cards show their title and one line until you open them =================
+// explanations: off by default, per device
+function applyTips() { let on = false; try { on = localStorage.getItem("geldkompas-v2-tips") === "1"; } catch (e) {} if (on) document.documentElement.setAttribute("data-tips", ""); else document.documentElement.removeAttribute("data-tips"); const c = document.getElementById("tips-on"); if (c) c.checked = on; }
+applyTips();
+document.addEventListener("change", e => { if (e.target && e.target.id === "tips-on") { try { localStorage.setItem("geldkompas-v2-tips", e.target.checked ? "1" : "0"); } catch (x) {} applyTips(); } });
 var FOLDABLE = ["tm-h", "tbh-h", "tbr-h", "as-h"];
 function foldState() { try { return JSON.parse(localStorage.getItem("geldkompas-v2-folds") || "{}") || {}; } catch (e) { return {}; } }
 function applyFoldable() {
