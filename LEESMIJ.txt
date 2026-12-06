@@ -1,8 +1,8 @@
 Geldkompas: de app voor iPhone, Android en computer
 ===================================================
 
-Deze map is de complete app. Er zit geen AI in en er gaat niets naar internet:
-alles wat je invoert blijft op je eigen apparaat. Je kiest bij de start zelf:
+Deze map is de complete app. Er gaat niets naar internet: alles wat je
+invoert blijft op je eigen apparaat. Je kiest bij de start zelf:
 - Automatisch: je zet je bankafschrift erin (CSV, PDF, Excel, CAMT.053, MT940
   of ZIP) en het wordt op het apparaat zelf gelezen en ingedeeld.
 - Handmatig: je voert je uitgaven en inkomsten zelf in.

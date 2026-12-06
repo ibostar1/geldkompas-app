@@ -1,6 +1,10 @@
 <!doctype html><html lang="nl"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Geldkompas</title>
-<script>window.GK_APP = "ios";</script>
+<script>window.GK_APP = "ios";
+// the reading mode used to be kept under an older name: move it to the current one
+try { for (const p of ["geldkompas-v2-", "geldkompas-v2-test-"]) { const k = p + "readmode"; if (localStorage.getItem(k) !== null) continue;
+  for (let i = 0; i < localStorage.length; i++) { const o = localStorage.key(i); if (o && o.startsWith(p) && /^[a-z]{2}mode$/.test(o.slice(p.length))) { localStorage.setItem(k, localStorage.getItem(o)); localStorage.removeItem(o); break; } } } } catch (e) {}
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Geldkompas">
@@ -13,7 +17,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Manrope:wght@500;700;800&display=swap">
 <style>
-/* Layout: "first light" — één licht thema met een zachte ochtendgloed bovenaan. App-balk met tabbladen (Overzicht, Transacties, Budget, Assistent, Gegevens); elk tabblad is één werkkolom van max 1160px met kaarten in een 12-koloms raster. */
 :root {
   --bg: #f5f7fb; --surface: #ffffff; --surface-2: #f0f3f8; --surface-3: #e7ecf4; --line: #e3e8f0; --line-strong: #cfd7e3;
   --fg: #16203a; --muted: #5b6680; --faint: #8b95aa;
@@ -321,7 +324,7 @@ body { background: var(--art, none); background-attachment: fixed; min-height: 1
   background: linear-gradient(var(--accent), var(--accent)) left top / 14px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) left top / 1px 14px no-repeat,
     linear-gradient(var(--accent), var(--accent)) right bottom / 14px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) right bottom / 1px 14px no-repeat }
 :root[data-skin="agent"] .card h2::before { content: "◆"; color: var(--accent); font-size: 0.5em; margin-right: 9px; vertical-align: 0.35em; opacity: .85 }
-:root[data-skin="agent"] .card h2 .ai-mark { margin-left: 0 }
+:root[data-skin="agent"] .card h2 .hx-mark { margin-left: 0 }
 :root[data-skin="agent"] button.primary, :root[data-skin="agent"] .pillbtn.dark { background: linear-gradient(135deg, #f3dca0, #c9a45c 55%, #9c7b3c); color: #0a0b0d; border-color: transparent; box-shadow: 0 4px 18px rgb(201 164 92 / 0.25) }
 :root[data-skin="agent"] button.primary:hover, :root[data-skin="agent"] .pillbtn.dark:hover { filter: brightness(1.08); box-shadow: 0 6px 24px rgb(201 164 92 / 0.38) }
 :root[data-skin="agent"] .tabs a[aria-current="page"] { color: #f3dca0; box-shadow: inset 0 -2px 0 transparent; background: linear-gradient(90deg, transparent, rgb(201 164 92 / 0.14), transparent) bottom / 100% 100% no-repeat, linear-gradient(90deg, #9c7b3c, #f3dca0, #9c7b3c) bottom / 100% 2px no-repeat }
@@ -580,9 +583,9 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 .sp-add .sp-amt { width: 96px }
 .sp-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px }
 @media (max-width: 560px) { .sp-add { grid-template-columns: minmax(0, 1fr) 92px; } .sp-add .sp-amt { width: 100% } .sp-row input { width: 92px } }
-.ai-mark { display: inline-grid; place-items: center; font-family: var(--body); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--save)); color: var(--accent-fg); vertical-align: 2px; margin-right: 6px }
-.ai-note:empty { display: none }
-.ai-note { margin-top: 10px }
+.hx-mark { display: inline-grid; place-items: center; font-family: var(--body); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--save)); color: var(--accent-fg); vertical-align: 2px; margin-right: 6px }
+.info-note:empty { display: none }
+.info-note { margin-top: 10px }
 .spin { width: 14px; height: 14px; border: 2px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; flex: none }
 @keyframes sp { to { transform: rotate(360deg) } }
 .thinking { display: flex; gap: 8px; align-items: center; color: var(--muted) }
@@ -766,10 +769,10 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 .ilist li.txt { grid-template-columns: minmax(0, 1fr) }
 .ilist .a { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap }
 .ilist .d { color: var(--muted); font-size: 0.82rem; display: block }
-.ai-out { display: grid; gap: 10px; max-width: 76ch }
-.ai-out h4 { font-family: var(--display); font-size: 1rem; font-weight: 650; margin: 6px 0 0 }
-.ai-out p, .ai-out ul { margin: 0 }
-.ai-out ul { padding-left: 1.2em; display: grid; gap: 4px }
+.out-box { display: grid; gap: 10px; max-width: 76ch }
+.out-box h4 { font-family: var(--display); font-size: 1rem; font-weight: 650; margin: 6px 0 0 }
+.out-box p, .out-box ul { margin: 0 }
+.out-box ul { padding-left: 1.2em; display: grid; gap: 4px }
 .report-meta { font-size: 0.8rem; color: var(--faint) }
 
 /* ---------- transactions ---------- */
@@ -977,7 +980,6 @@ body.edit-cards .dragging { opacity: .45 }
 @media (max-width: 640px) { .bud-row { grid-template-columns: 10px minmax(0, 1fr) 100px } .bud-row .bud-bar { grid-column: 2 / -1; order: 5 } .bud-row .sp { display: none } .bud-row .why { order: 6 } .bud-tx { order: 7 } .bud-txr { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px } }
 .tm-sub { font-size: 0.75rem; flex-basis: 100% } .tm-name:has(.tm-sub) { flex-wrap: wrap; row-gap: 0 } .tm-row.off .tm-sub { text-decoration: none }
 
-/* ---------- assistant ---------- */
 .chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; min-height: 520px }
 .chat-log { display: grid; gap: 12px; align-content: start; max-height: 560px; min-height: 260px; overflow-y: auto; padding: 4px 2px 12px }
 /* no conversation yet: no empty space, and no "Nieuw gesprek" */
@@ -985,7 +987,7 @@ body.edit-cards .dragging { opacity: .45 }
 .msg { padding: 11px 15px; border-radius: 16px; max-width: 80%; font-size: 0.93rem; overflow-wrap: anywhere }
 .msg.bot { background: var(--surface-2); border-bottom-left-radius: 5px; justify-self: start }
 .msg.me { background: var(--accent); color: var(--accent-fg); border-bottom-right-radius: 5px; justify-self: end }
-.msg.bot.ai-out { gap: 6px }
+.msg.bot.out-box { gap: 6px }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px }
 .chip-q { font-size: 0.8rem; padding: 6px 12px; border-radius: 99px; background: var(--surface); color: var(--muted); font-weight: 500 }
 .chip-q:hover { color: var(--fg) }
@@ -1166,7 +1168,7 @@ details.yp-more[open] > summary { margin-bottom: 10px }
 .asset-form #a-name { grid-column: span 4 } .asset-form #a-type { grid-column: span 2 }
 .asset-form #a-value, .asset-form #a-rate, .asset-form #a-monthly { grid-column: span 2 }
 .alt-form { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-@media (max-width: 560px) { .alt-form #ai-type { grid-column: 1 / -1 } .alt-form #ai-name { grid-column: 1 / -1 } }
+@media (max-width: 560px) { .alt-form #alt-type { grid-column: 1 / -1 } .alt-form #alt-name { grid-column: 1 / -1 } }
 @media (max-width: 480px) { .asset-form #a-name, .asset-form #a-type { grid-column: 1 / -1 } .asset-form #a-value { grid-column: 1 / -1 } .asset-form #a-rate, .asset-form #a-monthly { grid-column: span 3 } }
 .asset-form > *, .alt-form > * { min-width: 0 }
 /* planning refresh + month column */
@@ -1280,8 +1282,8 @@ table.subs tr.cxl.done td:first-child { text-decoration-color: var(--in) }
 .ps-src, .ps-actions { grid-column: 1 / -1; margin: 0 }
 .ps-table tbody tr.ps-row { cursor: pointer } .ps-table tbody tr.ps-row:hover td { background: var(--surface-2) }
 .ps-table tr.bad td { color: var(--out) }
-.gap-ai { margin-top: 10px; display: grid; gap: 8px }
-.gap-ai .row { align-items: center; gap: 10px; flex-wrap: wrap }
+.gap-help { margin-top: 10px; display: grid; gap: 8px }
+.gap-help .row { align-items: center; gap: 10px; flex-wrap: wrap }
 .gap-out:empty { display: none }
 .gap-out { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px }
 .gap-x { float: right; padding: 0 6px; min-width: 0; margin: -2px -4px 0 6px; line-height: 1.4 }
@@ -1436,7 +1438,7 @@ button.wf-row:hover, button.wf-row:focus-visible { background: var(--surface-2) 
 .switch:checked::after { transform: translateX(16px) }
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 body.no-budget .tabs a[data-view="budget"], body.no-budget .cat .bb { display: none !important }
-.ai-strip { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 10px; border-radius: 10px; background: var(--surface-2); font-size: 0.85rem; color: var(--muted) }
+.check-strip { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 10px; border-radius: 10px; background: var(--surface-2); font-size: 0.85rem; color: var(--muted) }
 details.privacy-box > summary { cursor: pointer; list-style-position: inside }
 /* year-over-year strip */
 .yoy { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: 0.84rem; color: var(--muted) }
@@ -1567,10 +1569,9 @@ details.opening[open] > :not(summary) { animation: rise .32s var(--ease-out) bot
 .seg button { transition: background-color .2s, color .2s, box-shadow .2s, transform .1s }
 .card { transition: box-shadow .25s, transform .25s }
 @media (hover: hover) { .card:hover { box-shadow: var(--shadow), 0 6px 22px rgb(22 32 58 / 0.07) } }
-.ai-out:not(:empty), .gap-ai > * { animation: rise .35s var(--ease-out) both }
+.out-box:not(:empty), .gap-help > * { animation: rise .35s var(--ease-out) both }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
 
-/* the app from GitHub (iPhone, Android, computer): no AI parts */
 /* ---------- Handmatig: entering everything yourself ---------- */
 .man-panel { display: grid; gap: 16px }
 .man-go { display: flex; flex-wrap: wrap; gap: 8px }
@@ -1795,12 +1796,12 @@ details.yp-more.yt-in-card > summary { display: none }
 .qa-mt label small { display: block; color: var(--muted); font-size: 0.72rem }
 .qa-mt input { text-align: right; font-variant-numeric: tabular-nums; width: 100% }
 .qa-fab { display: none; position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 45; width: 56px; height: 56px; padding: 0; border-radius: 50%; place-items: center; background: var(--accent); color: var(--accent-fg); border: 0; box-shadow: 0 10px 26px rgb(22 32 58 / 0.3) }
-@media (max-width: 760px) { :root[data-aimode="manual"] .qa-fab { display: grid } :root[data-aimode="manual"] .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)) } }
+@media (max-width: 760px) { :root[data-readmode="manual"] .qa-fab { display: grid } :root[data-readmode="manual"] .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)) } }
 @media (max-width: 480px) { .qa-row { grid-template-columns: 1fr } .qa-mt label { grid-template-columns: 24px minmax(0, 1fr) 104px } }
 
-:root[data-aimode="manual"] .ai-btn, :root[data-aimode="manual"] #ai-strip, :root[data-aimode="manual"] #ovr-note, :root[data-aimode="manual"] #review { display: none !important }
-:root[data-aimode="local"] .ai-btn, :root[data-aimode="local"] #ai-strip, :root[data-aimode="local"] #ovr-note, :root[data-aimode="local"] #review { display: none !important }
-@media (max-width: 760px) { :root[data-aimode="local"] .qa-fab { display: grid } :root[data-aimode="local"] .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)) } }
+:root[data-readmode="manual"] .hx-btn, :root[data-readmode="manual"] #check-strip, :root[data-readmode="manual"] #ovr-note, :root[data-readmode="manual"] #review { display: none !important }
+:root[data-readmode="local"] .hx-btn, :root[data-readmode="local"] #check-strip, :root[data-readmode="local"] #ovr-note, :root[data-readmode="local"] #review { display: none !important }
+@media (max-width: 760px) { :root[data-readmode="local"] .qa-fab { display: grid } :root[data-readmode="local"] .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px)) } }
 /* phone view: the first four tabs in a bar at the bottom, the rest under Meer; the computer keeps the tabs on top */
 .botnav { display: none }
 :root[data-layout="phone"] .botnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 42; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgb(10 14 30 / 0.07) }
@@ -1815,7 +1816,7 @@ details.yp-more.yt-in-card > summary { display: none }
 :root[data-layout="phone"] .qa-fab { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) }
 :root[data-layout="phone"] .fab-menu { bottom: calc(152px + env(safe-area-inset-bottom, 0px)) }
 :root[data-layout="phone"] .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important }
-:root[data-layout="phone"][data-aimode="manual"] .qa-fab, :root[data-layout="phone"][data-aimode="local"] .qa-fab { display: grid }
+:root[data-layout="phone"][data-readmode="manual"] .qa-fab, :root[data-layout="phone"][data-readmode="local"] .qa-fab { display: grid }
 /* the phone view on a wide screen: the same page, with the bar floating at the bottom centre */
 @media (min-width: 761px) {
   :root[data-layout="phone"] .botnav { left: 50%; right: auto; bottom: 14px; width: min(520px, calc(100vw - 32px)); transform: translateX(-50%); border: 1px solid var(--line); border-radius: 20px; padding: 6px 8px }
@@ -1888,11 +1889,10 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 .sort-box > button { justify-self: start }
 .sort-go { margin-left: 8px }
 @media (max-width: 560px) { .sort-row { grid-template-columns: minmax(0, 1fr) } }
-/* the iPhone app has no AI: only Automatisch and Handmatig can be chosen */
-.gk-app input[name="aimode"][value="privacy"], .gk-app input[name="aimode"][value="full"], .gk-app input[name="aimode-m"][value="privacy"], .gk-app input[name="aimode-m"][value="full"] { display: none }
-.gk-app label:has(> input[name="aimode"][value="privacy"]), .gk-app label:has(> input[name="aimode"][value="full"]), .gk-app label:has(> input[name="aimode-m"][value="privacy"]), .gk-app label:has(> input[name="aimode-m"][value="full"]) { display: none !important }
-.no-ai { display: none !important }
-.grid:has(> section.no-ai) > .span-6 { grid-column: 1 / -1 }
+.gk-app input[name="readmode"][value="privacy"], .gk-app input[name="readmode"][value="full"], .gk-app input[name="readmode-m"][value="privacy"], .gk-app input[name="readmode-m"][value="full"] { display: none }
+.gk-app label:has(> input[name="readmode"][value="privacy"]), .gk-app label:has(> input[name="readmode"][value="full"]), .gk-app label:has(> input[name="readmode-m"][value="privacy"]), .gk-app label:has(> input[name="readmode-m"][value="full"]) { display: none !important }
+.no-local { display: none !important }
+.grid:has(> section.no-local) > .span-6 { grid-column: 1 / -1 }
 
 /* the plant pot follows the theme */
 :root { --pot-a: #d9835a; --pot-b: #b45c36; --pot-rim-a: #e39468; --pot-rim-b: #c46a40; --pot-band: #f6c99a; --pot-soil: #5b3a23; --pot-text: #fff }
@@ -1927,10 +1927,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="12.5" cy="8" r="1.5" fill="currentColor"/></svg>
           </button>
           <div class="skin-menu more-menu" id="more-menu" role="menu" aria-label="Meer opties" hidden>
-            <button class="more-item" id="as-btn" role="menuitem" data-go="assistent">
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v7H7l-3 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-              <span>Assistent<small>Vraag iets over je geld</small></span>
-            </button>
             <button class="more-item" id="gg-btn" role="menuitem" data-go="gegevens">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
               <span>Gegevens<small id="gg-sub">Afschriften, opslag en back-up</small></span>
@@ -1965,7 +1961,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
             <label><input type="checkbox" id="xl-orig"> <span>Originele omschrijvingen<small>Met namen zoals op je afschrift. Alleen voor jezelf bewaren.</small></span></label>
             <p class="small muted" style="margin:0">Tabbladen: Overzicht, Categorieën, Budget, Transacties en Abonnementen.</p>
             <button class="primary" id="xl-go">Download Excel</button>
-            <p class="small ai-note" id="xl-note" style="margin:0"></p>
+            <p class="small info-note" id="xl-note" style="margin:0"></p>
           </div>
         </div>
         <button class="pillbtn dark" id="add-btn">
@@ -1982,7 +1978,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <a href="#inkomsten" data-view="inkomsten"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V5M4.5 8.5 8 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 2.5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Inkomsten</a>
         <a href="#transacties" data-view="transacties"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Transacties<span class="badge" id="tx-badge" hidden></span></a>
         <a href="#budget" data-view="budget"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r=".9" fill="currentColor"/></svg>Budget</a>
-        <a href="#assistent" data-view="assistent"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v7H7l-3 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Assistent</a>
         <a href="#gegevens" data-view="gegevens"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Gegevens</a>
         <a href="#instellingen" data-view="instellingen"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Instellingen</a>
       </nav>
@@ -2120,7 +2115,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="bud-tips" id="bud-tips" hidden></div>
       <label class="bud-follow"><input type="checkbox" id="bud-follow"> <span>Houd mijn budget automatisch bij<small class="xtip">Na elke nieuwe maand rekent Geldkompas je budget opnieuw uit op basis van je laatste drie maanden. Pas je zelf een bedrag aan, dan stopt dit.</small></span></label>
       <div class="budget" id="budget"></div>
-      <p class="small muted ai-note" id="bud-note"></p>
+      <p class="small muted info-note" id="bud-note"></p>
         </div>
     </section>
   </main>
@@ -2143,23 +2138,23 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 
     <section class="card" id="check-panel" aria-labelledby="chk-h">
       <div class="card-head">
-        <div><h2 id="chk-h" data-manual="Indeling">Indeling en controle</h2><p class="small muted" data-manual="Je kiest de categorie zelf bij het invoeren. Klopt er een niet, verander hem dan hierboven in de lijst.">De AI controleert na elke import de indeling. Verbeteringen zie je hier en kun je ongedaan maken.</p></div>
+        <div><h2 id="chk-h" data-manual="Indeling">Indeling en controle</h2><p class="small muted" data-manual="Je kiest de categorie zelf bij het invoeren. Klopt er een niet, verander hem dan hierboven in de lijst.">Wat nog onder Overige staat, deel je hier in. Je keuzes worden onthouden.</p></div>
         
       </div>
-      <div class="ai-strip" id="ai-strip"></div>
+      <div class="check-strip" id="check-strip"></div>
       <div class="sort-box" id="sort-box" hidden></div>
       <div id="review"></div>
       <details class="yp-more" id="rules-details"><summary>Jouw indelingsregels <span class="pill-mini" id="rules-count" hidden></span></summary>
         <p class="small muted" style="margin-top:0" data-manual="Verander je een categorie, dan onthoudt Geldkompas dat voor die omschrijving.">Verander je een categorie, dan onthoudt Geldkompas dat voor die ontvanger. Nieuwe afschriften worden dan meteen goed ingedeeld.</p>
         <ul class="rules" id="rules"></ul>
-        <p class="small muted ai-note" id="rules-note"></p>
+        <p class="small muted info-note" id="rules-note"></p>
       </details>
       <details class="yp-more privacy-box" id="priv-details">
         <summary class="small" id="priv-sum"></summary>
         <pre class="payload" id="priv-pre" hidden></pre>
-        <button class="quiet small" id="priv-toggle" aria-expanded="false" style="justify-self:start">Bekijk wat de AI te zien krijgt</button>
+        <button class="quiet small" id="priv-toggle" aria-expanded="false" style="justify-self:start" hidden>Bekijk de regels</button>
       </details>
-      <p class="small muted ai-note" id="chk-note"></p>
+      <p class="small muted info-note" id="chk-note"></p>
     </section>  </main>
 
 
@@ -2282,8 +2277,8 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </div>
       <div class="subs-hunt" id="subs-hunt"></div>
       <div class="tbl-wrap" style="max-height:none"><table class="subs"><thead><tr><th>Betaling</th><th>Categorie</th><th class="amt">Per keer</th><th class="amt">Per jaar</th><th>Status</th><th class="cxl-h" title="Vink aan wat je wilt opzeggen">Zeg ik op</th></tr></thead><tbody id="subs-body"></tbody></table></div>
-      <div class="ai-out" id="subs-out" style="margin-top:14px"></div>
-      <p class="small muted ai-note" id="subs-note"></p>
+      <div class="out-box" id="subs-out" style="margin-top:14px"></div>
+      <p class="small muted info-note" id="subs-note"></p>
     </section>
 
     <section class="card" id="as-card" aria-labelledby="as-h">
@@ -2365,49 +2360,26 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
           <label>Pensioenpremie<input type="number" id="ps-pensioen" step="0.01" min="0" inputmode="decimal"></label>
           <label>Vakantiegeld uitbetaald<input type="number" id="ps-vakantie" step="0.01" min="0" inputmode="decimal"></label>
           <label>Nettoloon<input type="number" id="ps-netto" step="0.01" min="0" inputmode="decimal" required></label>
-          <div class="row ps-actions"><button class="primary" type="submit">Bewaren</button><button class="ai-btn quiet" type="button" id="ps-ai" hidden><span class="ai-mark">AI</span>Laat de AI lezen</button><button class="quiet" type="button" id="ps-cancel">Annuleren</button></div>
+          <div class="row ps-actions"><button class="primary" type="submit">Bewaren</button><button class="quiet" type="button" id="ps-cancel">Annuleren</button></div>
         </form>
         <div id="ps-list"></div>
-        <p class="small muted ai-note" id="ps-note"></p>
+        <p class="small muted info-note" id="ps-note"></p>
       </details>
     </section>
 
-    <section class="card" id="alt-card" aria-labelledby="ai-h2">
-      <div class="card-head"><div><h2 id="ai-h2">Andere inkomsten</h2><p class="small muted xtip">Inkomsten naast je salaris: rente, dividend, verhuur, een bijbaan of freelancewerk. Een schatting is genoeg.</p></div></div>
+    <section class="card" id="alt-card" aria-labelledby="alt-h2">
+      <div class="card-head"><div><h2 id="alt-h2">Andere inkomsten</h2><p class="small muted xtip">Inkomsten naast je salaris: rente, dividend, verhuur, een bijbaan of freelancewerk. Een schatting is genoeg.</p></div></div>
       <form class="alt-form" id="alt-form">
-        <input type="text" id="ai-name" placeholder="Omschrijving, bv. Bijbaan" required maxlength="50" aria-label="Omschrijving">
-        <select id="ai-type" aria-label="Soort"><option value="werk">Bijbaan of freelance</option><option value="verhuur">Verhuur</option><option value="dividend">Dividend</option><option value="rente">Rente</option><option value="overig">Overig</option></select>
-        <input type="number" id="ai-amt" min="1" step="1" placeholder="Bedrag (€)" required aria-label="Bedrag in euro">
-        <select id="ai-per" aria-label="Per"><option value="month">per maand</option><option value="year">per jaar</option></select>
+        <input type="text" id="alt-name" placeholder="Omschrijving, bv. Bijbaan" required maxlength="50" aria-label="Omschrijving">
+        <select id="alt-type" aria-label="Soort"><option value="werk">Bijbaan of freelance</option><option value="verhuur">Verhuur</option><option value="dividend">Dividend</option><option value="rente">Rente</option><option value="overig">Overig</option></select>
+        <input type="number" id="alt-amt" min="1" step="1" placeholder="Bedrag (€)" required aria-label="Bedrag in euro">
+        <select id="alt-per" aria-label="Per"><option value="month">per maand</option><option value="year">per jaar</option></select>
         <button class="primary" type="submit">Toevoegen</button>
       </form>
       <ul class="plans" id="alts"></ul>
     </section>
   </main>
 
-  <!-- ================= ASSISTENT ================= -->
-  <main class="view" id="view-assistent" data-view="assistent" hidden>
-    <section class="card chat" aria-labelledby="chat-h">
-      <div class="card-head"><div><h2 id="chat-h"><span class="ai-mark">AI</span>Vraag het Geldkompas</h2><div class="period-slot" style="margin:8px 0 2px"></div><p class="small muted" id="chat-sub">De assistent ziet de transacties van de gekozen periode en je maandtotalen. Hij kan ook dingen voor je aanpassen: categorieën, budgetten, doelen en je planning. Jij bevestigt elke wijziging.</p></div><button class="quiet small" id="chat-new">Nieuw gesprek</button></div>
-      <div class="chat-log" id="chat-log" aria-live="polite">
-        <div class="msg bot">Stel een vraag over je geld, of vraag me iets aan te passen. Bijvoorbeeld: "Zet alle PayPal-betalingen onder Winkelen" of "Maak een spaardoel van € 1.000 voor juni".</div>
-      </div>
-      <div class="chips" id="chips">
-        <button class="chip-q ai-btn">Deel alles onder Overige goed in</button>
-        <button class="chip-q ai-btn">Stel een budget in waarmee ik €150 per maand overhoud</button>
-        <button class="chip-q ai-btn">Waar kan ik €100 per maand besparen?</button>
-        <button class="chip-q ai-btn">Welke abonnementen heb ik en wat kosten ze per jaar?</button>
-        <button class="chip-q ai-btn">Hoe ontwikkelen mijn uitgaven zich over de maanden?</button>
-        <button class="chip-q ai-btn">Kan ik een vakantie van €800 betalen?</button>
-        <button class="chip-q ai-btn">Haal ik mijn spaardoelen?</button>
-      </div>
-      <form class="chat-form" id="chat-form">
-        <input type="text" id="chat-in" placeholder="Stel je vraag…" aria-label="Je vraag" autocomplete="off">
-        <button class="primary ai-btn" type="submit" id="chat-send">Vraag</button>
-      </form>
-      <p class="small muted ai-note" id="chat-note"></p>
-    </section>
-  </main>
 
   <!-- ================= GEGEVENS ================= -->
   <main class="view" id="view-gegevens" data-view="gegevens" hidden>
@@ -2424,8 +2396,8 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <ol class="steps" id="steps">
         <li data-s="idle"><span class="si"><b>1</b></span><div><strong>Bestand uitlezen</strong><span class="sd">PDF, CSV, Excel, CAMT.053, MT940 of ZIP, lokaal geopend</span></div></li>
         <li data-s="idle"><span class="si"><b>2</b></span><div><strong>Indelen &amp; privacyfilter</strong><span class="sd">Categorieën bepalen, namen en nummers weghalen</span></div></li>
-        <li data-s="idle"><span class="si"><b>3</b></span><div><strong>AI-controle</strong><span class="sd">AI zoekt fouten van de lezer en verbetert ze</span></div></li>
-        <li data-s="idle"><span class="si"><b>4</b></span><div><strong>AI-inzichten</strong><span class="sd">Budgetvoorstel en maandverslag</span></div></li>
+        <li data-s="idle"><span class="si"><b>3</b></span><div><strong>Slim nakijken</strong><span class="sd">Leert van je eigen keuzes</span></div></li>
+        <li data-s="idle"><span class="si"><b>4</b></span><div><strong>Inzichten</strong><span class="sd">Grafieken en overzichten</span></div></li>
       </ol>
     </section>
 
@@ -2439,9 +2411,8 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         </div>
       </div>
       <div class="mode-pick" role="radiogroup" aria-label="Hoe Geldkompas je afschrift leest">
-        <label class="mode-opt"><input type="radio" name="aimode" value="full"><span><strong>Volledige AI</strong><small>De AI leest je hele afschrift zelf, met namen en rekeningnummers, en doet het lezen en indelen. Handig bij lastige afschriften. In je Claude-account wordt nog steeds alleen de geanonimiseerde versie bewaard.</small></span></label>
-        <label class="mode-opt"><input type="radio" name="aimode" value="local"><span><strong>Automatisch, zonder AI</strong><small>Je afschrift (PDF, CSV, Excel, CAMT.053, MT940) wordt op dit apparaat gelezen en ingedeeld met vaste woorden, je eigen regels en je eerdere keuzes. Er gaat niets naar de AI. Zelf iets invoeren kan ook.</small></span></label>
-        <label class="mode-opt"><input type="radio" name="aimode" value="manual"><span><strong>Handmatig</strong><small>Maximale privacy: je voert alles zelf in, zonder bestanden en zonder AI. Snel per betaling, met vaste posten die zichzelf boeken, of met één totaal per categorie per maand.</small></span></label>
+        <label class="mode-opt"><input type="radio" name="readmode" value="local"><span><strong>Automatisch</strong><small>Je afschrift (PDF, CSV, Excel, CAMT.053, MT940) wordt op dit apparaat gelezen en ingedeeld met vaste woorden, je eigen regels en je eerdere keuzes. Zelf iets invoeren kan ook.</small></span></label>
+        <label class="mode-opt"><input type="radio" name="readmode" value="manual"><span><strong>Handmatig</strong><small>Maximale privacy: je voert alles zelf in, zonder bestanden. Snel per betaling, met vaste posten die zichzelf boeken, of met één totaal per categorie per maand.</small></span></label>
       </div>
       <div class="mode-line" id="mode-line" hidden></div>
       <div id="pane-file">
@@ -2495,8 +2466,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
           <label class="check" style="margin-left:6px"><input type="checkbox" id="remember" checked> Onthoud op dit apparaat</label>
           <button class="quiet" id="clear">Alles wissen</button>
         </div>
-        <p class="small ai-note" id="store-msg"></p>
-        <p class="small muted" id="from-claude" hidden style="margin-top:10px"><b>Gebruik je Geldkompas ook in Claude?</b> Open het daar, kies Gegevens › Back-up maken, en zet dat bestand hier terug met Back-up terugzetten. Andersom kan ook.</p>
+        <p class="small info-note" id="store-msg"></p>
       </section>
       <section class="card span-5" aria-labelledby="hist-h">
         <div class="card-head"><h2 id="hist-h">Importgeschiedenis</h2></div>
@@ -2514,11 +2484,10 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <button type="button" class="quiet set-back" id="set-back">‹ Instellingen</button>
     <div class="grid">
       <section class="card span-7" aria-labelledby="set-mode-h" data-set="mode">
-        <div class="card-head"><div><h2 id="set-mode-h">Modus</h2><p class="small muted">Hoe je je geld bijhoudt en wat de AI mag zien. Wat je al hebt, blijft staan als je wisselt.</p></div></div>
+        <div class="card-head"><div><h2 id="set-mode-h">Modus</h2><p class="small muted">Hoe je je geld bijhoudt. Wat je al hebt, blijft staan als je wisselt.</p></div></div>
         <div class="set-modes" role="radiogroup" aria-label="Modus" id="more-mode">
-          <label><input type="radio" name="aimode-m" value="full"><span><b>✨ Volledige AI</b><small>Je leest je afschrift in en de AI leest het helemaal, voor de beste indeling.</small></span></label>
-          <label><input type="radio" name="aimode-m" value="local"><span><b>⚙️ Automatisch</b><small>Je leest je afschrift in en het wordt op dit apparaat ingedeeld, zonder AI. Zelf invoeren kan ook.</small></span></label>
-          <label><input type="radio" name="aimode-m" value="manual"><span><b>✍️ Handmatig</b><small>Geen bestanden en geen AI: je voert alles zelf in.</small></span></label>
+          <label><input type="radio" name="readmode-m" value="local"><span><b>⚙️ Automatisch</b><small>Je leest je afschrift in en het wordt op dit apparaat ingedeeld. Zelf invoeren kan ook.</small></span></label>
+          <label><input type="radio" name="readmode-m" value="manual"><span><b>✍️ Handmatig</b><small>Geen bestanden: je voert alles zelf in.</small></span></label>
         </div>
       </section>
       <section class="card span-5" aria-labelledby="set-parts-h" data-set="parts">
@@ -2565,7 +2534,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div id="accs-body"></div>
       </section>
       <section class="card span-12" aria-labelledby="set-test-h" data-set="test">
-        <div class="card-head"><div><h2 id="set-test-h">🧪 Voorbeeld bekijken</h2><p class="small muted">Bekijk de app met een heel jaar aan verzonnen gegevens, en probeer alles uit: invoeren, plannen, rekenhulpen. Je echte gegevens blijven apart en worden niet aangeraakt. Wat je in de testversie doet, blijft alleen op dit apparaat en gaat niet naar je Claude-account.</p></div></div>
+        <div class="card-head"><div><h2 id="set-test-h">🧪 Voorbeeld bekijken</h2><p class="small muted">Bekijk de app met een heel jaar aan verzonnen gegevens, en probeer alles uit: invoeren, plannen, rekenhulpen. Je echte gegevens blijven apart en worden niet aangeraakt. Wat je in de testversie doet, blijft alleen op dit apparaat.</p></div></div>
         <label class="more-item more-toggle set-test">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4M6.5 2v4.2L3 12.5A1.2 1.2 0 0 0 4 14.3h8a1.2 1.2 0 0 0 1-1.8L9.5 6.2V2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.6 10h6.8" stroke="currentColor" stroke-width="1.4"/></svg>
           <span>Voorbeeld bekijken<small id="test-sub">Uit: je ziet je echte gegevens</small></span>
@@ -2658,8 +2627,8 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
   <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button class="quiet" id="toast-undo">Ongedaan maken</button></div>
 
   <footer>
-    <p><b>Je bestanden.</b> Afschriften en loonstroken worden in deze browser gelezen; het bestand zelf wordt nooit opgeslagen of geüpload. In <i>Automatisch</i> worden ze op dit apparaat gelezen en ingedeeld, zonder AI. In <i>Volledige AI</i> leest de AI de tekst van je afschrift via je eigen Claude-account om de regels eruit te halen; ook dan wordt alleen het geanonimiseerde resultaat bewaard. In <i>Handmatig</i> voer je alles zelf in: er worden geen bestanden gelezen en er gaat niets naar de AI.</p>
-    <p><b>Wat er bewaard wordt.</b> Op dit apparaat een kopie voor snel openen. In je eigen Claude-account: geanonimiseerde transacties (datum, omschrijving zonder namen of rekeningnummers, bedrag, categorie), je instellingen en plannen, en van loonstroken alleen de bedragen. Die opslag is per account afgeschermd; ook de maker van de app kan hem niet lezen, en wie de app van jou krijgt, begint leeg.</p>
+    <p><b>Je bestanden.</b> Afschriften en loonstroken worden op dit apparaat gelezen en ingedeeld; het bestand zelf wordt nooit opgeslagen of geüpload.</p>
+    <p><b>Wat er bewaard wordt.</b> Alles staat alleen op dit apparaat. Er is geen account en er gaat niets naar internet. Maak af en toe een back-up bij Gegevens.</p>
     <p>Geld naar je eigen spaarrekening of beleggingen telt als sparen, overboekingen tussen je eigen rekeningen tellen niet mee. Dit is een overzicht, geen financieel of belastingadvies.</p>
   </footer>
 </div>
@@ -2776,17 +2745,14 @@ function countTo(node, value, format) {
 // ================= state =================
 let txs = [], isSample = true, uid = 1, currentMonth = "all";
 let reports = {}, imports = [];
-let rules = {}, goals = [], subAdvice = null; // learned category rules, savings goals, last AI advice on subscriptions
+let rules = {}, goals = [], subAdvice = null;
 let ownAccounts = []; // fingerprints (hashes) of your own account numbers, never the numbers themselves
 let plans = [], assets = [], altIncome = [], scenario = { cut: 0, inc: 0, drop: [], incAbs: null, cats: {}, fixed: {} }, yearPlan = null; // planning tab
 let balances = {}, budgetAuto = false, planSnaps = {}, planEdits = {}, payslips = [], extra = { closed: null, earned: {}, cancel: [] }; // extra: the last month you closed, milestones you reached, subscriptions you plan to cancel; planEdits: your own numbers per month and row in the year table; payslips: only the amounts of each payslip // planSnaps: what the planning expected for a month, kept to compare with what happened // account balance per date (read from statements), budgets that follow your spending by themselves
-// the test version works on made-up data in its own corner: its own keys on this device, never the Claude account
 const TEST_KEY = "geldkompas-v2-testmode";
 const testMode = (() => { try { return localStorage.getItem(TEST_KEY) === "1"; } catch (e) { return false; } })();
 const STORE = "geldkompas-v2" + (testMode ? "-test" : "");
 const IDB_KEY = testMode ? "state-test" : "state";
-// "privacy": the reader on this device reads the file and removes personal data before the AI sees anything;
-// "full": the AI reads the whole statement itself (names and account numbers included) and does the reading and sorting
 // budgeting is optional: switched off, the Budget tab disappears and budgets play no part anywhere (they stay saved)
 let budgetOn = (() => { try { return localStorage.getItem(STORE + "-budget-on") !== "0"; } catch (e) { return true; } })();
 const useBudgets = () => budgetOn ? budgets : {};
@@ -2794,19 +2760,15 @@ const useBudgets = () => budgetOn ? budgets : {};
 // Wat-als is gone: Maand voor maand does the same, so old what-if choices no longer count
 let whatIfOn = false;
 const effScn = () => whatIfOn ? scenario : normScenario();
-// how statements are read: "privacy" (AI sees anonymised lines), "full" (AI reads the statement) or "manual" (no AI at all)
-const AI_MODES = { full: "Volledige AI", local: "Automatisch", manual: "Handmatig" };
-// Privacy eerst was replaced by Automatisch (reading and sorting on this device, without AI): who had it moves along
+const READ_MODES = { local: "Automatisch", manual: "Handmatig" };
 var modeOf = m => m === "privacy" ? "local" : m;
-// Automatisch (local): your statement is read and sorted on this device, without any AI; Handmatig: you enter everything yourself
-var NOAI = m => m === "manual" || m === "local";
+var LOCAL_ONLY = m => m === "manual" || m === "local";
 var APP_MODES = ["manual", "local"];
-// the iPhone app (window.GK_APP = "ios"): Automatisch or Handmatig, never AI; nothing leaves the phone
 var GK_APP = window.GK_APP === "ios";
-var GK_FIRST = GK_APP && (() => { try { return !localStorage.getItem(STORE + "-aimode"); } catch (e) { return false; } })();
-if (GK_APP) { try { const v = modeOf(localStorage.getItem(STORE + "-aimode")); if (v && !APP_MODES.includes(v)) localStorage.setItem(STORE + "-aimode", "local"); } catch (e) {} document.documentElement.classList.add("gk-app"); }
-let aiMode = (() => { try { const m = modeOf(localStorage.getItem(STORE + "-aimode")); if (m) localStorage.setItem(STORE + "-aimode", m); return GK_APP ? (APP_MODES.includes(m) ? m : "local") : AI_MODES[m] ? m : "local"; } catch (e) { return GK_APP ? "local" : "local"; } })();
-let aiModeChosen = (() => { try { return !!AI_MODES[modeOf(localStorage.getItem(STORE + "-aimode"))]; } catch (e) { return false; } })();
+var GK_FIRST = GK_APP && (() => { try { return !localStorage.getItem(STORE + "-readmode"); } catch (e) { return false; } })();
+if (GK_APP) { try { const v = modeOf(localStorage.getItem(STORE + "-readmode")); if (v && !APP_MODES.includes(v)) localStorage.setItem(STORE + "-readmode", "local"); } catch (e) {} document.documentElement.classList.add("gk-app"); }
+let readMode = (() => { try { const m = modeOf(localStorage.getItem(STORE + "-readmode")); if (m) localStorage.setItem(STORE + "-readmode", m); return GK_APP ? (APP_MODES.includes(m) ? m : "local") : READ_MODES[m] ? m : "local"; } catch (e) { return GK_APP ? "local" : "local"; } })();
+let modeChosen = (() => { try { return !!READ_MODES[modeOf(localStorage.getItem(STORE + "-readmode"))]; } catch (e) { return false; } })();
 
 // ---------- periods: a month "2026-11", a year "2026", or "all" ----------
 const isMonth = k => /^\d{4}-\d{2}$/.test(k);
@@ -2844,9 +2806,7 @@ const remembering = () => { try { return localStorage.getItem(STORE + "-remember
 function snapshot() {
   return { v: 3, txs, budgets, budgetWhy, reports, imports, lastPrivacy, skin, rules, goals, subAdvice, ownAccounts, catRange, catCustom, plans, assets, altIncome, scenario, yearPlan, balances, budgetAuto, planSnaps, planEdits, payslips, extra, aliases: [...aliases.entries()], owner: cloud.uid || ownerId || null, savedAt: stateAt || new Date().toISOString() };
 }
-// whose data this is: the copy on this device belongs to one Claude account, never shown to another account
 let ownerId = null;
-// every change goes to this device first, then (debounced) to the Claude account and the file on this computer
 function save(touch = true) {
   if (touch && !isSample) { stateAt = new Date().toISOString(); dirty = true; }
   clearTimeout(saveTimer);
@@ -2887,7 +2847,7 @@ function applyState(s) {
   if (typeof s.startBalance === "number" && !assets.length) assets.push({ id: "sb", name: "Spaargeld", type: "spaar", value: Math.max(0, s.startBalance), rate: 0, monthly: 0 });
   scenario = normScenario(s.scenario);
   yearPlan = s.yearPlan ? { ...s.yearPlan } : null;
-  balances = { ...(s.balances || {}) }; budgetAuto = !!s.budgetAuto; planSnaps = JSON.parse(JSON.stringify(s.planSnaps || {})); planEdits = JSON.parse(JSON.stringify(s.planEdits || {})); payslips = JSON.parse(JSON.stringify(s.payslips || [])); extra = { closed: null, earned: {}, cancel: [], ...JSON.parse(JSON.stringify(s.extra || {})) }; adoptAIMode(); if (extra.tabs) adoptTabs(extra.tabs); else try { if (tabPrefs && (tabPrefs.order.length || tabPrefs.hidden.length)) extra.tabs = normTabs(tabPrefs); } catch (e) {}
+  balances = { ...(s.balances || {}) }; budgetAuto = !!s.budgetAuto; planSnaps = JSON.parse(JSON.stringify(s.planSnaps || {})); planEdits = JSON.parse(JSON.stringify(s.planEdits || {})); payslips = JSON.parse(JSON.stringify(s.payslips || [])); extra = { closed: null, earned: {}, cancel: [], ...JSON.parse(JSON.stringify(s.extra || {})) }; adoptReadMode(); if (extra.tabs) adoptTabs(extra.tabs); else try { if (tabPrefs && (tabPrefs.order.length || tabPrefs.hidden.length)) extra.tabs = normTabs(tabPrefs); } catch (e) {}
   migratedN = recategorize();
   lastPrivacy = s.lastPrivacy ? { ...s.lastPrivacy } : lastPrivacy;
   if (Array.isArray(s.aliases)) { aliases.clear(); s.aliases.forEach(([k, v]) => aliases.set(k, v)); }
@@ -2896,7 +2856,6 @@ function applyState(s) {
   if (s.skin && s.skin !== skin && typeof applySkin === "function") { try { applySkin(s.skin); } catch (e) {} }
   return true;
 }
-// switch to a newer copy found elsewhere (Claude account, file) and show it
 function adoptState(s) {
   const origByK = new Map(txs.filter(t => t.orig).map(t => [txK(t), t.orig]));
   if (!applyState(s)) return false;
@@ -2906,127 +2865,15 @@ function adoptState(s) {
   return true;
 }
 
-// ================= Claude account: private per-user copy (data/users/<id>/…) =================
 const CLOUD_PREF = STORE + "-cloud", FILE_PREF = STORE + "-file";
-const cloudWanted = () => { try { return localStorage.getItem(CLOUD_PREF) !== "0"; } catch (e) { return true; } };
-const cloud = { db: null, uid: null, status: "connecting", text: "Verbinden met je Claude-account…", at: null, known: [], hashes: {}, busy: null, again: false, timer: null, lastCheck: 0 };
-const CHUNK = 400;
-function setCloud(status, text) { cloud.status = status; cloud.text = text; if (status === "ok") cloud.at = new Date(); renderSync(); renderStore(); }
-const cloudCol = () => cloud.db.collection(`data/users/${cloud.uid}`);
-// only the anonymised rows go to the Claude account: never the original descriptions or the name list
-function buildCloudDocs() {
-  const docs = {}, byMonth = {};
-  txs.forEach(t => { const m = monthKey(t.date); (byMonth[m] = byMonth[m] || []).push({ k: txK(t), date: t.date, desc: t.desc, amount: t.amount, cat: t.cat, unsure: !!t.unsure, checked: !!t.checked, ...(t.debit ? { debit: true } : {}), ...(t.byAI ? { byAI: true } : {}),
-    // entered by hand, a fixed item's booking, a month total: needed on your other devices too (no personal data)
-    ...(t.manual ? { manual: true } : {}), ...(t.rec ? { rec: t.rec } : {}), ...(t.total ? { total: true } : {}), ...(t.imp ? { imp: t.imp } : {}), ...(t.acc ? { acc: t.acc } : {}) }); });
-  Object.keys(byMonth).sort().forEach(m => {
-    const list = byMonth[m];
-    for (let p = 0; p * CHUNK < list.length; p++) {
-      const body = { month: m, part: p, txs: list.slice(p * CHUNK, (p + 1) * CHUNK) };
-      if (p === 0 && reports[m]) body.report = reports[m];
-      docs[`m-${m}-${p}`] = body;
-    }
-  });
-  return docs;
-}
-function scheduleCloud() { clearTimeout(cloud.timer); cloud.timer = setTimeout(() => pushCloud(), 1500); }
-async function pushCloud() {
-  if (testMode) return;
-  if (!cloud.db || !cloud.uid || !cloudWanted() || isSample || cloud.status === "readonly") return;
-  if (cloud.busy) { cloud.again = true; return cloud.busy; }
-  cloud.busy = (async () => {
-    setCloud("busy", "Opslaan in je Claude-account…");
-    try {
-      const col = cloudCol(), docs = buildCloudDocs(), ids = Object.keys(docs);
-      for (const id of ids) {
-        const h = hashStr(JSON.stringify(docs[id]));
-        if (cloud.hashes[id] === h) continue;
-        await col.doc(id).set(docs[id]); cloud.hashes[id] = h;
-      }
-      for (const id of cloud.known) if (!docs[id]) { await col.doc(id).delete(); delete cloud.hashes[id]; }
-      cloud.known = ids;
-      const other = {}; Object.keys(reports).filter(k => !isMonth(k)).forEach(k => other[k] = reports[k]);
-      await col.doc("meta").set({ v: 3, updatedAt: stateAt, docs: ids, budgets, budgetWhy, imports: imports.slice(0, 50), lastPrivacy: lastPrivacy || null, otherReports: other, skin, rules, goals, subAdvice: subAdvice || null, ownAccounts, catRange, catCustom, plans, assets, altIncome, scenario, yearPlan: yearPlan || null, balances, budgetAuto, planSnaps, planEdits, payslips, extra });
-      setCloud("ok", "Opgeslagen in je Claude-account");
-    } catch (e) { cloudError(e); }
-    finally { cloud.busy = null; if (cloud.again) { cloud.again = false; pushCloud(); } }
-  })();
-  return cloud.busy;
-}
-function cloudError(e) {
-  const c = e && e.code;
-  if (c === "invalid_argument") setCloud("readonly", "Opslaan in een Claude-account kan met jouw toegang tot deze app niet. Je gegevens blijven op dit apparaat.");
-  else if (c === "quota_exceeded") setCloud("error", "De opslag in je Claude-account is vol. Je gegevens blijven op dit apparaat; maak een back-up.");
-  else if (c === "revoked" || c === "not_granted" || c === "capability_disabled" || c === "capability_removed") setCloud("off", "De opslag in je Claude-account is niet beschikbaar in deze weergave.");
-  else setCloud("error", "Je Claude-account was even niet bereikbaar. We proberen het bij de volgende wijziging opnieuw.");
-}
-// compare with the Claude account: take the newest copy, or send ours if it is newer
-async function syncCloud() {
-  if (testMode) return;
-  if (!cloud.db || !cloud.uid || !cloudWanted()) return;
-  if (cloud.busy) return cloud.busy;
-  cloud.lastCheck = Date.now();
-  setCloud("busy", "Vergelijken met je Claude-account…");
-  try {
-    const col = cloudCol();
-    const m = await col.doc("meta").get();
-    if (!m.exists) {
-      if (!isSample && txs.length) return pushCloud();
-      setCloud("ok", "Verbonden met je Claude-account. Er staat nog niets."); return;
-    }
-    const meta = m.data(); cloud.known = [...(meta.docs || [])];
-    const cloudAt = String(meta.updatedAt || "");
-    if (isSample || cloudAt > stateAt) {
-      const parts = await Promise.all(cloud.known.map(id => col.doc(id).get()));
-      const list = [], reps = { ...(meta.otherReports || {}) };
-      parts.forEach((p, i) => {
-        if (!p.exists) return; const d = p.data();
-        (d.txs || []).forEach(t => list.push({ ...t, anon: true }));
-        if (d.report) reps[d.month] = { ...d.report };
-        cloud.hashes[cloud.known[i]] = hashStr(JSON.stringify(d));
-      });
-      list.sort((a, b) => a.date.localeCompare(b.date)).forEach((t, i) => t.id = i + 1);
-      if (list.length) {
-        adoptState({ txs: list, budgets: meta.budgets, budgetWhy: meta.budgetWhy, reports: reps, imports: meta.imports, lastPrivacy: meta.lastPrivacy, skin: meta.skin, rules: meta.rules, goals: meta.goals, subAdvice: meta.subAdvice, ownAccounts: meta.ownAccounts, catRange: meta.catRange, catCustom: meta.catCustom, plans: meta.plans, assets: meta.assets, altIncome: meta.altIncome, startBalance: meta.startBalance, scenario: meta.scenario, yearPlan: meta.yearPlan, balances: meta.balances, budgetAuto: meta.budgetAuto, planSnaps: meta.planSnaps, planEdits: meta.planEdits, payslips: meta.payslips, extra: meta.extra, savedAt: cloudAt });
-        scheduleFile();
-        setCloud("ok", "Bijgewerkt met de nieuwste versie uit je Claude-account");
-      } else setCloud("ok", "Verbonden met je Claude-account");
-    } else if (stateAt > cloudAt) { await pushCloud(); }
-    else setCloud("ok", "Gelijk met je Claude-account");
-  } catch (e) { cloudError(e); }
-}
-async function wipeCloud() {
-  if (testMode) return;
-  if (!cloud.db || !cloud.uid) return;
-  try {
-    const col = cloudCol(); const m = await col.doc("meta").get();
-    const ids = new Set([...(m.exists ? (m.data().docs || []) : []), ...cloud.known]);
-    for (const id of ids) await col.doc(id).delete();
-    await col.doc("meta").delete();
-    cloud.known = []; cloud.hashes = {};
-    setCloud("ok", "Je Claude-account bevat geen Geldkompas-gegevens meer");
-  } catch (e) { cloudError(e); }
-}
-async function initCloud() {
-  if (testMode) { setCloud("off", "Voorbeeld: er gaat niets naar je Claude-account. Je echte gegevens blijven zoals ze waren."); return; }
-  if (GK_APP) { setCloud("off", "Alles staat alleen op dit apparaat. Maak af en toe een back-up bij Gegevens."); return; }
-  if (!window.claude || typeof window.claude.use !== "function") { setCloud("off", "Alleen beschikbaar als je Geldkompas via Claude opent."); return; }
-  let db = null, user = null;
-  try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
-  const id = user ? await user.id().catch(() => null) : null;
-  if (!db || !id) { setCloud("off", "Log in bij Claude om je gegevens in je account te bewaren."); return; }
-  // someone else signed in on this device (a shared computer or browser): don't show the previous person's copy;
-  // throw away the local cache and start from this account's own (possibly empty) data
-  if (!isSample && ownerId && ownerId !== id) {
-    await idbDel(IDB_KEY).catch(() => {});
-    try { ["-state", "-tabs", "-aimode"].forEach(k => localStorage.removeItem(STORE + k)); } catch (e) {}
-    location.reload(); return;
-  }
-  cloud.db = db; cloud.uid = id;
-  if (!ownerId && !isSample) { ownerId = id; save(false); }
-  if (!cloudWanted()) { setCloud("paused", "Uitgeschakeld. Je gegevens staan alleen op dit apparaat."); return; }
-  await syncCloud();
-}
+const cloudWanted = () => false;
+const cloud = { status: "off", text: "Alles staat alleen op dit apparaat. Maak af en toe een back-up bij Gegevens.", at: null, lastCheck: Infinity };
+function setCloud(status, text) { cloud.status = status; cloud.text = text; renderSync(); renderStore(); }
+function scheduleCloud() {}
+async function pushCloud() {}
+async function syncCloud() {}
+async function wipeCloud() {}
+async function initCloud() { setCloud("off", testMode ? "Voorbeeld: je echte gegevens blijven zoals ze waren." : cloud.text); }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - cloud.lastCheck > 60000) syncCloud(); });
 
 // ================= no file on this computer: Geldkompas asks no access to your computer (back-up is a download) =================
@@ -3147,7 +2994,6 @@ function normScenario(s) {
 }
 // older imports: tidy their descriptions and give rows in "Overige" another chance with today's rules (your own rules always win)
 const IS_DEBIT = /incasso|doorlopend|machtiging|periodieke overboeking/i;
-// money sent to an investment or crypto platform is saving/investing, whatever a reader or the AI thinks
 const INVEST = /\bokx\b|bitvavo|coinbase|kraken|binance|bybit|bitpanda|crypto\.com|degiro|trade republic|meesman|brand new day|etoro|lightyear|flatex|saxo|\bbux\b|peaks|scalable capital|\bbrightmine\b/i;
 function enforceInvest(t) {
   if (t.amount >= 0 || t.cat === "Sparen & beleggen" || t.cat === TRANSFER || !INVEST.test(t.orig || t.desc)) return false;
@@ -3672,94 +3518,51 @@ const textSource = text => async (progress) => {
   const r = parseCAMT(text) || parseMT940(text) || parseCSVText(text) || parseFreeText(text);
   return { list: r || [], problems: r ? [] : ["Geen regels met een datum en een bedrag gevonden, zoals 03-11-2026 Albert Heijn -42,18"], texts: [{ name: "Geplakte tekst", text }] };
 };
-// "Volledige AI": the AI reads the statement text itself, in parts that never split a transaction
-async function aiReadStatements(texts, onPart, signal) {
-  const parts = [];
-  for (const { text } of texts) {
-    let cur = "";
-    for (const ln of String(text).split("\n")) {
-      const startsTx = /^\s*(\d{1,2}[-/.]\d{1,2}([-/.]\d{2,4})?|\d{4}-\d{2}-\d{2})\b/.test(ln) || /^:61:/.test(ln);
-      if (cur.length > 6000 && startsTx) { parts.push(cur); cur = ""; }
-      cur += ln + "\n";
-    }
-    if (cur.trim()) parts.push(cur);
-  }
-  if (parts.length > 40) throw Object.assign(new Error("big"), { code: "prompt_too_large" });
-  const year = guessYear(texts.map(t => t.text).join("\n")), out = [];
-  for (let i = 0; i < parts.length; i++) {
-    if (onPart) onPart(i, parts.length);
-    const res = await sample.json(`Je leest ${parts.length > 1 ? `deel ${i + 1} van ${parts.length} van ` : ""}een bankafschrift. Haal er alle echte transacties uit.
-- bedrag: negatief voor een afschrijving (af), positief voor een bijschrijving (bij). Let op kolommen als "Af"/"Bij", "Debet"/"Credit" en tekens als "-" of "+".
-- Saldo-, totaal-, kop- en voetregels zijn geen transacties. Een omschrijving die over meerdere regels doorloopt hoort bij één transactie.
-- datum als JJJJ-MM-DD; ontbreekt het jaar, gebruik dan ${year}.
-- omschrijving: de tegenpartij en waar het voor was, zoals op het afschrift, zonder rekeningnummers en zonder codes als /TRTP/ of /EREF/ (max 120 tekens). Bij Tikkie, betaalverzoeken en PayPal: zet de naam van de persoon of winkel erbij (bv. "Jan Jansen via Tikkie"), want twee Tikkies met hetzelfde bedrag op dezelfde dag zijn meestal van verschillende mensen. Neem elke regel op, ook als hij op een andere lijkt.
-- categorie: voor uitgaven één van ${EXPENSE_CATS.join(", ")}; voor inkomsten één van ${INCOME_CATS.join(", ")}; geld tussen eigen rekeningen "${TRANSFER}". PayPal en Klarna zijn meestal Winkelen, geld van de Belastingdienst meestal Toeslagen & uitkeringen (maar een teruggaaf inkomstenbelasting of voorlopige aanslag is Belastingteruggave), donaties aan goede doelen Giften & goede doelen, geld naar crypto- en beleggingsplatforms (OKX, Bitvavo, Coinbase, DEGIRO, Trade Republic) altijd Sparen & beleggen.
-Antwoord met ALLEEN een JSON-array: [{"datum":"2026-11-03","omschrijving":"Albert Heijn Utrecht","bedrag":-42.18,"categorie":"Boodschappen"}]
-
-AFSCHRIFT:
-${parts[i]}`, { modelTier: "default", ...(signal ? { signal } : {}) });
-    if (Array.isArray(res)) for (const r of res) {
-      if (!r || typeof r !== "object") continue;
-      const ds = String(r.datum || ""), d = /^\d{4}-\d{2}-\d{2}$/.test(ds) ? ds : parseDate(ds), a = Number(r.bedrag);
-      if (!d || !isFinite(a) || Math.abs(a) < 0.005) continue;
-      const c = String(r.categorie || "");
-      const ok = ALL_CATS.includes(c) && ((a >= 0) === INCOME_CATS.includes(c) || c === "Sparen & beleggen" || c === TRANSFER);
-      const t = mk(d, String(r.omschrijving || "").slice(0, 160) || "(geen omschrijving)", a, { cat: ok ? c : null });
-      t.checked = true; t.byAI = true; enforceInvest(t); out.push(t);
-    }
-  }
-  return out;
-}
 function setStepTitles() {
-  const T = aiMode === "manual"
-    ? [["Bestand uitlezen", "PDF, CSV, Excel, CAMT.053, MT940 of ZIP, lokaal geopend"], ["Indelen & privacyfilter", "Categorieën bepalen, namen en nummers weghalen"], ["Geen AI", "Handmatige modus: niets gaat naar de AI"], ["Inzichten", "Grafieken en overzichten, op dit apparaat"]]
-    : aiMode === "local"
-    ? [["Bestand uitlezen", "PDF, CSV, Excel, CAMT.053, MT940 of ZIP, op dit apparaat"], ["Indelen & privacyfilter", "Categorieën bepalen, namen en nummers weghalen"], ["Slim nakijken", "Leert van je eigen keuzes, zonder AI"], ["Inzichten", "Grafieken en overzichten, op dit apparaat"]]
-    : aiMode === "full"
-    ? [["Bestand openen", "PDF, CSV, Excel, CAMT.053, MT940 of tekst, op dit apparaat geopend"], ["AI leest en deelt in", "De AI leest je hele afschrift en bepaalt de categorieën"], ["Opslaan zonder namen", "Namen en nummers gaan eruit voordat iets wordt bewaard"], ["AI-inzichten", budgetOn ? "Budgetvoorstel en maandverslag" : "Maandverslag"]]
-    : [["Bestand uitlezen", "PDF, CSV, Excel, CAMT.053, MT940 of ZIP, lokaal geopend"], ["Indelen & privacyfilter", "Categorieën bepalen, namen en nummers weghalen"], ["AI-controle", "AI zoekt fouten van de lezer en verbetert ze"], ["AI-inzichten", budgetOn ? "Budgetvoorstel en maandverslag" : "Maandverslag"]];
+  const T = readMode === "manual"
+    ? [["Bestand uitlezen", "PDF, CSV, Excel, CAMT.053, MT940 of ZIP, lokaal geopend"], ["Indelen & privacyfilter", "Categorieën bepalen, namen en nummers weghalen"], ["Zelf ingedeeld", "Handmatige modus"], ["Inzichten", "Grafieken en overzichten"]]
+    : [["Bestand uitlezen", "PDF, CSV, Excel, CAMT.053, MT940 of ZIP, op dit apparaat"], ["Indelen & privacyfilter", "Categorieën bepalen, namen en nummers weghalen"], ["Slim nakijken", "Leert van je eigen keuzes"], ["Inzichten", "Grafieken en overzichten"]];
   [...$("steps").children].forEach((li, i) => { li.querySelector("strong").textContent = T[i][0]; if (li.dataset.s === "idle") li.querySelector(".sd").textContent = T[i][1]; });
-  document.querySelectorAll('input[name="aimode"], input[name="aimode-m"]').forEach(r => r.checked = r.value === aiMode);
+  document.querySelectorAll('input[name="readmode"], input[name="readmode-m"]').forEach(r => r.checked = r.value === readMode);
   renderModeLine(); applyManualUI();
 }
-const AI_MODE_MSG = {
-  full: "Volledige AI staat aan: bij je volgende afschrift leest de AI alles zelf. Bewaard wordt nog steeds alleen de geanonimiseerde versie.",
-  local: "Automatisch staat aan: je afschrift wordt op dit apparaat gelezen en ingedeeld, zonder AI. Zelf invoeren kan ook.",
-  manual: "Handmatig staat aan: je voert alles zelf in. Er worden geen bestanden ingelezen en er gaat niets naar de AI." };
+const READ_MODE_MSG = {
+  local: "Automatisch staat aan: je afschrift wordt op dit apparaat gelezen en ingedeeld. Zelf invoeren kan ook.",
+  manual: "Handmatig staat aan: je voert alles zelf in. Er worden geen bestanden ingelezen." };
 // your own data says which mode you chose (so every device of yours follows it); otherwise this device's choice goes with your data
-function adoptAIMode() {
+function adoptReadMode() {
   try {
-    if (extra.aiMode === "privacy") extra.aiMode = "local";
-    if (!GK_APP && AI_MODES[extra.aiMode] && extra.aiMode !== aiMode) { aiMode = extra.aiMode; aiModeChosen = true; localStorage.setItem(STORE + "-aimode", aiMode); setStepTitles(); applyAI(true); }
-    else if (!extra.aiMode && aiModeChosen) extra.aiMode = aiMode;
+    if (extra.readMode === "privacy") extra.readMode = "local";
+    if (!GK_APP && READ_MODES[extra.readMode] && extra.readMode !== readMode) { readMode = extra.readMode; modeChosen = true; localStorage.setItem(STORE + "-readmode", readMode); setStepTitles(); applyHelpers(true); }
+    else if (!extra.readMode && modeChosen) extra.readMode = readMode;
   } catch (e) { /* still starting up: the mode is read from this device and applied when the page is made */ }
 }
-function setAIMode(m, fromMenu) {
-  if (!AI_MODES[m] || (GK_APP && !APP_MODES.includes(m))) return;
-  const was = aiModeChosen ? aiMode : null;
-  aiMode = m; aiModeChosen = true; extra.aiMode = m;
+function setReadMode(m, fromMenu) {
+  if (!READ_MODES[m] || (GK_APP && !APP_MODES.includes(m))) return;
+  const was = modeChosen ? readMode : null;
+  readMode = m; modeChosen = true; extra.readMode = m;
   if (m === "manual" && was !== "manual" && !recurring().length) msPending = true;
   if (m !== "manual") msPending = false;
-  try { localStorage.setItem(STORE + "-aimode", aiMode); } catch (e) {}
+  try { localStorage.setItem(STORE + "-readmode", readMode); } catch (e) {}
   if (!isSample) save();
   const sk = recSkipped;
-  setStepTitles(); renderPrivacyBox(); applyAI();
+  setStepTitles(); renderPrivacyBox(); applyHelpers();
   const n = recSkipped - sk;
-  const msg = AI_MODE_MSG[m] + (n ? ` ${n === 1 ? "Eén vaste post is" : n + " vaste posten zijn"} overgeslagen in maanden die je afschriften al laten zien, zodat niets dubbel staat.` : "");
+  const msg = READ_MODE_MSG[m] + (n ? ` ${n === 1 ? "Eén vaste post is" : n + " vaste posten zijn"} overgeslagen in maanden die je afschriften al laten zien, zodat niets dubbel staat.` : "");
   if (fromMenu) showToast(msg); else setStatus(msg, "ok");
 }
 // once you have chosen, the choice lives in Instellingen and Gegevens shows one short line
 function renderModeLine() {
   const line = $("mode-line"), pick = document.querySelector(".mode-pick"); if (!line || !pick) return;
-  pick.hidden = aiModeChosen; line.hidden = !aiModeChosen;
-  if (!aiModeChosen) return;
-  const what = { full: "de AI leest je hele afschrift", local: "je afschrift wordt op dit apparaat gelezen en ingedeeld, zonder AI", manual: "je voert alles zelf in, zonder bestanden en zonder AI" }[aiMode];
+  pick.hidden = modeChosen; line.hidden = !modeChosen;
+  if (!modeChosen) return;
+  const what = { local: "je afschrift wordt op dit apparaat gelezen en ingedeeld", manual: "je voert alles zelf in, zonder bestanden" }[readMode];
   const b = el("button", { type: "button", className: "quiet small", textContent: "Wijzigen" });
-  b.onclick = e => { e.stopPropagation(); setSec = "mode"; applySetSec(); go(SET_TAB); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); setTimeout(() => { const r = document.querySelector('input[name="aimode-m"]:checked'); if (r) r.focus(); }, 200); };
-  line.replaceChildren(el("span", {}, "Modus: ", el("b", { textContent: AI_MODES[aiMode] }), ` · ${what}`), b);
+  b.onclick = e => { e.stopPropagation(); setSec = "mode"; applySetSec(); go(SET_TAB); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); setTimeout(() => { const r = document.querySelector('input[name="readmode-m"]:checked'); if (r) r.focus(); }, 200); };
+  line.replaceChildren(el("span", {}, "Modus: ", el("b", { textContent: READ_MODES[readMode] }), ` · ${what}`), b);
 }
-document.querySelectorAll('input[name="aimode"]').forEach(r => r.onchange = () => setAIMode(r.value, false));
-document.querySelectorAll('input[name="aimode-m"]').forEach(r => { r.onchange = () => setAIMode(r.value, true); r.onclick = e => e.stopPropagation(); });
+document.querySelectorAll('input[name="readmode"]').forEach(r => r.onchange = () => setReadMode(r.value, false));
+document.querySelectorAll('input[name="readmode-m"]').forEach(r => { r.onchange = () => setReadMode(r.value, true); r.onclick = e => e.stopPropagation(); });
 $("more-mode").onclick = e => e.stopPropagation();
 // statements and payslips can be dropped together: payslips are recognised and go to Loonstroken
 // in Handmatig there are no statements: the same hints, worded for entering things yourself
@@ -3778,11 +3581,11 @@ const SAY_MANUAL = [
   [/Tel alleen mee wat niet al als salaris op je afschrift staat\./g, "Tel alleen mee wat je niet al als inkomst invoert."],
   [/hier voeg je je afschriften toe/g, "hier voer je alles in"],
   [/Zodra je een afschrift met deze maand toevoegt, vult alles zich vanzelf\./g, "Voer in wat er binnenkomt en uitgaat."]];
-function say(t) { return aiMode === "manual" ? SAY_MANUAL.reduce((a, [re, to]) => a.replace(re, to), String(t)) : t; }
-const MANUAL_NOFILES = "In Handmatig lees je geen bestanden in: je voert alles zelf in. Wil je je afschrift laten inlezen, kies dan bij Instellingen › Modus voor Automatisch (zonder AI).";
+function say(t) { return readMode === "manual" ? SAY_MANUAL.reduce((a, [re, to]) => a.replace(re, to), String(t)) : t; }
+const MANUAL_NOFILES = "In Handmatig lees je geen bestanden in: je voert alles zelf in. Wil je je afschrift laten inlezen, kies dan bij Instellingen › Modus voor Automatisch.";
 async function handleFiles(files) {
   files = [...(files || [])]; if (!files.length) return;
-  if (aiMode === "manual") { showToast(MANUAL_NOFILES); return; }
+  if (readMode === "manual") { showToast(MANUAL_NOFILES); return; }
   const slips = [], rest = [];
   for (const f of files) {
     let lines = null;
@@ -3793,7 +3596,6 @@ async function handleFiles(files) {
   if (slips.length) { if (rest.length) showToast(`${slips.length} ${slips.length === 1 ? "loonstrook" : "loonstroken"} herkend: die staan bij Inkomsten › Loonstroken.`); importPayslips(slips); }
 }
 
-// ================= the automatic pipeline: 1 lezen → 2 privacy → 3 AI-controle → 4 AI-inzichten =================
 let running = false, shownPct = 0, runShown = false;
 const tick = () => new Promise(r => setTimeout(r, 0));
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -3813,7 +3615,7 @@ function step(n, state, text) {
 }
 async function runPipeline(source, name) {
   if (running) return;
-  if (aiMode === "manual") { showToast(MANUAL_NOFILES); return; }
+  if (readMode === "manual") { showToast(MANUAL_NOFILES); return; }
   running = true;
   go("gegevens");
   runShown = true;
@@ -3831,32 +3633,17 @@ async function runPipeline(source, name) {
     setStepTitles();
     const src = await source((frac, msg) => { setP(3 + frac * 22); if (msg) step(1, "run", msg); });
     let list = src.list; const problems = src.problems, texts = src.texts || [];
-    const full = aiMode === "full" && !!sample && texts.length > 0;
+    const full = false;
     if (!list.length && !full) {
       step(1, "err", problems.join(". ") || "Geen transacties gevonden");
       $("run-title").textContent = "Dit bestand kon niet gelezen worden"; $("run-sub").textContent = "Probeer de CSV- of PDF-download uit je bankapp.";
       setP(0); return;
     }
-    let readByAI = false;
-    if (full) {
-      step(1, "done", `${texts.length} ${texts.length === 1 ? "bestand" : "bestanden"} geopend`); setP(18);
-      step(2, "run", "De AI leest je afschrift…");
-      const stopR = creep(38);
-      try {
-        const aiList = await aiReadStatements(texts, (i, n) => step(2, "run", n > 1 ? `De AI leest deel ${i + 1} van ${n}…` : "De AI leest je afschrift…"));
-        stopR();
-        if (aiList.length) {
-          const diff = list.length ? aiList.length - list.length : 0;
-          list = aiList; readByAI = true;
-          step(2, "done", `${aiList.length} transacties gelezen en ingedeeld door de AI` + (diff && Math.abs(diff) <= 50 ? ` (de lezer op dit apparaat vond er ${diff > 0 ? diff + " minder" : -diff + " meer"})` : ""));
-        } else step(2, "err", list.length ? "De AI vond niets; de lezer op dit apparaat neemt het over" : "De AI vond geen transacties");
-      } catch (e) { stopR(); step(2, "err", (aiErr(e) || "De AI kon het afschrift niet lezen") + (list.length ? "; de lezer op dit apparaat neemt het over" : "")); }
-      if (!list.length) { $("run-title").textContent = "Dit bestand kon niet gelezen worden"; $("run-sub").textContent = "Probeer de CSV- of PDF-download uit je bankapp."; setP(0); return; }
-      setP(40);
-    } else step(1, "done", `${list.length} regels gevonden` + (problems.length ? ` · ${problems.length} overgeslagen` : "")), setP(25);
-    // 2 — categorise + privacy filter (local); with full AI this is the "store without names" step
-    const S2 = readByAI ? 3 : 2;
-    step(S2, "run", readByAI ? "Namen en nummers weghalen voor het bewaren…" : "Indelen en persoonsgegevens weghalen…");
+    let readRemotely = false;
+    step(1, "done", `${list.length} regels gevonden` + (problems.length ? ` · ${problems.length} overgeslagen` : "")), setP(25);
+    // 2 — categorise + privacy filter
+    const S2 = readRemotely ? 3 : 2;
+    step(S2, "run", readRemotely ? "Namen en nummers weghalen voor het bewaren…" : "Indelen en persoonsgegevens weghalen…");
     let ruled = 0;
     for (const t of list) if (!t._ctr && !t.anon) { const c = String(t.desc).match(/(?:\/IBAN\/|\bIBAN:?\s*|tegenrekening:?\s*)([A-Z]{2}\d{2}\s?[A-Z]{4}(?:\s?\d{2,4}){2,4})/i); if (c) t._ctr = c[1].replace(/\s/g, "").toUpperCase(); }
     for (let i = 0; i < list.length; i++) { anonymizeTx(list[i]); if (applyRule(list[i])) ruled++; if (i % 25 === 0) { setP(25 + 15 * i / list.length); await tick(); } }
@@ -3870,8 +3657,8 @@ async function runPipeline(source, name) {
     const xfers = Math.max(byAccount + byPair, fresh.filter(t => t.cat === TRANSFER).length);
     const cats = new Set(list.map(t => t.cat)).size;
     const fixedN = lastFlipped, dup = list.length - fresh.length - (lastFlipped - lastRemoved);
-    step(S2, "done", (readByAI ? "" : `${cats} categorieën · `) + `${privacyText(privacy)} weggehaald` + (xfers ? ` · ${xfers} eigen overboeking${xfers === 1 ? "" : "en"} herkend` : "") + (fixedN ? ` · bij ${fixedN} regel${fixedN === 1 ? "" : "s"} af en bij hersteld` : "") + (dup ? ` · ${dup} stonden er al` : "")); setP(40);
-    const step3 = (st, txt) => { if (!readByAI) step(3, st, txt); };
+    step(S2, "done", (readRemotely ? "" : `${cats} categorieën · `) + `${privacyText(privacy)} weggehaald` + (xfers ? ` · ${xfers} eigen overboeking${xfers === 1 ? "" : "en"} herkend` : "") + (fixedN ? ` · bij ${fixedN} regel${fixedN === 1 ? "" : "s"} af en bij hersteld` : "") + (dup ? ` · ${dup} stonden er al` : "")); setP(40);
+    const step3 = (st, txt) => { if (!readRemotely) step(3, st, txt); };
     if (!fresh.length && fixedN) {
       step3("skip", "Niet nodig: alleen bestaande regels hersteld");
       step(4, "skip", "Vraag gerust een nieuw maandrapport aan");
@@ -3882,47 +3669,18 @@ async function runPipeline(source, name) {
       step(4, "skip", "Niets nieuws om te analyseren");
       setP(100); finishRun("Niets nieuws", "Alle regels uit dit bestand stonden al in je historie."); return;
     }
-    // 3 — AI check (not needed when the AI read the statement itself)
-    if (aiMode === "local") {
+    // 3 — learn from your own choices
+    if (readMode === "local") {
       step(3, "run", "Slim nakijken met je eerdere keuzes…"); await pause(200);
       const r = localSort(fresh); save();
       step(3, "done", (r.learned ? `${r.learned} ${r.learned === 1 ? "regel" : "regels"} ingedeeld zoals je eerder deed` : "Alles kon meteen ingedeeld worden") + (r.left ? ` · ${r.left} nog in te delen` : ""));
       step(4, "done", "Je grafieken en overzichten staan klaar");
-      setP(100); finishRun("Klaar, zonder AI", `${fresh.length} transacties toegevoegd en ingedeeld op dit apparaat.` + (r.left ? ` ${r.left} ${r.left === 1 ? "regel staat" : "regels staan"} nog onder Overige: deel ze in bij Transacties › Nog in te delen, dan onthoudt Geldkompas het voor de volgende keer.` : " Een categorie verbeter je met één klik bij Transacties."));
+      setP(100); finishRun("Klaar", `${fresh.length} transacties toegevoegd en ingedeeld op dit apparaat.` + (r.left ? ` ${r.left} ${r.left === 1 ? "regel staat" : "regels staan"} nog onder Overige: deel ze in bij Transacties › Nog in te delen, dan onthoudt Geldkompas het voor de volgende keer.` : " Een categorie verbeter je met één klik bij Transacties."));
       if (r.left) runSortHint = true;
       return;
     }
-    if (!sample) {
-      const manual = aiMode === "manual";
-      step3("skip", manual ? "Handmatige modus: er ging niets naar de AI" : "Overgeslagen: AI werkt alleen als de app via Claude geopend is");
-      step(4, manual ? "done" : "skip", manual ? "Je grafieken en overzichten staan klaar" : "Overgeslagen: de inzichten zonder AI staan hieronder");
-      setP(100); finishRun(manual ? "Klaar, zonder AI" : "Klaar zonder AI", manual ? `${fresh.length} transacties toegevoegd en ingedeeld op dit apparaat. Kijk bij Transacties of alles goed staat; een categorie verbeter je met één klik.` : `${fresh.length} transacties toegevoegd. De AI-stappen zijn overgeslagen.`); return;
-    }
-    let stop = () => {};
-    if (!readByAI) {
-    step(3, "run", "AI controleert de indeling…");
-    stop = creep(72);
-    try {
-      const found = await aiCheckList(fresh, (done, total) => step(3, "run", total > 1 ? `AI controleert deel ${done + 1} van ${total}…` : "AI controleert alle regels…"));
-      stop();
-      const n = applyCorrections(found, fresh);
-      step(3, "done", n ? `${n} ${n === 1 ? "fout" : "fouten"} gevonden en verbeterd` : "Geen fouten gevonden, alles klopt");
-    } catch (e) {
-      stop(); const m = aiErr(e);
-      step(3, sample ? "err" : "skip", m || "Overgeslagen: AI is niet toegestaan voor deze pagina");
-      if (!sample) { step(4, "skip", "Overgeslagen: AI niet toegestaan"); setP(100); finishRun("Klaar zonder AI", `${fresh.length} transacties toegevoegd.`); return; }
-    }
-    }
-    setP(75);
-    // 4 — AI insights
-    if (budgetOn) {
-      step(4, "run", "AI maakt een budgetvoorstel…"); stop = creep(97);
-      const [b] = await Promise.allSettled([budgetAI()]); stop();
-      if (b.status === "fulfilled" && b.value > 0) step(4, "done", "Budgetvoorstel klaar");
-      else step(4, "err", aiErr(b.reason) || "Niet gelukt, probeer het later via Uitgaven per categorie › Budget");
-    } else step(4, "done", "Je grafieken en overzichten staan klaar");
-    setP(100);
-    finishRun("Klaar", `${fresh.length} transacties toegevoegd en gecontroleerd. Je overzicht staat klaar.`);
+    step3("done", "Ingedeeld"); step(4, "done", "Je grafieken en overzichten staan klaar");
+    setP(100); finishRun("Klaar", `${fresh.length} transacties toegevoegd.`);
   } catch (e) {
     $("run-title").textContent = "Er ging iets mis"; $("run-sub").textContent = "Probeer het bestand opnieuw toe te voegen.";
   } finally {
@@ -3930,7 +3688,6 @@ async function runPipeline(source, name) {
     $("file").disabled = false; $("paste-go").disabled = false;
   }
 }
-// ---------- Automatisch: sorting without AI, from your own earlier choices ----------
 var runSortHint = false;
 const isOv = t => t.cat === "Overige uitgaven" || t.cat === "Overige inkomsten";
 function localSort(fresh) {
@@ -3980,7 +3737,7 @@ function salaryByRhythm() {
 var sortAll = false;
 function renderSortBox() {
   const box = $("sort-box"); if (!box) return;
-  if (aiMode !== "local" || isSample) { box.hidden = true; return; }
+  if (readMode !== "local" || isSample) { box.hidden = true; return; }
   const groups = {};
   txs.filter(t => isOv(t) && !t.checked).forEach(t => {
     const k = ruleKey(t) || t.desc.toLowerCase();
@@ -4032,8 +3789,8 @@ function renderRunIdle() {
   const checked = txs.filter(t => t.checked).length;
   step(1, "done", `${txs.length} transacties op dit apparaat`);
   step(2, "done", lastPrivacy ? `${privacyText(lastPrivacy)} weggehaald` : "Ingedeeld en geanonimiseerd");
-  step(3, checked === txs.length ? "done" : "idle", checked === txs.length ? "Alles gecontroleerd door AI" : `${txs.length - checked} regels nog niet gecontroleerd`);
-  step(4, Object.keys(reports).length ? "done" : "idle", Object.keys(reports).length ? `${Object.keys(reports).length} maandverslag(en) bewaard` : "Gebruik de AI-knoppen bij Overzicht en Budget");
+  step(3, checked === txs.length ? "done" : "idle", checked === txs.length ? "Alles ingedeeld" : "Ingedeeld met je eigen keuzes");
+  step(4, Object.keys(reports).length ? "done" : "idle", Object.keys(reports).length ? `${Object.keys(reports).length} maandverslag(en) bewaard` : "Je grafieken en overzichten staan klaar");
   $("run-title").textContent = "Je gegevens"; $("run-sub").textContent = "Voeg een nieuw afschrift toe; het wordt aan je historie toegevoegd.";
   $("pbar-fill").style.width = "100%"; $("run-pct").textContent = ""; { const rp = $("run-plant"); if (rp) { rp.dataset.st = ""; rp.replaceChildren(); } }
 }
@@ -4088,9 +3845,8 @@ function importTxs(list, problems = [], name = "Import") {
     const old = !t.unsure && (byK.get(hashStr(t.date + "|" + (-Number(t.amount)).toFixed(2) + "|" + String(t.orig || t.desc).toLowerCase())) || []).shift();
     if (old) { old.amount = t.amount; old.k = k; old.cat = t.cat; old.unsure = false; old.checked = false; if (t.orig) old.orig = t.orig; have[k] = (have[k] || 0) + 1; flipped.push(old); touched.add(old); continue; }
     // same row read slightly differently by an older version: same date, same amount, same start of the description
-    // the AI words the same payment a little differently every time it reads a statement: then date and amount decide
     const loose = !t.unsure && txs.find(o => !o.manual && o.date === t.date && Math.abs(o.amount).toFixed(2) === Math.abs(t.amount).toFixed(2) && !touched.has(o) && !added.includes(o) && !keysInList.has(txK(o))
-      && (PEER.test(o.desc) || PEER.test(t.desc) ? samePeer(o, t) : (t.byAI || o.byAI || subKey(o.desc) === subKey(t.desc) || (descStart(o.desc) && descStart(o.desc) === descStart(t.desc)))));
+      && (PEER.test(o.desc) || PEER.test(t.desc) ? samePeer(o, t) : (t.byRemote || o.byRemote || subKey(o.desc) === subKey(t.desc) || (descStart(o.desc) && descStart(o.desc) === descStart(t.desc)))));
     if (loose) {
       touched.add(loose); have[k] = (have[k] || 0) + 1;
       if (Math.sign(loose.amount) !== Math.sign(t.amount)) { loose.amount = t.amount; loose.cat = t.cat; loose.unsure = false; loose.checked = false; flipped.push(loose); }
@@ -4178,7 +3934,7 @@ $("clear").onclick = () => {
   try { [STORE, STORE + "-state", STORE + "-budget", STORE + "-privacy"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
   wipeCloud();
   if (fileState.api && fileWanted()) { try { fileState.api.shell.trashItem(FILE_PATH).catch(() => {}); } catch (e) {} }
-  render(); $("store-msg").textContent = "Alle gegevens zijn gewist: van dit apparaat, uit je Claude-account" + (fileState.api && fileWanted() ? " en het bestand staat in de prullenbak." : ".");
+  render(); $("store-msg").textContent = "Alle gegevens zijn gewist van dit apparaat.";
 };
 document.querySelectorAll(".seg button[data-pane]").forEach(b => b.onclick = () => {
   document.querySelectorAll(".seg button[data-pane]").forEach(x => { x.setAttribute("aria-selected", String(x === b)); $(x.dataset.pane).hidden = x !== b; });
@@ -4408,11 +4164,11 @@ function updateLogo() {
 function render() {
   try { renderPlantSet(); } catch (e) { console.error(e); }
   try { updateLogo(); } catch (e) { console.error(e); }
-  if (aiMode === "manual" && !isSample) {
+  if (readMode === "manual" && !isSample) {
     const sk = recSkipped, newest = () => txs.reduce((a, t) => t.date > a ? t.date : a, ""), was = monthKey(newest() || "0000-00");
     if (bookRecurring() || recSkipped !== sk) { save(); if (currentMonth === was) currentMonth = monthKey(newest()); }
   }
-  if (aiMode === "manual") renderManPanel();
+  if (readMode === "manual") renderManPanel();
   try { renderSortBox(); } catch (e) { console.error(e); }
   const months = dataMonths().reverse();
   const years = [...new Set(months.map(m => m.slice(0, 4)))];
@@ -4488,7 +4244,7 @@ function render() {
   renderBudget(); applyCatMode(); renderPipeline(); renderPrivacyBox(); renderReview();
   renderStore(); renderHistory(); renderPayslips(); renderIncome(); renderBadges(); renderBuyWhen();
   try { renderCheckup(); } catch (e) { console.error(e); }
-  renderSignals(); renderSubs(); renderRules(); renderGoals(); renderAiStrip(); renderPlanning(); renderTerugblik(); applyHidden(); setTimeout(fitTiles, 0);
+  renderSignals(); renderSubs(); renderRules(); renderGoals(); renderCheckStrip(); renderPlanning(); renderTerugblik(); applyHidden(); setTimeout(fitTiles, 0);
   if (animateNow) settleSoon();
   animateNow = false; // later renders (small edits) stay still
   const open = visible().filter(t => t.unsure && !t.checked).length;
@@ -4555,7 +4311,6 @@ function renderFuture() {
 }
 
 // ---------- month trend: income vs expenses per month, last 12 months ----------
-// ---------- saved AI report for the selected month ----------
 
 // ---------- storage overview, history, backup ----------
 function renderStore() {
@@ -4582,19 +4337,6 @@ function renderStore() {
     const li = el("li", {}, pi, el("strong", {}, title, el("span", { className: "st " + cls, textContent: statusText })), el("span", { className: "pd", textContent: detail }), el("span", { className: "pa" }, ...actions));
     li.dataset.s = status; ul.append(li);
   };
-  // 1. Claude account
-  const cs = cloud.status;
-  const cloudBtns = [];
-  if (cloud.db && cloud.uid) {
-    const tog = el("label", { className: "check" }, el("input", { type: "checkbox", checked: cloudWanted(), "aria-label": "Bewaar in mijn Claude-account" }), "Aan");
-    tog.querySelector("input").onchange = e => { try { localStorage.setItem(CLOUD_PREF, e.target.checked ? "1" : "0"); } catch (x) {} if (e.target.checked) syncCloud(); else setCloud("paused", "Uitgeschakeld. Je kopie in je Claude-account blijft staan tot je op Alles wissen klikt."); };
-    cloudBtns.push(tog);
-    if (cloudWanted() && cs !== "busy" && cs !== "readonly") { const b = el("button", { textContent: "Nu bijwerken" }); b.onclick = () => syncCloud(); cloudBtns.push(b); }
-  }
-  if (!GK_APP) place("cloud", "Je Claude-account", cs,
-    cs === "ok" ? "Gesynchroniseerd" : cs === "busy" || cs === "connecting" ? "Bezig" : cs === "paused" ? "Uit" : cs === "off" ? "Niet beschikbaar" : "Let op",
-    cs === "ok" ? "ok" : cs === "busy" || cs === "connecting" ? "busy" : cs === "off" || cs === "paused" ? "" : "warn",
-    cloud.text + (cs === "ok" && cloud.at ? ` · ${hhmm(cloud.at)}` : "") + (cs === "ok" || cs === "busy" ? ". Alleen geanonimiseerde regels; werkt op elk apparaat waar je bent ingelogd." : ""), cloudBtns);
   // 2. file on this computer (desktop app)
   if (fileState.api) {
     const fs = fileState.status, btns = [];
@@ -4607,7 +4349,7 @@ function renderStore() {
   }
   // 3. this browser (fast cache)
   place("device", "Deze app op dit apparaat", remembering() && real ? "ok" : "na", remembering() ? (real ? "Actief" : "Leeg") : "Uit", remembering() && real ? "ok" : "",
-    remembering() ? (real ? `Snelle tussenopslag (${storageKind}, ${size} kB)${lastSaved ? ` · ${hhmm(lastSaved)}` : ""}` : "Nog niets opgeslagen") : "Staat uit: zonder Claude-account of bestand verdwijnen je gegevens als je de app sluit.", []);
+    remembering() ? (real ? `Snelle tussenopslag (${storageKind}, ${size} kB)${lastSaved ? ` · ${hhmm(lastSaved)}` : ""}` : "Nog niets opgeslagen") : "Staat uit: je gegevens verdwijnen als je de app sluit.", []);
   $("store-note").textContent = isSample ? say("Zodra je een afschrift toevoegt, wordt je historie bewaard zodat je maand na maand kunt vergelijken.") : "";
   $("remember").checked = remembering();
 }
@@ -4618,7 +4360,7 @@ function renderSync() {
   const s = cloud.status; p.dataset.s = s;
   $("sync-text").textContent = testMode ? "Voorbeeld · alleen hier" : s === "ok" ? (isSample ? "Privé" : "Privé · opgeslagen") : s === "busy" ? "Opslaan…" : s === "connecting" ? "Privé" : s === "paused" || s === "off" ? "Privé · op dit apparaat" : "Opslag: let op";
   try { const r = document.querySelector('#set-nav .set-row[data-k="store"] .sv'); if (r) r.textContent = privText(); } catch (e) { }
-  p.title = testMode ? "Voorbeeld: alles blijft op dit apparaat en gaat niet naar je Claude-account." : (aiMode === "manual" ? "Alleen jij ziet je gegevens. " : "Je bankbestanden blijven op je apparaat. ") + cloud.text;
+  p.title = testMode ? "Voorbeeld: alles blijft op dit apparaat." : (readMode === "manual" ? "Alleen jij ziet je gegevens. " : "Je bankbestanden blijven op je apparaat. ") + cloud.text;
 }
 function renderHistory() {
   const ul = $("history"); if (!ul) return; ul.replaceChildren();
@@ -4652,7 +4394,7 @@ let downloads = null;
 $("exp-btn").onclick = async () => {
   if (isSample || !txs.length) { $("store-msg").textContent = "Er is nog niets om te bewaren."; return; }
   const data = JSON.stringify({ app: "Geldkompas", ...snapshot() }, null, 1);
-  if (!downloads) { // outside Claude (the app from GitHub): save it the way this device does
+  if (!downloads) {
     const name = `geldkompas-backup-${new Date().toISOString().slice(0, 10)}.json`, ok = "Back-up opgeslagen. Bewaar dit bestand op een veilige plek: het bevat je volledige transactiehistorie.";
     try {
       const file = new File([data], name, { type: "application/json" });
@@ -4716,7 +4458,7 @@ function mergeState(s, name) {
 }
 
 // ---------- views (tabs) ----------
-const VIEWS = ["overzicht", "checkup", "planning", "inkomsten", "transacties", "budget", "assistent", "gegevens", "instellingen"];
+const VIEWS = ["overzicht", "checkup", "planning", "inkomsten", "transacties", "budget", "gegevens", "instellingen"];
 function go(v) { if (location.hash !== "#" + v) location.hash = v; else showView(); }
 let lastView = null, periodMonthOnly = null, lastRenderOK = false;
 function showView() {
@@ -4744,18 +4486,17 @@ function showView() {
     const stale = mo !== periodMonthOnly || (v === "overzicht" && latest && currentMonth !== latest);
     periodMonthOnly = mo; if (stale && lastRenderOK) render(); }
   if (v === "overzicht") setTimeout(fitTiles, 30);
-  // the month bar lives where a period matters (overview, transactions, budget, assistant), not in every view
   const slot = document.querySelector(`main.view[data-view="${v}"] .period-slot`), mn = $("monthnav");
   if (slot) { slot.append(mn); mn.hidden = false; } else mn.hidden = true;
   mn.classList.toggle("now", v === "overzicht"); $("now-lbl").hidden = v !== "overzicht"; // the overview shows now, without browsing months
   if (typeof applyHidden === "function" && $("cards-badge")) applyHidden();
 }
 window.addEventListener("hashchange", showView);
-$("add-btn").onclick = () => { if (aiMode === "manual") openQA(); else go("gegevens"); };
+$("add-btn").onclick = () => { if (readMode === "manual") openQA(); else go("gegevens"); };
 // leave the example and start at zero: remembered, so a reload does not bring the example back
 $("sample-empty").onclick = () => { if (!isSample) return; try { localStorage.setItem(STORE + "-empty", "1"); } catch (e) {}
-  txs = []; isSample = false; currentMonth = "all"; if (aiModeChosen) extra.aiMode = aiMode; render(); go("overzicht"); showToast("Je begint leeg. Voeg iets toe met de + onderin."); };
-$("sample-add").onclick = () => { if (aiMode === "manual") openQA(); else go("gegevens"); };
+  txs = []; isSample = false; currentMonth = "all"; if (modeChosen) extra.readMode = readMode; render(); go("overzicht"); showToast("Je begint leeg. Voeg iets toe met de + onderin."); };
+$("sample-add").onclick = () => { if (readMode === "manual") openQA(); else go("gegevens"); };
 // waterfall: what came in, step by step down to what is left
 function renderWaterfall(steps, sub, note) {
   const box = $("wf"); if (!box) return; box.replaceChildren();
@@ -5185,72 +4926,8 @@ function balanceOn(k) {
   return null;
 }
 // where two statement balances and the rows between them do not add up: rows are missing, or another account was read in
-// the AI looks for why the balance does not match: doubles, another account, a sign the wrong way, or something missing
-var gapAI = { key: "", node: null };
-function gapAIBox(gaps) {
-  const key = gaps.map(g => `${g.from}:${g.to}:${g.diff.toFixed(2)}`).join("|");
-  if (gapAI.key === key && gapAI.node) return gapAI.node;
-  const box = el("div", { className: "gap-ai" }), out = el("div", { className: "gap-out" });
-  const go = el("button", { type: "button", className: "ai-btn primary small", textContent: "✨ Laat AI dit uitzoeken en oplossen" });
-  go.disabled = !sample;
-  const note = el("span", { className: "small muted", textContent: sample ? "De AI zoekt de oorzaak en stelt een oplossing voor. Jij beslist of het wordt uitgevoerd." : (aiBlock || AI_OFF) });
-  go.onclick = () => fixGapsAI(gaps, out, go);
-  box.append(el("div", { className: "row" }, go, note), out);
-  gapAI = { key, node: box };
-  return box;
-}
-async function fixGapsAI(gaps, out, btn) {
-  if (!sample) return;
-  btn.disabled = true; out.replaceChildren(thinking("Even uitzoeken waar het verschil zit…"));
-  const lines = [];
-  gaps.slice(0, 4).forEach((g, n) => {
-    const inGap = txs.filter(t => t.date > g.from && t.date <= g.to && onMain(t)).sort((a, b) => a.date.localeCompare(b.date));
-    lines.push(`VERSCHIL ${n + 1}: saldo op ${g.from} volgens afschrift ${balances[g.from].toFixed(2)}, saldo op ${g.to} volgens afschrift ${balances[g.to].toFixed(2)}. ` +
-      `De transacties daartussen (na ${g.from} tot en met ${g.to}) tellen op tot ${sumTx(g.from, g.to).toFixed(2)}. Er moet dus ${(balances[g.to] - balances[g.from]).toFixed(2)} uitkomen; het verschil is ${g.diff.toFixed(2)} ` +
-      `(positief = er mist geld dat binnenkwam of er staat een uitgave te veel; negatief = er mist een uitgave of er staat iets dat binnenkwam te veel).`);
-    lines.push("Transacties in die periode (id | datum | omschrijving | bedrag | categorie):");
-    inGap.slice(0, 150).forEach(t => lines.push(safeLine(t)));
-    if (inGap.length > 150) lines.push(`… en nog ${inGap.length - 150} regels`);
-    const edge = txs.filter(t => (t.date === g.from || t.date > g.to) && t.date <= addDays(g.to, 3)).slice(0, 20);
-    if (edge.length) { lines.push("Ter vergelijking, transacties op de grensdagen (die tellen NIET mee in dit verschil):"); edge.forEach(t => lines.push(safeLine(t))); }
-  });
-  const prompt = `Je bent Geldkompas, een budget-app. Het saldo op de bankafschriften van de gebruiker klopt niet met de ingelezen transacties. Zoek per verschil de waarschijnlijkste oorzaak en stel een oplossing voor.
+var gapHelp = null;
 
-Mogelijke oorzaken: een transactie staat dubbel; er is een regel van een andere rekening (zoals een spaarrekening) tussen geraakt; af en bij is omgedraaid; of er ontbreken transacties (een afschrift of een stuk ervan is niet ingelezen).
-Werkwijze: zoek eerst naar regels waarvan het bedrag (of tweemaal het bedrag bij omgedraaid af/bij, of de som van een paar regels) precies gelijk is aan het verschil. Wees zeker: stel alleen verwijderen voor als een regel echt dubbel is (zelfde datum, bedrag en omschrijving) of duidelijk niet bij deze rekening hoort.
-Kun je het niet met de bestaande regels verklaren, dan ontbreken er waarschijnlijk transacties. Stel dan één correctie voor binnen die periode, met precies het verschil als bedrag; die wordt als eigen overboeking geboekt, zodat je inkomsten en uitgaven niet veranderen.
-
-Antwoord in het Nederlands, kort: per verschil 1-3 zinnen met wat je denkt dat er aan de hand is en waarom. Zet daarna alle wijzigingen in één blok, precies zo:
-\`\`\`acties
-[{"type":"verwijder","ids":[12]},{"type":"teken","ids":[15]},{"type":"correctie","datum":"JJJJ-MM-DD","bedrag":-123.45,"omschrijving":"ontbrekende transacties"}]
-\`\`\`
-Gebruik alleen id's uit de gegevens. Bij "correctie" moet de datum na de eerste en op of voor de tweede saldodatum van dat verschil liggen; een positief bedrag is geld dat binnenkwam.
-
-GEGEVENS:
-${lines.join("\n")}`;
-  const bubble = el("div", { className: "ai-out gap-text" });
-  try {
-    const visibleText = t => t.replace(/\`\`\`acties[\s\S]*?(\`\`\`|$)/g, "").trim();
-    const { text } = await sample([{ role: "user", content: prompt }], { cache: false, onText: ({ text }) => { if (!bubble.isConnected) out.replaceChildren(bubble); renderMarkdown(bubble, visibleText(text)); } });
-    out.replaceChildren(bubble); renderMarkdown(bubble, visibleText(text) || "Hier is mijn voorstel:");
-    const close = el("button", { type: "button", className: "quiet small gap-x", textContent: "✕", title: "Uitleg sluiten", "aria-label": "Uitleg sluiten" }); close.onclick = () => out.replaceChildren();
-    out.prepend(close);
-    const acts = parseActions(text);
-    if (acts.length) {
-      // check it ourselves: after these changes, does each balance add up?
-      const left = gaps.map(g => { let d = g.diff;
-        acts.forEach(a => { if (a.type === "verwijder") a.list.forEach(t => { if (t.date > g.from && t.date <= g.to) d += t.amount; });
-          else if (a.type === "teken") a.list.forEach(t => { if (t.date > g.from && t.date <= g.to) d += 2 * t.amount; });
-          else if (a.type === "correctie" && a.date > g.from && a.date <= g.to) d -= a.v; });
-        return d; });
-      const rest = left.filter(d => Math.abs(d) >= 1);
-      out.append(el("p", { className: "small " + (rest.length ? "out" : "in"), style: "margin:8px 0", textContent: rest.length ? `Let op: met dit voorstel blijft er nog ${rest.map(d => fmt(Math.abs(d))).join(" en ")} onverklaard.` : "✓ Nagerekend: hiermee klopt het saldo weer met je afschriften." }));
-      out.append(actionCard(acts));
-    } else out.append(el("p", { className: "small muted", style: "margin:8px 0 0", textContent: "Geen wijziging voorgesteld." }));
-  } catch (e) {
-    out.replaceChildren(el("p", { className: "small out", textContent: "Het uitzoeken lukte niet: " + (e && e.message ? e.message : "onbekende fout") + ". Probeer het nog eens." }));
-  } finally { btn.disabled = !sample; }
-}
 function addDays(iso, n) { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return isoDay(d); }
 function balanceGaps(from, to) {
   const ds = Object.keys(balances).sort(), out = [];
@@ -5356,9 +5033,8 @@ function renderChart(list, days) {
       if (gaps.length && !gapOff) {
         const w = more.querySelector(".gap-warn"), x = el("button", { type: "button", className: "quiet small gap-x", textContent: "✕", title: "Verberg deze melding", "aria-label": "Verberg deze melding" });
         x.onclick = () => { try { const l = JSON.parse(localStorage.getItem(STORE + "-gapoff") || "[]") || []; l.push(gkey); localStorage.setItem(STORE + "-gapoff", JSON.stringify(l.slice(-20))); } catch (e) {}
-          more.querySelectorAll(".gap-warn, .gap-ai").forEach(n => n.remove()); showToast("Melding verborgen. Komt er een nieuw verschil bij, dan zie je hem weer.", () => { try { const l = JSON.parse(localStorage.getItem(STORE + "-gapoff") || "[]").filter(k => k !== gkey); localStorage.setItem(STORE + "-gapoff", JSON.stringify(l)); } catch (e) {} render(); }); };
+          more.querySelectorAll(".gap-warn, .gap-help").forEach(n => n.remove()); showToast("Melding verborgen. Komt er een nieuw verschil bij, dan zie je hem weer.", () => { try { const l = JSON.parse(localStorage.getItem(STORE + "-gapoff") || "[]").filter(k => k !== gkey); localStorage.setItem(STORE + "-gapoff", JSON.stringify(l)); } catch (e) {} render(); }); };
         w.prepend(x);
-        if (!NOAI(aiMode)) more.append(gapAIBox(gaps));
       } }
   $("flow-leg").hidden = true;
 }
@@ -5411,7 +5087,7 @@ function renderTable() {
       el("td", { className: "date", textContent: fmtDate(t.date) + (showYear ? " '" + t.date.slice(2, 4) : "") }),
       el("td", { className: "desc", title: t.orig ? "Origineel (alleen op dit apparaat): " + t.orig : "" }, t.desc,
         t.unsure ? el("span", { className: "unsure", textContent: "controleer", title: "Af of bij kon niet zeker bepaald worden" }) : null,
-        t.checked ? el("span", { className: "checked-badge", textContent: "AI ✓", title: "Gecontroleerd door AI" }) : null,
+        null,
         t.acc && !fa && multiAcc() ? el("span", { className: "acc-tag", textContent: accName(t.acc) }) : null),
       el("td", {}, el("span", { className: "chip" }, dot, sel)),
       el("td", { className: "amt " + (t.amount >= 0 ? "in" : ""), textContent: signed(t.amount) }),
@@ -5450,46 +5126,24 @@ function privacyText(p) {
   if (p.refs) parts.push(`${p.refs} kenmerk${p.refs === 1 ? "" : "en"} of klantnummer${p.refs === 1 ? "" : "s"}`);
   return parts.length ? parts.join(", ") : "geen persoonsgegevens";
 }
-const safeLine = t => `${t.id} | ${t.date} | ${aiMode === "full" ? tidyDesc(t.orig || t.desc) : anonymizeQuiet(t.desc)} | ${t.amount.toFixed(2)} | ${t.cat}${t.unsure ? " | ?" : ""}`;
+const safeLine = t => `${t.id} | ${t.date} | ${anonymizeQuiet(t.desc)} | ${t.amount.toFixed(2)} | ${t.cat}${t.unsure ? " | ?" : ""}`;
 function anonymizeQuiet(s) { const keep = { ...privacy }; const r = anonymize(s); privacy = keep; return r; } // second pass, never counted
 function renderPipeline() { renderRunIdle(); }
 function renderPrivacyBox() {
   const list = visible();
-  $("priv-toggle").hidden = aiMode === "manual";
-  $("priv-sum").textContent = GK_APP ? (aiMode === "local" ? "Je afschrift wordt op dit apparaat gelezen en ingedeeld. Alles blijft hier; er gaat niets naar internet." : "Je voert alles zelf in. Alles blijft op dit apparaat; er gaat niets naar internet.")
-    : aiMode === "local" ? "Automatisch zonder AI: je afschrift wordt op dit apparaat gelezen en ingedeeld. De AI krijgt niets te zien" + (isSample ? "." : `; in je Claude-account wordt alleen de geanonimiseerde versie bewaard${lastPrivacy ? ` (${privacyText(lastPrivacy)} verwijderd)` : ""}.`)
-    : aiMode === "manual" ? "Handmatige modus: je voert alles zelf in en de AI krijgt niets te zien" + (isSample ? "." : `; in je Claude-account wordt alleen de geanonimiseerde versie bewaard${lastPrivacy ? ` (${privacyText(lastPrivacy)} verwijderd)` : ""}.`)
-    : isSample ? "Voorbeelddata. Bij je eigen afschrift zie je hier wat het privacyfilter heeft weggehaald."
-    : aiMode === "full" ? `Volledige AI staat aan: de AI ziet ${list.length} regels met de originele omschrijvingen (op dit apparaat bewaard), inclusief namen. Bewaard in je account wordt alleen de geanonimiseerde versie.`
-    : lastPrivacy ? `Privacyfilter: ${privacyText(lastPrivacy)} verwijderd. De AI ziet ${list.length} regels met datum, omschrijving, bedrag en categorie.` : `De AI ziet ${list.length} regels met datum, omschrijving, bedrag en categorie.`;
+  $("priv-toggle").hidden = true;
+  $("priv-sum").textContent = readMode === "local" ? "Je afschrift wordt op dit apparaat gelezen en ingedeeld. Alles blijft hier; er gaat niets naar internet." : "Je voert alles zelf in. Alles blijft op dit apparaat.";
   if (!$("priv-pre").hidden) $("priv-pre").textContent = "id | datum | omschrijving | bedrag | categorie\n" + list.slice(0, 40).map(safeLine).join("\n") + (list.length > 40 ? `\n… en nog ${list.length - 40} regels` : "");
 }
 $("priv-toggle").onclick = () => {
   const p = $("priv-pre"); p.hidden = !p.hidden;
   $("priv-toggle").setAttribute("aria-expanded", String(!p.hidden));
-  $("priv-toggle").textContent = p.hidden ? "Bekijk wat de AI te zien krijgt" : "Verberg";
+  $("priv-toggle").textContent = p.hidden ? "Bekijk de regels" : "Verberg";
   renderPrivacyBox();
 };
 
-// ================= AI (Claude via de eigen account van de gebruiker) =================
-let sample = null, sampleCap = null, aiBlock = ""; // sampleCap: what Claude gives; sample: what the app may use (none in Handmatig)
-const AI_OFF = "AI werkt alleen als je deze pagina in Claude opent. Inlezen, privacyfilter, grafieken en inzichten werken wel.";
-const AI_MANUAL = ""; // Handmatig: the AI parts are hidden, so no note is needed
-const AI_NOTES = ["chk-note", "bud-note", "chat-note"];
-function disableAI(msg) { document.querySelectorAll(".ai-btn").forEach(b => b.disabled = true); AI_NOTES.forEach(id => $(id).textContent = msg); }
-function applyAI(quiet) { // quiet: while your data is loading, the page is drawn right after
-  sample = NOAI(aiMode) ? null : sampleCap;
-  if (!sample) disableAI(NOAI(aiMode) ? AI_MANUAL : aiBlock || AI_OFF);
-  else { document.querySelectorAll(".ai-btn").forEach(b => b.disabled = false); AI_NOTES.forEach(id => { if ([AI_OFF, AI_MANUAL].includes($(id).textContent)) $(id).textContent = ""; }); }
-  if (!quiet) render();
-}
-(async () => {
-  try { sampleCap = window.claude && typeof window.claude.use === "function" ? await window.claude.use("sample") : null; } catch (e) { sampleCap = null; }
-  sample = NOAI(aiMode) ? null : sampleCap;
-  if (!sample) disableAI(NOAI(aiMode) ? AI_MANUAL : AI_OFF);
-})();
-(async () => { try { downloads = window.claude && typeof window.claude.use === "function" ? await window.claude.use("downloads") : null; } catch (e) { downloads = null; } })();
-if (!window.claude) disableAI(NOAI(aiMode) ? AI_MANUAL : AI_OFF);
+let sample = null, sampleCap = null;
+function applyHelpers(quiet) { if (!quiet) render(); }
 
 // ================= desktop app: install button + own icon =================
 function drawAppIcon() {
@@ -5502,31 +5156,7 @@ function drawAppIcon() {
   g.fillStyle = "#0e6a7b"; g.beginPath(); g.arc(128, 128, 11, 0, Math.PI * 2); g.fill();
   return c.toDataURL("image/png");
 }
-(async () => {
-  let desktop = null;
-  try { desktop = window.claude && typeof window.claude.use === "function" ? await window.claude.use("desktop") : null; } catch (e) { desktop = null; }
-  if (!desktop) return;
-  if (desktop.app && desktop.app.dock) { // running inside the installed app's own window
-    desktop.app.dock.setIcon(drawAppIcon()).catch(() => {});
-    // no file access: the app asks nothing of your computer, so it can be shared freely (a back-up download is below)
-    return;
-  }
-  const btn = $("install");
-  const st = await desktop.install.state().catch(() => "unavailable");
-  if (st !== "available") return;
-  btn.hidden = false;
-  btn.onclick = async () => {
-    btn.disabled = true;
-    try {
-      const r = await desktop.install.request();
-      if (r === "installed") { btn.hidden = true; setStatus("Geldkompas wordt geïnstalleerd. Je vindt het straks als losse app op je computer.", "ok"); }
-      else if (r === "failed" || r === "unavailable") setStatus("Installeren lukte niet. Probeer het via het menu van de pagina in de Claude-desktopapp: Installeren als app.", "err");
-    } catch (e) { setStatus("Installeren lukte niet. Probeer het opnieuw.", "err"); }
-    finally { btn.disabled = false; }
-  };
-})();
 // the app from GitHub: on Android and computers our own button starts the browser's install; on an iPhone it says how
-if (GK_APP) $("from-claude").hidden = false;
 if (GK_APP) (function () {
   const btn = $("install"), sub = btn.querySelector("small");
   const standalone = () => !!((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true);
@@ -5557,126 +5187,16 @@ if (GK_APP) (function () {
     refresh();
   };
 })();
-function aiErr(e) {
-  const c = e && e.code;
-  if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(c)) { sample = null; sampleCap = null; aiBlock = "Je hebt AI voor deze pagina niet toegestaan. De rest van Geldkompas werkt gewoon."; disableAI(aiBlock); return null; }
-  return ({
-    rate_limited: "Even te veel verzoeken. Probeer het over een minuut opnieuw.",
-    session_expired: "Je sessie is verlopen. Log opnieuw in bij Claude.",
-    invalid_json: "De AI gaf geen bruikbaar antwoord. Probeer het opnieuw.",
-    prompt_too_large: "Te veel gegevens in één keer. Kies één maand in plaats van alle maanden.",
-    refused: "De AI kon deze vraag niet beantwoorden. Probeer het anders te formuleren.",
-    empty_completion: "De AI gaf geen antwoord. Probeer het opnieuw.",
-    cancelled: "",
-  })[c] ?? "Er ging iets mis bij de AI. Probeer het opnieuw.";
-}
+function helperErr() { return ""; }
 const thinking = (txt = "Aan het nadenken…") => el("div", { className: "thinking" }, el("span", { className: "spin" }), txt);
 function periodName() { return periodLabel(); }
-function dataBlock(maxRows = 300) {
-  const list = visible(), s = stats(list);
-  const L = [`Periode: ${periodName()}`,
-    `Inkomsten ${s.inc.toFixed(2)} EUR; uitgaven excl. sparen ${s.exp.toFixed(2)} EUR; naar sparen ${s.saved.toFixed(2)} EUR; over ${s.net.toFixed(2)} EUR; ${s.n} transacties.`,
-    "Uitgaven per categorie: " + s.cats.map(([c, v]) => `${c} ${v.toFixed(2)}`).join("; "),
-    "Inkomsten per categorie: " + s.incCats.map(([c, v]) => `${c} ${v.toFixed(2)}`).join("; ")];
-  const fx = fixedCosts(list); if (fx.length) L.push("Vaste lasten: " + fx.map(f => `${anonymizeQuiet(f.name)} ${f.v.toFixed(2)}`).join("; "));
-  const bs = Object.entries(useBudgets()).filter(([, v]) => v > 0); if (bs.length) L.push("Ingesteld maandbudget: " + bs.map(([c, v]) => `${c} ${v}`).join("; "));
-  const allMonths = [...new Set(txs.map(t => monthKey(t.date)))].sort().filter(m => !isYear(currentMonth) || m.startsWith(currentMonth)).slice(-12);
-  if (allMonths.length > 1) L.push("Maandtotalen (inkomsten / uitgaven / sparen): " + allMonths.map(m => { const st = stats(txs.filter(t => monthKey(t.date) === m)); return `${monthLabel(m)} ${st.inc.toFixed(0)} / ${st.exp.toFixed(0)} / ${st.saved.toFixed(0)}`; }).join("; "));
-  if (goals.length) L.push("Spaardoelen: " + goals.map(g => `${anonymizeQuiet(g.name)} ${g.amount} EUR voor ${monthLabel(g.month)}, al ${g.saved} EUR gespaard`).join("; "));
-  const subsNow = subscriptions().filter(x => !x.stopped);
-  if (subsNow.length) L.push("Terugkerende betalingen (per keer): " + subsNow.slice(0, 25).map(x => `${anonymizeQuiet(x.name)} ${x.cur.toFixed(2)}${x.change > 0 ? " (was " + x.prev.toFixed(2) + ")" : ""}`).join("; "));
-  const rowsList = isMonth(currentMonth) ? list : list.slice().sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
-  L.push(isMonth(currentMonth) ? "Transacties (id | datum | omschrijving | bedrag | categorie):" : "Grootste transacties (id | datum | omschrijving | bedrag | categorie):");
-  rowsList.slice(0, maxRows).forEach(t => L.push(safeLine(t)));
-  if (list.length > maxRows) L.push(`(nog ${list.length - maxRows} kleinere regels weggelaten)`);
-  return L.join("\n");
-}
-// the shared house rules for every AI prompt; with Budget switched off the AI leaves budgets out entirely
-const RULES_NL = { toString: () => `Schrijf in het Nederlands, nuchter en vriendelijk. Bedragen als € 1.234,56. Namen zijn vervangen door "Persoon N": raad nooit wie dat is. Geef geen beleggingsadvies of advies over specifieke financiële producten.` + (budgetOn ? "" : " De gebruiker werkt niet met budgetten: noem geen budgetten, adviseer er geen en reken niet met budgetbedragen.") };
 
-// ---------- step 3: AI checks the reader ----------
+
 let corrections = [], chkCtl = null;
-// asks the AI to review the given (anonymised) rows; returns corrections, applies nothing
-async function aiCheckList(list, onChunk, signal) {
-  const chunks = []; for (let i = 0; i < list.length; i += 180) chunks.push(list.slice(i, i + 180));
-  const found = [];
-  for (let ci = 0; ci < chunks.length; ci++) {
-      if (onChunk) onChunk(ci, chunks.length);
-      const res = await sample.json(`Je controleert banktransacties die een automatische lezer uit een bankafschrift heeft gehaald en ingedeeld. Persoonsnamen zijn vervangen door "Persoon N".
-Zoek ALLEEN echte fouten:
-1. Verkeerde categorie. Uitgaven (negatief bedrag) krijgen één van: ${EXPENSE_CATS.join(", ")}. Inkomsten (positief bedrag) krijgen één van: ${INCOME_CATS.join(", ")}. Een overboeking naar een eigen spaar- of beleggingsrekening is "Sparen & beleggen". Geld dat tussen eigen rekeningen heen en weer gaat (van de spaarrekening terug, naar of van een gezamenlijke rekening, tussen twee eigen betaalrekeningen) is "${TRANSFER}": dat telt niet als inkomst of uitgave. Gebruik je kennis van Nederlandse en Belgische winkels, bedrijven en instanties.
-2. Verkeerd teken: een inkomst die als uitgave is gelezen of andersom. Let vooral op regels met "?" aan het eind: daar was de lezer onzeker. Geef bij omdraaien ook de juiste categorie voor het nieuwe teken.
-3. Regels die geen echte transactie zijn (saldo, totaal, kopregel, rente-overzicht, dubbel ingelezen regel) moeten weg.
-Antwoord met ALLEEN een JSON-array met correcties, alleen voor foute regels, bijvoorbeeld:
-[{"id":12,"categorie":"Uit eten & bezorging","reden":"Bezorgdienst, geen supermarkt"},{"id":15,"teken":"omdraaien","categorie":"Salaris","reden":"Loonbetaling is een bijschrijving"},{"id":20,"verwijderen":true,"reden":"Dit is de eindsaldo-regel"}]
-Klopt alles, antwoord dan []. "reden" is kort (max 12 woorden), in het Nederlands.
 
-REGELS (id | datum | omschrijving | bedrag | categorie | ? = onzeker):
-${chunks[ci].map(safeLine).join("\n")}`, signal ? { signal } : {});
-      if (Array.isArray(res)) for (const r of res) {
-        if (!r || typeof r !== "object") continue;
-        const t = txs.find(x => x.id === Number(r.id)); if (!t) continue;
-        const flip = String(r.teken || "").toLowerCase().startsWith("omdra");
-        const del = r.verwijderen === true;
-        let cat = ALL_CATS.includes(String(r.categorie)) ? String(r.categorie) : null;
-        const newAmt = flip ? -t.amount : t.amount;
-        if (cat && (newAmt >= 0) !== INCOME_CATS.includes(cat) && cat !== "Sparen & beleggen" && cat !== TRANSFER) cat = null;
-        if (cat === t.cat && !flip) cat = null;
-        if (!del && !flip && !cat) continue;
-        if (found.some(f => f.id === t.id)) continue;
-        found.push({ id: t.id, flip, del, cat, why: String(r.reden || "").slice(0, 140) });
-      }
-  }
-  return found;
-}
-// applies the AI's corrections straight away and remembers how to undo each one
-function applyCorrections(found, list) {
-  const done = [];
-  for (const f of found) {
-    const t = txs.find(x => x.id === f.id); if (!t) continue;
-    const before = { amount: t.amount, cat: t.cat, unsure: t.unsure };
-    if (f.del) { txs = txs.filter(x => x.id !== t.id); done.push({ ...f, t, before }); continue; }
-    if (f.flip) t.amount = -t.amount;
-    if (f.cat) t.cat = f.cat; else if (f.flip) t.cat = guessCat(t.orig || t.desc, t.amount);
-    done.push({ ...f, t, before, after: { amount: t.amount, cat: t.cat } });
-  }
-  list.forEach(t => { t.checked = true; t.unsure = false; enforceInvest(t); });
-  corrections = done; save(); render();
-  return done.length;
-}
-function undoCorrection(c) {
-  const t = c.t;
-  if (c.del) { if (!txs.includes(t)) { txs.push(t); txs.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id); } }
-  else { t.amount = c.before.amount; t.cat = c.before.cat; if ("unsure" in c.before) { if (c.before.unsure) t.unsure = c.before.unsure; else delete t.unsure; } }
-  corrections = corrections.filter(x => x !== c); save(); render();
-}
-function renderReview() {
-  const box = $("review"); if (!box) return;
-  box.replaceChildren();
-  if (!corrections.length) {
-    const list = visible();
-    if (list.length && list.every(t => t.checked) && !isSample) box.append(el("div", { className: "rv-ok", textContent: `De AI heeft alle ${list.length} regels van ${periodName()} gecontroleerd. Er staan geen open correcties.` }));
-    return;
-  }
-  const ul = el("ul", { className: "rv-list" });
-  for (const c of corrections) {
-    const t = c.t;
-    const chg = el("span", { className: "chg" });
-    if (c.del) chg.append(el("span", { className: "out", textContent: "verwijderd" }));
-    else {
-      if (c.flip) chg.append(el("s", { textContent: signed(c.before.amount) }), " → ", el("strong", { className: c.after.amount >= 0 ? "in" : "out", textContent: signed(c.after.amount) }), c.before.cat !== c.after.cat ? " · " : "");
-      if (c.before.cat !== c.after.cat) chg.append(el("s", { textContent: c.before.cat }), " → ", el("strong", { textContent: c.after.cat }));
-    }
-    const undo = el("button", { className: "quiet small", textContent: "Ongedaan maken", "aria-label": "Maak correctie ongedaan voor " + t.desc });
-    undo.onclick = () => undoCorrection(c);
-    ul.append(el("li", {}, el("span", { className: "fix-dot", "aria-hidden": "true" }), el("span", { className: "what" }, `${fmtDate(t.date)} · ${t.desc}`), el("span", { className: "row", style: "gap:6px; flex-wrap:nowrap" }, chg, undo), el("span", { className: "why", textContent: c.why })));
-  }
-  const all = el("button", { className: "quiet", textContent: "Alles ongedaan maken" });
-  all.onclick = () => [...corrections].forEach(undoCorrection);
-  const ok = el("button", { className: "primary", textContent: "Akkoord" });
-  ok.onclick = () => { corrections = []; renderReview(); };
-  box.append(el("div", { className: "rv-head" }, el("strong", { textContent: `De AI heeft ${corrections.length} ${corrections.length === 1 ? "fout" : "fouten"} van de lezer verbeterd` }), el("div", { className: "row" }, all, ok)), ul);
-}
+
+
+function renderReview() { const box = $("review"); if (box) box.replaceChildren(); }
 
 // ---------- budget ----------
 let budgets = {}, budgetWhy = {};
@@ -5687,7 +5207,7 @@ function budgetMonth() {
   const ms = [...new Set(txs.map(t => monthKey(t.date)))].sort();
   return isMonth(currentMonth) && ms.includes(currentMonth) ? currentMonth : ms[ms.length - 1] || ymNow();
 }
-// a budget without AI: what you normally spend over your last (up to) three complete months, nudged so at least 10% of income stays over
+// a budget from your own spending: what you normally spend over your last (up to) three complete months, nudged so at least 10% of income stays over
 function autoBudgets() {
   const ms = [...new Set(txs.map(t => monthKey(t.date)))].sort(), done = ms.filter(m => m < ymNow());
   const basis = (done.length ? done : ms).slice(-3); if (!basis.length) return null;
@@ -5745,7 +5265,7 @@ function renderBudget() {
   if (budgetAuto && txs.length && !isSample) { const a = autoBudgets(); if (a) { budgets = a.budgets; budgetWhy = a.why; } }
   $("bud-follow").checked = budgetAuto;
   $("bud-auto").textContent = Object.keys(budgets).length ? "Herstel automatisch" : "Automatisch instellen";
-  $("bud-auto").title = "Zet je budget op wat je gewoonlijk uitgeeft (laatste drie maanden), zonder AI";
+  $("bud-auto").title = "Zet je budget op wat je gewoonlijk uitgeeft (laatste drie maanden)";
   const m = budgetMonth(), list = txs.filter(t => monthKey(t.date) === m), s = stats(list);
   const [y, mo] = m.split("-").map(Number), days = new Date(y, mo, 0).getDate();
   const running = m === ymNow(), day = running ? new Date().getDate() : days, frac = day / days, left = days - day;
@@ -5850,26 +5370,8 @@ $("bud-auto").onclick = () => {
   if (Object.keys(before.b).length) showToast("Budget hersteld naar wat je gewoonlijk uitgeeft.", () => { budgets = before.b; budgetWhy = before.w; budgetAuto = false; saveBudget(); renderBudget(); renderCategories(); });
 };
 $("bud-follow").onchange = e => { budgetAuto = e.target.checked; if (budgetAuto) applyAutoBudgets(); saveBudget(); renderBudget(); renderCategories(); };
-async function budgetAI() {
-  const months = [...new Set(txs.map(t => monthKey(t.date)))].sort();
-  const per = months.map(m => { const st = stats(txs.filter(t => monthKey(t.date) === m)); return `${monthLabel(m)}: inkomsten ${st.inc.toFixed(0)}, sparen ${st.saved.toFixed(0)}, ` + st.cats.map(([c, v]) => `${c} ${v.toFixed(0)}`).join(", "); }).join("\n");
-  {
-    const res = await sample.json(`Je bent een budgetcoach. Stel een realistisch maandbudget voor per uitgavencategorie, op basis van de echte uitgaven hieronder.
-Doel: minstens 10 à 15% van het inkomen overhouden of sparen, zonder onhaalbare bezuinigingen. Vaste lasten (Wonen, Energie & water, Verzekeringen, Belastingen) houd je gelijk aan het werkelijke bedrag. Bezuinig vooral op variabele posten. Rond af op hele euro's (op 5 voor bedragen boven 50).
-Gebruik alleen deze categorieën: ${EXPENSE_CATS.filter(c => c !== "Sparen & beleggen").join(", ")}.
-Antwoord met ALLEEN een JSON-array: [{"categorie":"Boodschappen","budget":320,"toelichting":"max 10 woorden, Nederlands"}]
 
-UITGAVEN PER MAAND (EUR):
-${per}`, { modelTier: "default" });
-    let n = 0; budgetWhy = {}; budgetAuto = false;
-    if (Array.isArray(res)) for (const r of res) { const c = String(r && r.categorie); const v = Number(r && r.budget); if (EXPENSE_CATS.includes(c) && v > 0) { budgets[c] = Math.round(v); budgetWhy[c] = String(r.toelichting || "").slice(0, 100); n++; } }
-    saveBudget(); renderBudget();
-    if (n) $("bud-note").textContent = `Budgetvoorstel van de AI voor ${n} categorieën. Pas de bedragen gerust aan.`;
-    return n;
-  }
-}
 
-// ---------- AI report ----------
 function renderMarkdown(box, text) {
   box.replaceChildren(); let ul = null;
   const inline = s => { const f = document.createDocumentFragment(); String(s).split(/(\*\*[^*]+\*\*)/).forEach(p => { if (/^\*\*[^*]+\*\*$/.test(p)) f.append(el("strong", { textContent: p.slice(2, -2) })); else if (p) f.append(p); }); return f; };
@@ -5882,123 +5384,9 @@ function renderMarkdown(box, text) {
   }
 }
 
-// ---------- chat ----------
-let turns = [], chatCtl = null;
-async function ask(q) {
-  q = String(q || "").trim();
-  if (!sample || !q || chatCtl) return;
-  const log = $("chat-log");
-  log.append(el("div", { className: "msg me", textContent: q }));
-  const bubble = el("div", { className: "msg bot ai-out" }, thinking("Even kijken…"));
-  log.append(bubble); log.scrollTop = log.scrollHeight;
-  $("chat-in").value = ""; $("chat-note").textContent = "";
-  turns.push({ role: "user", content: q });
-  if (turns.length > 12) turns = turns.slice(-12);
-  while (turns.length && turns[0].role !== "user") turns.shift();
-  const intro = `Je bent Geldkompas, een behulpzame budgetassistent in een app. Beantwoord vragen over de bankgegevens hieronder kort en concreet (meestal 2-6 zinnen of een korte opsomming met "- "). Reken nauwkeurig met de bedragen uit de gegevens en noem ze. Weet je iets niet uit de gegevens, zeg dat. ${RULES_NL}
-
-Je kunt ook dingen in de app aanpassen als de gebruiker daarom vraagt. Zet de wijzigingen dan helemaal aan het eind van je antwoord in één blok, precies zo:
-\`\`\`acties
-[{"type":"categorie","ids":[12,15],"categorie":"Boodschappen","onthoud":true}]
-\`\`\`
-Mogelijke acties:
-- {"type":"categorie","ids":[...],"categorie":"...","onthoud":true}  nieuwe categorie voor transacties; "onthoud" maakt er een vaste regel van voor die ontvanger
-- {"type":"teken","ids":[...]}  af en bij omdraaien
-- {"type":"verwijder","ids":[...]}  alleen voor dubbele of foute regels
-${budgetOn ? `- {"type":"budget","categorie":"...","bedrag":250}  maandbudget (0 = budget weghalen)\n` : ""}- {"type":"doel","naam":"...","bedrag":1000,"maand":"JJJJ-MM","gespaard":0}  spaardoel
-- {"type":"gepland","naam":"...","bedrag":80,"soort":"uit","maand":"JJJJ-MM","herhaling":"eenmalig"}  geplande post; soort "uit" of "in"; herhaling "eenmalig", "maandelijks" of "jaarlijks"
-- {"type":"inkomen","naam":"...","bedrag":300,"per":"maand"}  andere inkomsten (per "maand" of "jaar")
-Uitgavencategorieën: ${EXPENSE_CATS.join(", ")}. Inkomstencategorieën: ${INCOME_CATS.join(", ")}. Eigen overboekingen: "${TRANSFER}".
-Gebruik alleen id's die in de gegevens staan. Zeg in je antwoord kort wat je voorstelt; de gebruiker voert het uit met een knop. Vraag de gebruiker niet om het zelf te doen. Stel geen acties voor als er alleen een vraag gesteld is.
-
-GEGEVENS:
-${dataBlock(250)}`;
-  chatCtl = new AbortController();
-  document.querySelectorAll(".chip-q, #chat-send").forEach(b => b.disabled = true);
-  const visibleText = t => t.replace(/```acties[\s\S]*?(```|$)/g, "").trim();
-  try {
-    const { text } = await sample([{ role: "user", content: intro }, ...turns], { cache: false, signal: chatCtl.signal, onText: ({ text }) => { renderMarkdown(bubble, visibleText(text)); log.scrollTop = log.scrollHeight; } });
-    turns.push({ role: "assistant", content: text });
-    renderMarkdown(bubble, visibleText(text) || "Hier is mijn voorstel:");
-    const acts = parseActions(text);
-    if (acts.length) { bubble.after(actionCard(acts)); log.scrollTop = log.scrollHeight; }
-  } catch (e) {
-    turns.pop();
-    if (e && e.text) renderMarkdown(bubble, e.text); else bubble.remove();
-    const m = aiErr(e); if (m) $("chat-note").textContent = m;
-  } finally { chatCtl = null; if (sample) document.querySelectorAll(".chip-q, #chat-send").forEach(b => b.disabled = false); }
-}
-// ---------- changes the assistant proposes: checked here, shown as a card, carried out only when you click ----------
-function parseActions(text) {
-  const m = String(text).match(/```acties\s*([\s\S]*?)```/); if (!m) return [];
-  let raw; try { raw = JSON.parse(m[1].trim()); } catch (e) { return []; }
-  if (!Array.isArray(raw)) raw = [raw];
-  const out = [], ym = /^\d{4}-\d{2}$/;
-  const idsOf = a => (Array.isArray(a.ids) ? a.ids : []).map(Number).map(id => txs.find(t => t.id === id)).filter(Boolean);
-  for (const a of raw.slice(0, 40)) {
-    if (!a || typeof a !== "object") continue;
-    const type = String(a.type || "").toLowerCase();
-    if (type === "categorie") {
-      const c = String(a.categorie || ""), list = idsOf(a).filter(t => ALL_CATS.includes(c) && t.cat !== c && ((t.amount >= 0) === INCOME_CATS.includes(c) || c === "Sparen & beleggen" || c === TRANSFER));
-      if (list.length) out.push({ type, list, c, keep: !!a.onthoud, text: `${list.length} ${list.length === 1 ? "transactie" : "transacties"} naar ${c}${a.onthoud ? " (en onthouden)" : ""}`, detail: list.slice(0, 4).map(t => `${fmtDate(t.date)} ${t.desc} ${signed(t.amount)}`).join(" · ") + (list.length > 4 ? " …" : "") });
-    } else if (type === "teken" || type === "verwijder") {
-      const list = idsOf(a); if (list.length) out.push({ type, list, text: `${list.length} ${list.length === 1 ? "transactie" : "transacties"} ${type === "teken" ? "af/bij omdraaien" : "verwijderen"}`, detail: list.slice(0, 4).map(t => `${fmtDate(t.date)} ${t.desc} ${signed(t.amount)}`).join(" · ") });
-    } else if (type === "budget") {
-      const c = String(a.categorie || ""), v = Math.round(Number(a.bedrag));
-      if (budgetOn && EXPENSE_CATS.includes(c) && v >= 0) out.push({ type, c, v, text: v ? `Budget ${c}: ${fmt(v)} per maand` : `Budget voor ${c} weghalen` });
-    } else if (type === "doel") {
-      const name = String(a.naam || "").slice(0, 60), v = Math.round(Number(a.bedrag)), mo = String(a.maand || "");
-      if (name && v > 0 && ym.test(mo)) out.push({ type, name, v, mo, saved: Math.max(0, Math.round(Number(a.gespaard) || 0)), text: `Spaardoel "${name}": ${fmt(v)} voor ${monthLabel(mo)}` });
-    } else if (type === "gepland") {
-      const name = String(a.naam || "").slice(0, 60), v = Math.round(Number(a.bedrag)), mo = String(a.maand || ""), kind = String(a.soort) === "in" ? "in" : "out";
-      const rep = { eenmalig: "once", maandelijks: "monthly", jaarlijks: "yearly" }[String(a.herhaling || "eenmalig")] || "once";
-      if (name && v > 0 && ym.test(mo)) out.push({ type, name, v, mo, kind, rep, text: `Gepland: ${name} ${kind === "in" ? "+" : "−"}${fmt(v)} ${rep === "once" ? "in " + monthLabel(mo) : rep === "monthly" ? "elke maand vanaf " + monthLabel(mo) : "elk jaar in " + MONTHS[+mo.slice(5) - 1]}` });
-    } else if (type === "correctie") {
-      const date = String(a.datum || ""), v = Math.round(Number(a.bedrag) * 100) / 100, what = String(a.omschrijving || "ontbrekende transacties").slice(0, 60);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && v && Math.abs(v) < 1e7) out.push({ type, date, v, what, text: `Saldocorrectie ${signed(v)} op ${fmtDate(date)}`, detail: `${what} · telt als eigen overboeking, dus je inkomsten en uitgaven veranderen niet` });
-    } else if (type === "inkomen") {
-      const name = String(a.naam || "").slice(0, 50), v = Math.round(Number(a.bedrag)), per = String(a.per) === "jaar" ? "year" : "month";
-      if (name && v > 0) out.push({ type, name, v, per, text: `Andere inkomsten: ${name} ${fmt(v)} per ${per === "year" ? "jaar" : "maand"}` });
-    }
-  }
-  return out;
-}
-function applyActions(acts) {
-  for (const a of acts) {
-    if (a.type === "categorie") a.list.forEach(t => { const before = t.cat; t.cat = a.c; t.checked = true; if (a.keep) { const k = ruleKey(t); if (k && !k.startsWith("persoon")) rules[k] = a.c; } });
-    else if (a.type === "teken") a.list.forEach(t => { t.amount = -t.amount; t.unsure = false; t.cat = guessCat(tidyDesc(t.orig || t.desc), t.amount); });
-    else if (a.type === "verwijder") { const ids = new Set(a.list.map(t => t.id)); txs = txs.filter(t => !ids.has(t.id)); }
-    else if (a.type === "budget") { if (a.v) budgets[a.c] = a.v; else delete budgets[a.c]; delete budgetWhy[a.c]; budgetAuto = false; }
-    else if (a.type === "doel") goals.push({ id: Date.now().toString(36) + goals.length, name: a.name, amount: a.v, month: a.mo, saved: a.saved, created: new Date().toISOString() });
-    else if (a.type === "gepland") plans.push({ id: Date.now().toString(36) + plans.length, name: a.name, amount: a.v, kind: a.kind, month: a.mo, repeat: a.rep });
-    else if (a.type === "correctie") { const t = mk(a.date, "Saldocorrectie: " + a.what, a.v, { cat: TRANSFER }); t.manual = true; t.checked = true; anonymizeTx(t); t.cat = TRANSFER; txs.push(t); txs.sort((x, y) => x.date.localeCompare(y.date)); }
-    else if (a.type === "inkomen") altIncome.push({ id: Date.now().toString(36) + altIncome.length, name: a.name, type: "overig", amount: a.v, per: a.per });
-  }
-}
-function actionCard(acts) {
-  const card = el("div", { className: "act-card" });
-  const ul = el("ul"); acts.forEach(a => ul.append(el("li", {}, el("strong", { textContent: a.text }), a.detail ? el("small", { textContent: a.detail }) : null)));
-  const go = el("button", { className: "primary small", textContent: acts.length === 1 ? "Voer uit" : `Voer alle ${acts.length} uit` });
-  const no = el("button", { className: "quiet small", textContent: "Niet doen" });
-  const foot = el("div", { className: "row" }, go, no);
-  card.append(el("div", { className: "act-h", textContent: "Voorgestelde wijziging" + (acts.length === 1 ? "" : "en") }), ul, foot);
-  no.onclick = () => { foot.replaceChildren(el("span", { className: "small muted", textContent: "Niet uitgevoerd." })); };
-  go.onclick = () => {
-    if (isSample) { foot.replaceChildren(el("span", { className: "small muted", textContent: say("Voeg eerst je eigen afschrift toe; in de voorbeeldgegevens wordt niets aangepast.") })); return; }
-    const prev = JSON.stringify({ txs, budgets, budgetWhy, budgetAuto, goals, plans, altIncome, rules });
-    applyActions(acts); save(); render();
-    const undo = el("button", { className: "quiet small", textContent: "Ongedaan maken" });
-    undo.onclick = () => { const p = JSON.parse(prev); txs = p.txs; budgets = p.budgets; budgetWhy = p.budgetWhy; budgetAuto = p.budgetAuto; goals = p.goals; plans = p.plans; altIncome = p.altIncome; rules = p.rules; save(); render(); foot.replaceChildren(el("span", { className: "small muted", textContent: "Ongedaan gemaakt." })); };
-    foot.replaceChildren(el("span", { className: "small in", textContent: "✓ Uitgevoerd" }), undo);
-  };
-  return card;
-}
-$("chat-form").addEventListener("submit", e => { e.preventDefault(); ask($("chat-in").value); });
-document.querySelectorAll(".chip-q").forEach(b => b.onclick = () => ask(b.textContent));
-$("chat-new").onclick = () => { if (chatCtl) chatCtl.abort(); turns = []; $("chat-log").replaceChildren(el("div", { className: "msg bot", textContent: "Nieuw gesprek. Wat wil je weten over je geld?" })); };
 
 // expose parsers for testing outside the page
-window.__geldkompas = { parseCSVText, parseMT940, parseCAMT, parseFreeText, parseNumber, parseDate, anonymize: anonymizeQuiet, buildWorkbook, tidyDesc, parseActions, actionCard };
+window.__geldkompas = { parseCSVText, parseMT940, parseCAMT, parseFreeText, parseNumber, parseDate, anonymize: anonymizeQuiet, buildWorkbook, tidyDesc };
 
 // ================= categories card: its own period, by default one whole month =================
 let catRange = (() => { try { return localStorage.getItem(STORE + "-catrange") || "month"; } catch (e) { return "month"; } })();
@@ -6090,7 +5478,7 @@ function holidayPay() {
 function planRecs() {
   if (isSample) return [];
   const recent = addMonths(ymNow(), -2);
-  return recurring().filter(r => aiMode === "manual" || txs.some(t => t.rec === r.id && monthKey(t.date) >= recent));
+  return recurring().filter(r => readMode === "manual" || txs.some(t => t.rec === r.id && monthKey(t.date) >= recent));
 }
 function planModel() {
   const recs = planRecs(), recIds = new Set(recs.map(r => r.id)), fromRec = t => t.rec && recIds.has(t.rec);
@@ -6625,16 +6013,16 @@ const FOLD_CARDS = {
   "buy-card": () => "Reken uit of een aankoop past",
   "pl-h": () => plans.length ? `${plans.length} ${plans.length === 1 ? "post" : "posten"} gepland` : "Nog niets gepland",
   "goal-h": () => goals.length ? `${goals.length} ${goals.length === 1 ? "doel" : "doelen"}` : "Nog geen spaardoel",
-  "ai-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
+  "alt-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
   "subs-card": () => { try { const n = subscriptions().filter(x => !x.stopped).length; return n ? `${n} terugkerende ${n === 1 ? "betaling" : "betalingen"}` : "Terugkerende betalingen"; } catch (e) { return "Terugkerende betalingen"; } },
 };
-const FOLD_USED = { "debt-card": () => plans.some(p => p.debt), "as-card": () => assets.length > 0, "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
+const FOLD_USED = { "debt-card": () => plans.some(p => p.debt), "as-card": () => assets.length > 0, "alt-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
 var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-folds") || "{}") || {}; } catch (e) { return {}; } })();
 function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
 // the extras sit as buttons under Maand voor maand; tap one and its card opens right below
-const FOLD_ICON = { "debt-card": ["💳", "Schulden aflossen"], "as-card": ["🏦", "Je vermogen"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "ai-h2": ["💸", "Andere inkomsten"], "subs-card": ["🔁", "Vaste lasten"] };
+const FOLD_ICON = { "debt-card": ["💳", "Schulden aflossen"], "as-card": ["🏦", "Je vermogen"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "alt-h2": ["💸", "Andere inkomsten"], "subs-card": ["🔁", "Vaste lasten"] };
 // Vaste lasten opens from its row in Maand voor maand, so it needs no button of its own (in Handmatig it keeps one)
-const noBar = k => k === "subs-card" && aiMode !== "manual";
+const noBar = k => k === "subs-card" && readMode !== "manual";
 function openSubs() {
   setFold("subs-card", false); applyFolds();
   const c = $("subs-card"), box = $("sp-extra-cards"); if (!c) return; if (box && c.parentElement === box) box.prepend(c);
@@ -6662,7 +6050,7 @@ function applyFolds() {
     // after the look back (Terugblik, Wat er veranderde), which belongs with Maand voor maand
     const tbr = $("tbr-h"), after = (tbr && tbr.closest("#view-planning > .grid")) || sp; after.after(more);
     box = el("div", { id: "sp-extra-cards", className: "sp-extra-cards" }); more.after(box);
-    Object.keys(FOLD_CARDS).forEach(k => { const c = foldCard(k); if (c && !(k === "ai-h2" && altOnIncome())) { c.classList.remove("span-5", "span-6", "span-7"); box.append(c); } });
+    Object.keys(FOLD_CARDS).forEach(k => { const c = foldCard(k); if (c && !(k === "alt-h2" && altOnIncome())) { c.classList.remove("span-5", "span-6", "span-7"); box.append(c); } });
     bar = el("div", { id: "sp-extras", className: "sp-extras", role: "group", "aria-label": "Meer functies" }); more.append(bar);
     more.append(el("div", { className: "sp-extras-t big-tiles-t", textContent: "Grote tools" }), el("div", { id: "big-tiles", className: "big-tiles", role: "group", "aria-label": "Grote tools" }));
   }
@@ -6670,7 +6058,7 @@ function applyFolds() {
   bar.replaceChildren();
   placeAlt();
   Object.keys(FOLD_CARDS).forEach(k => {
-    const c = foldCard(k); if (!c || (k === "ai-h2" && altOnIncome())) return;
+    const c = foldCard(k); if (!c || (k === "alt-h2" && altOnIncome())) return;
     const [ic, name] = FOLD_ICON[k], f = isFolded(k), head = c.querySelector(":scope > .card-head"), h2 = head && head.querySelector("h2");
     // the button
     const b = el("button", { type: "button", className: "spx" + (f ? "" : " on"), "aria-pressed": String(!f), "aria-controls": c.id || "" }, el("span", { className: "spx-i", "aria-hidden": "true", textContent: ic }), el("span", {}, name, el("small", { textContent: FOLD_CARDS[k]() })));
@@ -6849,7 +6237,8 @@ var BIG_FORM = {
       bigNum("tsl", "pers", "Personen in huis", 1, { max: 12 }),
       bigSel("tsl", "jong", "Ben je jonger dan 21?", [["nee", "Nee"], ["ja", "Ja"]], "nee", "Dan telt huur tot € 498,20")] : []),
     ...(st.kids === "ja" ? [bigHead("👧 Kinderen"),
-      bigNum("tsl", "k0", "0 tot 12 jaar", 0, { max: 12 }),
+      bigNum("tsl", "k0", "0 tot 6 jaar", 0, { max: 12 }),
+      bigNum("tsl", "k6", "6 tot 12 jaar", 0, { max: 12 }),
       bigNum("tsl", "k12", "12 tot 16 jaar", 0, { max: 12 }),
       bigNum("tsl", "k16", "16 of 17 jaar", 0, { max: 12 })] : []),
     ...(st.opv === "ja" ? [bigHead("🧸 Kinderopvang"),
@@ -6989,15 +6378,17 @@ function hypoPayCalc() {
 var TSL = { y: 2026,
   zorg: { sp: 2119, drempel: 29736, pAlleen: 0.01912, pSamen: 0.04289, pBoven: 0.1373, min: 24, verm: [146011, 184633] },
   huur: { basis: [202.52, 200.71], kwal: 498.20, afto: [713.02, 764.14], max: 932.93, maxJong: 498.20, grens: [23425, 31500], af: [0.27, 0.22], verm: [38479, 76958] },
+  kb: { q: [298.40, 362.35, 426.29] }, // kinderbijslag (SVB) per kwartaal vanaf 1 juli 2026: 0-5, 6-11, 12-17 jaar; geen inkomenstoets
   kgb: { kind: 2580, k12: 724, k16: 964, alo: 3416, grens: [29736, 39141], af: 0.076 },
   kot: { prijs: { dag: 11.23, bso: 9.98, gast: 8.49 }, uren: 230, vol: 0.96, volTot: 56412 } };
 // what the app already knows: your income (net → a rough gross), rent, savings, and what comes in as toeslag now
 function tslGuess() {
-  const g = { ink: 0, huur: 0, verm: 0, nu: 0 };
+  const g = { ink: 0, huur: 0, verm: 0, nu: 0, kb: 0 };
   try { const m = planModel(), hol = m.holiday ? m.holiday.amt : 0; if (m.salary > 0) g.ink = Math.round((m.salary * 12 + hol) / 0.78 / 500) * 500; } catch (e) {}
   try { const w = subscriptions().filter(x => !x.stopped && x.cat === "Wonen" && x.per === 1 && x.cur >= 200 && x.cur <= 3000 && !/hypotheek|mortgage/i.test(x.name)).sort((a, b) => b.cur - a.cur)[0]; if (w) g.huur = Math.round(w.cur); } catch (e) {}
   g.verm = Math.round(assets.filter(a => a.type === "spaar" || a.type === "beleg").reduce((a, x) => a + (+x.value || 0), 0));
   try { const ms = dataMonths().filter(m => m < ymNow()).slice(-3); if (ms.length) g.nu = txs.filter(t => t.amount > 0 && t.cat === "Toeslagen & uitkeringen" && ms.includes(monthKey(t.date)) && /toeslag|belastingdienst|kindgebonden/i.test(t.orig || t.desc)).reduce((a, t) => a + t.amount, 0) / ms.length; } catch (e) {}
+  try { const ms = dataMonths().filter(m => m < ymNow()).slice(-12); if (ms.length >= 3) g.kb = txs.filter(t => t.amount > 0 && ms.includes(monthKey(t.date)) && /kinderbijslag/i.test(t.orig || t.desc)).reduce((a, t) => a + t.amount, 0) / ms.length; } catch (e) {}
   return g;
 }
 // what applies to you: only those questions and toeslagen show (everyone gets the zorgtoeslag question: everyone is insured)
@@ -7021,7 +6412,9 @@ function tslCalc(s) {
     const part = band(basis, h.kwal) + 0.65 * band(h.kwal, afto) + 0.40 * band(afto, max), red = h.af[een ? 0 : 1] * Math.max(0, ink - h.grens[een ? 0 : 1]) / 12;
     r.huur = verm > h.verm[samen ? 1 : 0] ? { v: 0, why: "Je vermogen is boven de grens" } : part - red < 1 ? { v: 0, why: rent <= basis ? "Je huur is te laag" : "Je inkomen is te hoog" } : { v: part - red, capped: +s.huur > max }; }
   // kindgebonden budget: an amount per child (more from 12 and 16), extra for a single parent, less above the income threshold
-  const k0 = Math.max(0, Math.round(+s.k0 || 0)), k12 = Math.max(0, Math.round(+s.k12 || 0)), k16 = Math.max(0, Math.round(+s.k16 || 0)), kids = k0 + k12 + k16;
+  const n = k => Math.max(0, Math.round(+s[k] || 0)), k0 = n("k0"), k6 = n("k6"), k12 = n("k12"), k16 = n("k16"), kids = k0 + k6 + k12 + k16;
+  // kinderbijslag: a fixed amount per child per quarter from the SVB, whatever you earn
+  if (kids && s.kids === "ja") { const q = TSL.kb.q; r.kb = { v: (k0 * q[0] + k6 * q[1] + (k12 + k16) * q[2]) / 3, kb: true }; }
   if (kids && s.kids === "ja") { const k = TSL.kgb, yr = k.kind * kids + k.k12 * k12 + k.k16 * k16 + (samen ? 0 : k.alo) - k.af * Math.max(0, ink - k.grens[samen ? 1 : 0]);
     r.kgb = yr < 1 ? { v: 0, why: "Je inkomen is te hoog" } : { v: yr / 12 }; }
   // kinderopvangtoeslag: a share of the hourly price (up to a maximum), per child, per month
@@ -7033,16 +6426,20 @@ function tslCalc(s) {
 var BIG_CALC = {
   tsl: () => {
     const s = bigIn("tsl"), r = tslCalc(s), g = tslGuess();
-    const NAMES = { zorg: ["Zorgtoeslag", "voor je zorgverzekering"], huur: ["Huurtoeslag", "voor je kale huur"], kgb: ["Kindgebonden budget", "per maand, naast kinderbijslag"], kot: ["Kinderopvangtoeslag", "voor de opvang"] };
-    const parts = Object.entries(r), total = parts.reduce((a, [, x]) => a + x.v, 0), anyMax = parts.some(([, x]) => x.max);
+    const NAMES = { kb: ["Kinderbijslag", "van de SVB, per kwartaal betaald"], zorg: ["Zorgtoeslag", "voor je zorgverzekering"], huur: ["Huurtoeslag", "voor je kale huur"], kgb: ["Kindgebonden budget", "per maand, naast kinderbijslag"], kot: ["Kinderopvangtoeslag", "voor de opvang"] };
+    const parts = Object.entries(r), total = parts.reduce((a, [, x]) => a + x.v, 0), tsl = total - (r.kb ? r.kb.v : 0), anyMax = parts.some(([, x]) => x.max);
     const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Samen ongeveer" }), el("b", { textContent: (anyMax ? "tot " : "") + e0(total) }),
       el("small", { textContent: `per maand · schatting met de regels van ${TSL.y}` }))];
-    out.push(el("div", { className: "big-stats" }, ...parts.map(([k, x]) => bigStat(NAMES[k][0], (x.max ? "tot " : "") + e0(x.v), { cls: x.v >= 1 ? "in" : "", sub: x.why || (x.max ? "boven € 56.412 is het percentage lager" : x.capped ? "huur boven de grens telt niet mee" : NAMES[k][1]) }))));
-    if (g.nu >= 5) { const diff = total - g.nu, guessed = g.ink > 0 && +s.ink === g.ink; // an income we guessed from your net salary is too rough to warn on
+    out.push(el("div", { className: "big-stats" }, ...parts.map(([k, x]) => bigStat(NAMES[k][0], (x.max ? "tot " : "") + e0(x.v), { cls: x.v >= 1 ? "in" : "", sub: x.why || (x.kb ? `${e0(x.v * 3)} per kwartaal van de SVB` : x.max ? "boven € 56.412 is het percentage lager" : x.capped ? "huur boven de grens telt niet mee" : NAMES[k][1]) }))));
+    if (g.nu >= 5) { const diff = tsl - g.nu, guessed = g.ink > 0 && +s.ink === g.ink; // an income we guessed from your net salary is too rough to warn on
       out.push(el("p", { className: Math.abs(diff) >= 25 && !guessed ? "big-warn" : "big-note", textContent: `Nu komt er ongeveer ${e0(g.nu)} per maand binnen. ` + (Math.abs(diff) < 25 ? "Dat past bij deze schatting." : guessed ? "Vul je echte bruto jaarinkomen in om te zien of dat klopt." : diff < 0 ? `Dat is ${e0(-diff)} meer dan deze schatting: klopt je opgegeven inkomen nog? Anders moet je later misschien terugbetalen.` : `Dat is ${e0(diff)} minder dan deze schatting: misschien heb je recht op meer.`) })); }
     if (!(+s.ink > 0)) out.push(el("p", { className: "big-note", textContent: "Vul je bruto jaarinkomen in voor een betere schatting." }));
     out.push(el("p", { className: "big-note" }, "Een schatting: de Belastingdienst rekent met je hele jaarinkomen en je situatie op 1 januari. ", el("a", { href: PROEF_URL, target: "_blank", rel: "noopener", textContent: "Proefberekening ›" })));
-    if (g.nu < 5 && total >= 1) out.push(bigActions("tsl", () => ({ plans: [{ name: "🧾 Toeslagen (schatting)", amount: Math.round(total), kind: "in", month: addMonths(ymNow(), 1), repeat: "monthly" }] }), "Je toeslagen"));
+    const kbNew = r.kb && g.kb < 5 ? r.kb.v : 0, todo = (g.nu < 5 ? tsl : 0) + kbNew;
+    if (r.kb && g.kb >= 5) out.push(el("p", { className: "big-note", textContent: `Kinderbijslag komt al binnen: ongeveer ${e0(g.kb * 3)} per kwartaal.` }));
+    if (todo >= 1) out.push(bigActions("tsl", () => ({ plans: [
+      ...(g.nu < 5 && tsl >= 1 ? [{ name: "🧾 Toeslagen (schatting)", amount: Math.round(tsl), kind: "in", month: addMonths(ymNow(), 1), repeat: "monthly" }] : []),
+      ...(kbNew >= 1 ? [{ name: "👧 Kinderbijslag (per maand gerekend)", amount: Math.round(kbNew), kind: "in", month: addMonths(ymNow(), 1), repeat: "monthly" }] : [])] }), "Je toeslagen"));
     return out;
   },
   hypo: () => {
@@ -7177,8 +6574,8 @@ function renderPlanning() {
     $("yp-sub").textContent = say("Voeg eerst een afschrift toe. De planning rekent met wat er normaal binnenkomt en uitgaat.");
     ["yp-chart", "wi-table", "vm-table", "yp-kpis"].forEach(id => $(id).replaceChildren()); $("yp-summary").textContent = ""; $("yp-back").hidden = true;
     renderPlans(ymNow());
-    if ($("sp-body")) { const b = $("sp-body"); b.replaceChildren(el("p", { className: "muted", style: "margin:0", textContent: aiMode === "manual" ? "Vul eerst in wat er elke maand binnenkomt en uitgaat. Dan zie je hier je bedragen en kun je ze aanpassen." : "Voeg eerst een afschrift toe. Dan zie je hier je bedragen per maand en kun je ze aanpassen." }));
-      if (aiMode === "manual") { const g = el("button", { type: "button", className: "primary", style: "margin-top:10px", textContent: "Inkomsten en vaste lasten invullen" }); g.onclick = () => openManualStart(); b.append(g); } }
+    if ($("sp-body")) { const b = $("sp-body"); b.replaceChildren(el("p", { className: "muted", style: "margin:0", textContent: readMode === "manual" ? "Vul eerst in wat er elke maand binnenkomt en uitgaat. Dan zie je hier je bedragen en kun je ze aanpassen." : "Voeg eerst een afschrift toe. Dan zie je hier je bedragen per maand en kun je ze aanpassen." }));
+      if (readMode === "manual") { const g = el("button", { type: "button", className: "primary", style: "margin-top:10px", textContent: "Inkomsten en vaste lasten invullen" }); g.onclick = () => openManualStart(); b.append(g); } }
     return;
   }
   const model = planModel(), base = project(model, normScenario()), scn = project(model, effScn()), horizon = base.map(r => r.m);
@@ -7371,7 +6768,7 @@ function renderYearTable(model, rows, parts) {
   body.push(tr("Totaal inkomsten", incTot, { cls: "sum", lm: L => L.inc }));
   body.push(sec("Uitgaven", "out"));
   body.push(tr(`Vaste lasten (${parts.fixed.filter(f => !f.off).length})`, rows.map(r => r.fixed), { std: parts.fixedTot, key: "fixed", lm: L => L.fixed }));
-  { const fx = body[body.length - 1], td = fx && fx.querySelector && fx.querySelector("td"); if (td && aiMode !== "manual") td.append(" ", subsLink()); }
+  { const fx = body[body.length - 1], td = fx && fx.querySelector && fx.querySelector("td"); if (td && readMode !== "manual") td.append(" ", subsLink()); }
   const vars = parts.variable.slice().sort((a, b) => b.amt - a.amt), big = vars.filter(v => v.amt >= 25), small = vars.filter(v => v.amt < 25);
   big.forEach(v => body.push(tr(v.c, rows.map(r => r.ed && r.ed["cat:" + v.c] != null ? +r.ed["cat:" + v.c] : v.amt), { std: v.amt, key: "cat:" + v.c, lm: L => L.cat[v.c] })));
   if (small.length) { const s = small.reduce((a, v) => a + v.amt, 0); body.push(tr(`Overig (${small.length})`, rows.map(r => r.ed && r.ed.small != null ? +r.ed.small : s), { std: s, key: "small", lm: L => L.small })); }
@@ -7443,7 +6840,7 @@ function renderSimplePlan(model, parts, rows) {
   if (spMonth.startsWith("tb:") && !past.includes(spMonth.slice(3))) spMonth = past.length ? "tb:" + past[past.length - 1] : "*";
   if (spMonth !== "*" && !spMonth.startsWith("tb:") && !rows.some(r => r.m === spMonth)) spMonth = "*";
   const M = spMonth, back = M.startsWith("tb:"), one = M !== "*" && !back, R = one ? rows.find(r => r.m === M) : null;
-  const base = planEdits["*"] || {}, mine = one ? (planEdits[M] || {}) : base, manual = aiMode === "manual";
+  const base = planEdits["*"] || {}, mine = one ? (planEdits[M] || {}) : base, manual = readMode === "manual";
   const mName = one ? monthLabel(M) : "";
   // the month switch: every month, or one month
   const sel = el("select", { className: "range-select sp-month", "aria-label": "Welke maand" },
@@ -7865,10 +7262,10 @@ $("asset-form").addEventListener("submit", e => {
 });
 $("alt-form").addEventListener("submit", e => {
   e.preventDefault();
-  const name = $("ai-name").value.trim(), amount = Math.round(+$("ai-amt").value);
+  const name = $("alt-name").value.trim(), amount = Math.round(+$("alt-amt").value);
   if (!name || !(amount > 0)) return;
-  altIncome.push({ id: Date.now().toString(36), name, type: $("ai-type").value, amount, per: $("ai-per").value });
-  $("ai-name").value = ""; $("ai-amt").value = "";
+  altIncome.push({ id: Date.now().toString(36), name, type: $("alt-type").value, amount, per: $("alt-per").value });
+  $("alt-name").value = ""; $("alt-amt").value = "";
   keepLater(say("Andere inkomsten worden bewaard zodra je je eigen afschrift hebt toegevoegd.")); renderPlanning();
 });
 
@@ -8064,19 +7461,7 @@ function renderTerugblik() {
 }
 $("tb-range").onchange = e => { tbRange = e.target.value; animNext(); renderTerugblik(); if (animateNow) settleSoon(); animateNow = false; };
 
-// ================= one-line AI status above the transaction table =================
-function renderAiStrip() {
-  const box = $("ai-strip"); box.replaceChildren();
-  const list = visible();
-  if (isSample || !list.length) { box.hidden = true; return; }
-  const go = "";
- const unsure = list.filter(t => t.unsure && !t.checked).length;
-  if (corrections.length) box.append(el("span", {}, el("span", { className: "ai-mark", textContent: "AI" }), `heeft ${corrections.length} ${corrections.length === 1 ? "fout" : "fouten"} van de lezer verbeterd.`), go);
-  else if (list.every(t => t.checked)) box.append(el("span", {}, el("span", { className: "ai-mark", textContent: "AI" }), "✓ Alle regels in deze periode zijn gecontroleerd."), go);
-  else if (!sample) box.append(el("span", {}, el("span", { className: "ai-mark", textContent: "AI" }), "De AI-controle werkt als je Geldkompas via Claude opent." + (unsure ? ` Bij ${unsure} regels is af of bij onzeker; controleer die zelf.` : "")), go);
-  else box.append(el("span", {}, el("span", { className: "ai-mark", textContent: "AI" }), `${list.filter(t => !t.checked).length} regels nog niet gecontroleerd` + (unsure ? `, waarvan ${unsure} met twijfel over af of bij` : "") + "."), go);
-  box.hidden = false;
-}
+function renderCheckStrip() { const b = $("check-strip"); if (b) b.replaceChildren(); }
 
 // ================= same month last year =================
 function renderYoY(s) {
@@ -8168,7 +7553,7 @@ $("xl-go").onclick = async () => {
     const data = await buildWorkbook(scope, $("xl-orig").checked);
     const name = `geldkompas-${scope === "all" ? "alles" : currentMonth}${isSample ? "-voorbeeld" : ""}.xlsx`;
     if (downloads) await downloads.save({ filename: name, data });
-    else { // outside Claude (the app from GitHub): the share sheet on a phone, a normal download on a computer
+    else {
       const file = new File([data], name, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "Geldkompas" });
       else { const a = el("a", { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
@@ -8248,8 +7633,8 @@ function renderAccs() {
   const box = $("accs-body"); if (!box) return;
   const list = accList(), out = [];
   if (!list.length) {
-    out.push(el("p", { className: "small", textContent: aiMode === "manual" ? "In de handmatige modus lees je geen afschriften in, dus er zijn nog geen rekeningen." : "Nog geen rekeningen herkend. Lees een afschrift in (PDF, CSV, MT940 of CAMT): Geldkompas leest het rekeningnummer en bewaart alleen een onherkenbare vingerafdruk ervan." }));
-    if (aiMode !== "manual") { const b = el("button", { type: "button", className: "primary small", textContent: "Afschrift inlezen ›" }); b.onclick = () => go("overzicht"); out.push(b); }
+    out.push(el("p", { className: "small", textContent: readMode === "manual" ? "In de handmatige modus lees je geen afschriften in, dus er zijn nog geen rekeningen." : "Nog geen rekeningen herkend. Lees een afschrift in (PDF, CSV, MT940 of CAMT): Geldkompas leest het rekeningnummer en bewaart alleen een onherkenbare vingerafdruk ervan." }));
+    if (readMode !== "manual") { const b = el("button", { type: "button", className: "primary small", textContent: "Afschrift inlezen ›" }); b.onclick = () => go("overzicht"); out.push(b); }
     box.replaceChildren(...out); return;
   }
   const tbl = el("div", { className: "acc-list" });
@@ -8325,7 +7710,7 @@ const CARD_VIEWS = ["overzicht", "checkup", "planning", "inkomsten", "transactie
 document.querySelectorAll("main.view").forEach(v => v.classList.toggle("cards-ok", CARD_VIEWS.includes(v.dataset.view)));
 let hiddenCards = (() => { try { const v = localStorage.getItem(STORE + "-hidden"); return v == null ? CARDS_OFF.slice() : JSON.parse(v) || []; } catch (e) { return CARDS_OFF.slice(); } })();
 const cardKey = c => c.id || c.getAttribute("aria-labelledby") || "";
-const cardTitle = c => { const h = c.querySelector("h2"); return h ? h.textContent.replace(/^AI/, "").trim() : cardKey(c); };
+const cardTitle = c => { const h = c.querySelector("h2"); return h ? h.textContent.trim() : cardKey(c); };
 try { localStorage.removeItem(STORE + "-simple"); } catch (e) {}
 // once: the month trend moves out of the overview (it is in Terugblik too); Kaarten aanpassen brings it back
 try { if (!localStorage.getItem(STORE + "-trend-off")) { localStorage.setItem(STORE + "-trend-off", "1"); if (!hiddenCards.includes("trend-h")) { hiddenCards.push("trend-h"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
@@ -8435,7 +7820,6 @@ function showToast(text, undo, action) {
 $("toast-undo").onclick = () => { const u = toastUndo; $("toast").hidden = true; toastUndo = null; if (u) u(); };
 
 // ================= 1. learned category rules =================
-// a rule is keyed on the (anonymised) payee and the direction, so it is safe to sync to the Claude account
 const ruleKey = t => { const k = payeeKey(t.desc); return k ? k + (t.amount >= 0 ? "|in" : "|out") : null; };
 function applyRule(t) {
   const k = ruleKey(t), c = k && rules[k];
@@ -8470,7 +7854,6 @@ function renderRules() {
     ul.lastChild.title = `${n} transacties`;
   }
 }
-// every transaction still under "Overige" gets a second look from the AI, one by one; payees that clearly belong somewhere become a rule
 // ---------- rows that are in your history twice (same day, same amount): you decide what goes ----------
 // payments through a go-between (Tikkie, betaalverzoek, PayPal) look alike but are often from different people:
 // they only count as the same when they name the same person or shop
@@ -8610,7 +7993,7 @@ function renderSubs() {
   if (gone.length) hunt.append(el("div", { className: "hunt ok" }, el("span", { className: "h-ic", "aria-hidden": "true", textContent: "🏆" }), el("span", {}, `Opgezegd en niet meer betaald: ${gone.map(s => s.name).join(", ")}. Dat scheelt je `, el("strong", { textContent: `${eur0.format(gone.reduce((a, s) => a + s.year, 0))} per jaar` }), ".")));
   if (ups.length) hunt.append(el("div", { className: "hunt warn" }, el("span", { className: "h-ic", "aria-hidden": "true", textContent: "📈" }), el("span", {}, "Duurder geworden: " + ups.map(s => `${s.name} (+${fmt(s.change)} per keer, ${eur0.format(s.change * 12)} per jaar)`).join(", ") + ". Bekijk of je kunt overstappen of onderhandelen.")));
   if (!todo.length && !gone.length) hunt.append(el("p", { className: "small muted xtip", style: "margin:0", textContent: "Vink bij “Zeg ik op” aan wat je wilt opzeggen. Geldkompas telt uit wat je bespaart en ziet vanzelf wanneer het gelukt is." }));
-  $("subs-out").replaceChildren(); // no AI advice here any more
+  $("subs-out").replaceChildren();
 }
 let subCtl = null;
 
@@ -8728,15 +8111,13 @@ const INTRO_ART = [
   // 2 privacy: names removed
   `<svg viewBox="0 0 360 130"><rect x="34" y="24" width="130" height="82" rx="10" ${f(S2)}/><text x="48" y="50" style="fill:${MU};font:500 10px var(--body)">S. de Vries</text><text x="48" y="70" style="fill:${MU};font:500 10px var(--body)">NL91 ABNA 0417…</text><text x="48" y="90" style="fill:${MU};font:500 10px var(--body)">Albert Heijn</text><line x1="46" y1="47" x2="104" y2="47" ${st(OUT, 1.5)}/><line x1="46" y1="67" x2="138" y2="67" ${st(OUT, 1.5)}/><path d="M176 65h24m-8-8 8 8-8 8" ${st(A, 2.5)} stroke-linecap="round" stroke-linejoin="round"/><rect x="212" y="24" width="114" height="82" rx="10" ${f(S2)}/><text x="226" y="50" style="fill:${FG};font:600 10px var(--body)">Persoon 1</text><text x="226" y="70" style="fill:${MU};font:500 10px var(--body)">—</text><text x="226" y="90" style="fill:${FG};font:600 10px var(--body)">Albert Heijn</text><path d="M300 34l12 5v9c0 8-5 13-12 15-7-2-12-7-12-15v-9z" ${f(A)}/><path d="M295 48l4 4 7-7" ${st("var(--accent-fg)", 2)} stroke-linecap="round"/></svg>`,
   // choose how to start: three cards
-  () => `<svg viewBox="0 0 360 130">${(GK_APP ? [["⚙️", "Automatisch", 80, "local"], ["✍️", "Handmatig", 190, "manual"]] : [["⚙️", "Automatisch", 30, "local"], ["✨", "Volledige AI", 135, "full"], ["✍️", "Handmatig", 240, "manual"]]).map(([i, t, x, m]) => { const on = aiModeChosen && aiMode === m; return `<rect x="${x}" y="22" width="90" height="86" rx="14" ${f(on ? A : S2)}/><text x="${x + 45}" y="64" text-anchor="middle" style="font:22px var(--body)">${i}</text><text x="${x + 45}" y="90" text-anchor="middle" style="fill:${on ? "var(--accent-fg)" : FG};font:600 10px var(--body)">${t}</text>`; }).join("")}</svg>`,
+  () => `<svg viewBox="0 0 360 130">${(GK_APP ? [["⚙️", "Automatisch", 80, "local"], ["✍️", "Handmatig", 190, "manual"]] : []).map(([i, t, x, m]) => { const on = modeChosen && readMode === m; return `<rect x="${x}" y="22" width="90" height="86" rx="14" ${f(on ? A : S2)}/><text x="${x + 45}" y="64" text-anchor="middle" style="font:22px var(--body)">${i}</text><text x="${x + 45}" y="90" text-anchor="middle" style="fill:${on ? "var(--accent-fg)" : FG};font:600 10px var(--body)">${t}</text>`; }).join("")}</svg>`,
   // phone or computer
   () => { const ph = layoutNow() === "phone"; return `<svg viewBox="0 0 360 130"><rect x="70" y="14" width="64" height="104" rx="12" ${f(ph ? A : S2)}/><rect x="78" y="26" width="48" height="66" rx="4" ${f(ph ? "var(--accent-fg)" : LN)} opacity="${ph ? 0.9 : 0.6}"/>${[0, 1, 2, 3].map(k => `<circle cx="${84 + k * 12}" cy="104" r="3" ${f(ph ? "var(--accent-fg)" : MU)}/>`).join("")}<rect x="170" y="22" width="132" height="80" rx="8" ${f(!ph ? A : S2)}/>${[0, 1, 2, 3].map(k => `<rect x="${180 + k * 28}" y="30" width="22" height="7" rx="3.5" ${f(!ph ? "var(--accent-fg)" : MU)}/>`).join("")}<rect x="180" y="44" width="112" height="50" rx="4" ${f(!ph ? "var(--accent-fg)" : LN)} opacity="${!ph ? 0.9 : 0.6}"/><rect x="222" y="102" width="28" height="10" ${f(LN)}/><rect x="206" y="112" width="60" height="5" rx="2.5" ${f(LN)}/></svg>`; },
   // 3 add a statement: file → four steps (Handmatig: the entry form)
-  () => aiMode === "manual" ? `<svg viewBox="0 0 360 130"><rect x="70" y="18" width="220" height="94" rx="14" ${f(S2)}/><text x="88" y="44" style="fill:${MU};font:600 9px var(--body);letter-spacing:.08em">BEDRAG</text><text x="88" y="70" style="fill:${FG};font:700 22px var(--num-font)">€ 23,50</text><rect x="88" y="82" width="74" height="18" rx="9" ${f(LN)}/><text x="125" y="95" text-anchor="middle" style="fill:${FG};font:600 9.5px var(--body)">Boodschappen</text><circle cx="262" cy="62" r="18" ${f(A)}/><path d="M262 54v16M254 62h16" ${st("var(--accent-fg)", 2.5)} stroke-linecap="round"/></svg>` : `<svg viewBox="0 0 360 130"><path d="M40 28h34l14 14v58a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6z" ${f(S2)}/><path d="M74 28v14h14" ${st(LN, 1.5)}/><text x="44" y="78" style="fill:${A};font:700 11px var(--body)">CSV</text><path d="M100 67h26m-8-8 8 8-8 8" ${st(A, 2.5)} stroke-linecap="round" stroke-linejoin="round"/>${[0, 1, 2, 3].map(i => `<circle cx="${160 + i * 50}" cy="67" r="16" ${f(i < 3 ? IN : A)}/><text x="${160 + i * 50}" y="72" text-anchor="middle" style="fill:var(--on-color);font:700 12px var(--body)">${i < 3 ? "✓" : "4"}</text>`).join("")}${[0, 1, 2].map(i => `<line x1="${177 + i * 50}" y1="67" x2="${193 + i * 50}" y2="67" ${st(LN, 2)}/>`).join("")}</svg>`,
+  () => readMode === "manual" ? `<svg viewBox="0 0 360 130"><rect x="70" y="18" width="220" height="94" rx="14" ${f(S2)}/><text x="88" y="44" style="fill:${MU};font:600 9px var(--body);letter-spacing:.08em">BEDRAG</text><text x="88" y="70" style="fill:${FG};font:700 22px var(--num-font)">€ 23,50</text><rect x="88" y="82" width="74" height="18" rx="9" ${f(LN)}/><text x="125" y="95" text-anchor="middle" style="fill:${FG};font:600 9.5px var(--body)">Boodschappen</text><circle cx="262" cy="62" r="18" ${f(A)}/><path d="M262 54v16M254 62h16" ${st("var(--accent-fg)", 2.5)} stroke-linecap="round"/></svg>` : `<svg viewBox="0 0 360 130"><path d="M40 28h34l14 14v58a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6z" ${f(S2)}/><path d="M74 28v14h14" ${st(LN, 1.5)}/><text x="44" y="78" style="fill:${A};font:700 11px var(--body)">CSV</text><path d="M100 67h26m-8-8 8 8-8 8" ${st(A, 2.5)} stroke-linecap="round" stroke-linejoin="round"/>${[0, 1, 2, 3].map(i => `<circle cx="${160 + i * 50}" cy="67" r="16" ${f(i < 3 ? IN : A)}/><text x="${160 + i * 50}" y="72" text-anchor="middle" style="fill:var(--on-color);font:700 12px var(--body)">${i < 3 ? "✓" : "4"}</text>`).join("")}${[0, 1, 2].map(i => `<line x1="${177 + i * 50}" y1="67" x2="${193 + i * 50}" y2="67" ${st(LN, 2)}/>`).join("")}</svg>`,
   // 4 tabs
   `<svg viewBox="0 0 360 130"><rect x="16" y="46" width="328" height="38" rx="12" ${f(S2)}/>${["Overzicht", "Check-up", "Planning", "Transacties", "Budget"].map((t, i) => `<rect x="${22 + i * 64}" y="52" width="60" height="26" rx="8" ${f(i === 0 ? A : "transparent")}/><text x="${52 + i * 64}" y="69" text-anchor="middle" style="fill:${i === 0 ? "var(--accent-fg)" : MU};font:600 9.5px var(--body)">${t}</text>`).join("")}</svg>`,
-  // 5 AI chat, or without AI: the reader learns your choice
-  () => aiMode === "manual" ? `<svg viewBox="0 0 360 130"><circle cx="180" cy="65" r="40" ${f(S2)}/><text x="180" y="73" text-anchor="middle" style="fill:${MU};font:700 22px var(--body)">AI</text><line x1="152" y1="93" x2="208" y2="37" ${st(OUT, 4)} stroke-linecap="round"/><circle cx="226" cy="34" r="13" ${f(IN)}/><path d="M220 34l4 4 7-7" ${st("var(--on-color)", 2.2)} stroke-linecap="round" stroke-linejoin="round"/></svg>` : aiMode === "local" ? `<svg viewBox="0 0 360 130"><rect x="30" y="34" width="130" height="62" rx="12" ${f(S2)}/><text x="46" y="60" style="fill:${FG};font:600 11px var(--body)">Kapsalon Mooi</text><text x="46" y="80" style="fill:${MU};font:500 10px var(--body)">− € 32,00</text><path d="M172 65h24m-8-8 8 8-8 8" ${st(A, 2.5)} stroke-linecap="round" stroke-linejoin="round"/><rect x="208" y="34" width="122" height="62" rx="12" ${f(S2)}/><rect x="222" y="48" width="58" height="20" rx="10" ${f(A)}/><text x="251" y="62" text-anchor="middle" style="fill:var(--accent-fg);font:600 10px var(--body)">Zorg</text><text x="222" y="86" style="fill:${MU};font:500 9.5px var(--body)">voortaan vanzelf</text><circle cx="316" cy="34" r="12" ${f(IN)}/><path d="M311 34l3.5 3.5 6-6" ${st("var(--on-color)", 2)} stroke-linecap="round" stroke-linejoin="round"/></svg>` : `<svg viewBox="0 0 360 130"><rect x="40" y="20" width="190" height="34" rx="14" ${f(S2)}/><text x="56" y="41" style="fill:${FG};font:500 11px var(--body)">Waar kan ik € 100 besparen?</text><rect x="120" y="64" width="200" height="46" rx="14" ${f(A)}/><text x="136" y="84" style="fill:var(--accent-fg);font:600 11px var(--body)">Kook twee keer per week</text><text x="136" y="100" style="fill:var(--accent-fg);font:500 11px var(--body)">zelf: ± € 42 per maand.</text><rect x="300" y="22" width="26" height="18" rx="5" ${f(SV)}/><text x="313" y="35" text-anchor="middle" style="fill:#fff;font:700 9px var(--body)">AI</text></svg>`,
   // choose cards: a few cards with switches
   `<svg viewBox="0 0 360 130">${[[45, 1], [139, 0], [233, 1]].map(([x, on], k) => `<rect x="${x}" y="22" width="84" height="74" rx="12" ${f(S2)}/><rect x="${x + 12}" y="36" width="${50 - k * 8}" height="7" rx="3.5" ${f(LN)}/><rect x="${x + 12}" y="52" width="58" height="5" rx="2.5" ${f(LN)}/><rect x="${x + 12}" y="62" width="46" height="5" rx="2.5" ${f(LN)}/><rect x="${x + 40}" y="76" width="32" height="16" rx="8" ${f(on ? A : LN)}/><circle cx="${x + (on ? 64 : 48)}" cy="84" r="5.5" ${f(S2)}/>`).join("")}<text x="180" y="122" text-anchor="middle" style="fill:${MU};font:600 10px var(--body)">Kies wat je wilt zien</text></svg>`,
   // 6 ready: compass
@@ -8745,21 +8126,20 @@ const INTRO_ART = [
 INTRO_ART.splice(0, INTRO_ART.length, INTRO_ART[0], INTRO_ART[2], INTRO_ART[3], INTRO_ART[INTRO_ART.length - 1]);
 const INTRO = [
   { t: "Welkom bij Geldkompas", body: () => [el("p", { textContent: "Zie in één oogopslag waar je geld heen gaat, en plan je komende maanden." }),
-    el("p", { className: "muted", textContent: GK_APP ? "Alles blijft op dit apparaat: geen account, geen cloud, geen AI." : "Privé: je bankbestand wordt op je eigen apparaat gelezen, en namen en rekeningnummers gaan eruit." })] },
+    el("p", { className: "muted", textContent: GK_APP ? "Alles blijft op dit apparaat: geen account en geen cloud." : "Privé: je bankbestand wordt op je eigen apparaat gelezen, en namen en rekeningnummers gaan eruit." })] },
   { t: "Hoe wil je beginnen?", pick: true, mode: true, body: () => {
-    const opts = [["full", "✨", "Volledige AI", "De AI leest je afschrift, via je Claude-account."],
-      ["local", "⚙️", "Automatisch", "Je afschrift wordt op dit apparaat ingedeeld, zonder AI."],
+    const opts = [["local", "⚙️", "Automatisch", "Je afschrift wordt op dit apparaat ingedeeld."],
       ["manual", "✍️", "Handmatig", "Je voert je uitgaven en inkomsten zelf in."]].filter(o => !GK_APP || APP_MODES.includes(o[0]));
     return [el("p", { className: "muted", textContent: "Later te veranderen bij Instellingen." }),
       el("div", { className: "intro-modes", role: "group", "aria-label": "Kies een modus" }, ...opts.map(([m, i, t, d]) => {
-        const b = el("button", { type: "button", "aria-pressed": String(aiModeChosen && aiMode === m) }, el("i", { textContent: i }), el("b", { textContent: t }), el("small", { textContent: d }));
-        b.onclick = () => { setAIMode(m, false); showIntro(introAt); };
+        const b = el("button", { type: "button", "aria-pressed": String(modeChosen && readMode === m) }, el("i", { textContent: i }), el("b", { textContent: t }), el("small", { textContent: d }));
+        b.onclick = () => { setReadMode(m, false); showIntro(introAt); };
         return b;
       }))];
   } },
   { t: "Telefoon of computer?", pick: true, body: () => [el("p", { className: "muted", textContent: "Later te veranderen bij Instellingen." }),
     el("div", { className: "intro-modes", role: "radiogroup", "aria-label": "Weergave" }, ...layoutButtons(() => showIntro(introAt), false))] },
-  { t: "Klaar", last: true, body: () => [el("p", { textContent: (isSample ? "Je ziet nu voorbeeldgegevens om rond te kijken. " : "") + (aiMode === "manual" ? "Voeg iets toe met de ronde + onderin." : "Voeg je afschrift toe wanneer je wilt.") }),
+  { t: "Klaar", last: true, body: () => [el("p", { textContent: (isSample ? "Je ziet nu voorbeeldgegevens om rond te kijken. " : "") + (readMode === "manual" ? "Voeg iets toe met de ronde + onderin." : "Voeg je afschrift toe wanneer je wilt.") }),
     el("p", { className: "muted", textContent: "Alles aanpassen doe je bij Instellingen." + (GK_APP ? " Maak daar af en toe een back-up, zodat je niets kwijtraakt." : "") }),
     ...(GK_APP && installable() ? [el("button", { type: "button", className: "intro-install", textContent: "⬇️ Installeer als app", onclick: () => $("install").click() })] : [])] },
 ];
@@ -8778,13 +8158,13 @@ function showIntro(i = 0) {
   const act = $("intro-actions"); act.replaceChildren();
   if (s.last) {
     const look = el("button", { textContent: isSample ? "Eerst rondkijken" : "Sluiten" }); look.onclick = () => closeIntro();
-    const own = aiMode === "manual";
+    const own = readMode === "manual";
     const add = el("button", { className: "primary", textContent: own ? "Aan de slag" : "Afschrift toevoegen" }); add.onclick = () => { msPending = false; closeIntro(); if (own) showToast(matchMedia("(max-width: 760px)").matches ? "Tik op de ronde + onderin om iets in te voeren." : "Met Toevoegen bovenaan voer je iets in."); else go("gegevens"); };
     if (own) look.hidden = true;
     act.append(look, add); add.focus();
   } else {
     const next = el("button", { className: "primary", textContent: introAt ? "Volgende" : "Rondleiding starten" }); next.onclick = () => showIntro(introAt + 1);
-    if (s.pick && s.mode && !aiModeChosen) { next.disabled = true; next.textContent = "Kies eerst hierboven"; }
+    if (s.pick && s.mode && !modeChosen) { next.disabled = true; next.textContent = "Kies eerst hierboven"; }
     act.append(next); if (next.disabled) { const h = $("intro-title"); h.tabIndex = -1; h.focus({ preventScroll: true }); } else next.focus();
   }
 }
@@ -8799,7 +8179,7 @@ $("intro-skip").onclick = () => closeIntro();
 $("intro").addEventListener("click", e => { if (e.target === $("intro")) closeIntro(); });
 $("intro").addEventListener("keydown", e => {
   if (e.key === "Escape") { e.preventDefault(); closeIntro(); }
-  else if (e.key === "ArrowRight" && !INTRO[introAt].last && !(INTRO[introAt].mode && !aiModeChosen)) showIntro(introAt + 1);
+  else if (e.key === "ArrowRight" && !INTRO[introAt].last && !(INTRO[introAt].mode && !modeChosen)) showIntro(introAt + 1);
   else if (e.key === "ArrowLeft" && introAt) showIntro(introAt - 1);
   else if (e.key === "Tab") { // keep focus inside the dialog
     const f = [...$("intro").querySelectorAll("button")].filter(b => !b.hidden && b.style.visibility !== "hidden");
@@ -8907,24 +8287,23 @@ $("more-btn").onclick = e => {
 ["xl-btn", "install"].forEach(id => $(id).addEventListener("click", () => closeMore()));
 $("set-btn").dataset.go = "instellingen";
 $("set-btn").addEventListener("click", () => { closeMore(); setSec = null; applySetSec(); go(SET_TAB); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); });
-["as-btn", "gg-btn"].forEach(id => $(id).addEventListener("click", () => { closeMore(); go($(id).dataset.go); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); }));
+["gg-btn"].forEach(id => $(id).addEventListener("click", () => { closeMore(); go($(id).dataset.go); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); }));
 $("cards-item").addEventListener("click", () => { closeMore(); setEditCards(!document.body.classList.contains("edit-cards")); });
 // what the menu shows depends on the mode and on where you are
 function renderMoreMenu() {
-  $("as-btn").hidden = tabHidden(AI_TAB);
-  $("gg-sub").textContent = aiMode === "manual" ? "Zelf invoeren, opslag en back-up" : "Afschriften, opslag en back-up";
+  $("gg-sub").textContent = readMode === "manual" ? "Zelf invoeren, opslag en back-up" : "Afschriften, opslag en back-up";
   const n = +($("cards-badge").textContent || 0), editing = document.body.classList.contains("edit-cards");
   $("cards-item").querySelector("span").firstChild.textContent = editing ? "Klaar met kaarten" : "Kaarten verbergen";
   $("cards-sub").textContent = editing ? "Terug naar de gewone weergave" : n && !$("cards-badge").hidden ? `${n} ${n === 1 ? "kaart" : "kaarten"} verborgen op dit tabblad` : "Kies welke kaarten je ziet en waar";
   const v = (document.querySelector(".tabs a[aria-current]") || {}).dataset;
-  ["as-btn", "gg-btn", "set-btn"].forEach(id => { const on = v && v.view === $(id).dataset.go; if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); });
+  ["gg-btn", "set-btn"].forEach(id => { const on = v && v.view === $(id).dataset.go; if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); });
 }
 // ================= Instellingen like a phone: a list of groups; tap one and it opens on its own page =================
 var setSec = null;
 const PLANT_NAMES = { easy: "Makkelijk", normal: "Normaal", ambitious: "Ambitieus", own: "Eigen" };
 // rows: [key, icon, colour, label, value, action (opens elsewhere), switch]; a group starts with its title
 // in the phone view, the tabs that do not fit in the bar at the bottom
-const TAB_EMOJI = { overzicht: "🏠", checkup: "🩺", planning: "📈", transacties: "🧾", budget: "🎯", inkomsten: "💼", assistent: "💬" };
+const TAB_EMOJI = { overzicht: "🏠", checkup: "🩺", planning: "📈", transacties: "🧾", budget: "🎯", inkomsten: "💼" };
 function overflowTabs() {
   try { if (layoutNow() !== "phone") return []; } catch (e) { return []; }
   const by = {}; tabAnchors().forEach(a => by[a.dataset.view] = a);
@@ -8942,7 +8321,7 @@ const SET_ROWS = () => [
    ["cards", "👁️", "#c0560a", "Kaarten aanpassen", null, () => { go("overzicht"); setEditCards(true); scrollTo({ top: 0, behavior: "auto" }); }],
    ["plant", "🌱", "#3aa35b", "Spaarplant", () => { try { return PLANT_NAMES[plantCfg().preset] || ""; } catch (e) { return ""; } }]],
   ["Je gegevens",
-   ["mode", "🧭", "#2f4fd1", "Modus", () => AI_MODES[aiMode]],
+   ["mode", "🧭", "#2f4fd1", "Modus", () => READ_MODES[readMode]],
    ["store", "🔒", "#5b6680", "Privacy en opslag", () => privText(), () => $("set-store").click()],
    ["accs", "🏦", "#0f766e", "Je rekeningen", () => { const n = accList().length; return n ? String(n) : ""; }],
    ["xl", "📗", "#1e8e4f", "Exporteren naar Excel"],
@@ -9155,10 +8534,8 @@ function buyCheck(amt, m, name) {
   hurt.forEach(g => pts.push(`${g.name} (${fmt(g.amount)} in ${monthLabel(g.month)}) is dan niet meer haalbaar: je komt ${fmt(after.get(g).short)} te kort.`));
   const addBtn = el("button", { className: "quiet small", textContent: "Zet in mijn planning" });
   addBtn.onclick = () => { plans.push({ id: Date.now().toString(36), name: name || "Aankoop", amount: amt, kind: "out", month: r.m, repeat: "once" }); keepLater(); render(); showToast(`${name || "Aankoop"} staat in je planning voor ${monthLabel(r.m)}.`); out.replaceChildren(); $("buy-form").reset(); };
-  const askBtn = el("button", { className: "quiet small ai-btn", textContent: "Vraag de AI" }); askBtn.disabled = !sample;
-  askBtn.onclick = () => { go("assistent"); ask(`Kan ik ${name ? `"${name}" ` : "iets "}van ${fmt(amt)} kopen in ${monthLabel(r.m)}? Kijk naar mijn saldo, vaste lasten, planning en spaardoelen.`); };
   out.append(el("div", { className: "buy-res " + cls }, el("strong", { className: "buy-v", textContent: verdict }), el("ul", {}, ...pts.map(p => el("li", { textContent: p }))),
-    el("div", { className: "row" }, addBtn, askBtn, amt >= 1000 ? optBtn(amt, r.m, name) : null)));
+    el("div", { className: "row" }, addBtn, amt >= 1000 ? optBtn(amt, r.m, name) : null)));
 }
 // a big amount: the same purchase in the calculator for paying at once, saving first, a loan or spread payments
 function optBtn(amt, m, name) {
@@ -9586,7 +8963,7 @@ function readPayslip(lines) {
   if (!month) { const ds = [...low.matchAll(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d\d)\b/g)].map(x => `${x[3]}-${x[2].padStart(2, "0")}`).filter(m => +m.slice(5) >= 1 && +m.slice(5) <= 12).sort(); if (ds.length) month = ds[ds.length - 1]; }
   return { ...out, month, type, nr };
 }
-// what the AI gets when it reads a payslip: only lines with an amount, without account numbers, BSN, postcodes or dates of birth
+// a payslip without account numbers, BSN, postcodes or dates of birth
 function psRedact(text) {
   return text.split("\n").filter(l => /\d+[.,]\d{2}/.test(l) || /\bweek\b|periode|loonstrook|salarisstrook/i.test(l))
     .filter(l => !/geboorte|bsn|burgerservice|sofi|adres|postcode|iban|rekening|personeelsn|werknemersn/i.test(l))
@@ -9610,8 +8987,6 @@ function psFill(v, src) {
   // no net pay on the slip? your salary on the bank statement of that month is a good guess
   if (v.netto == null && $("ps-type").value === "month") { const m = $("ps-month").value, sal = txs.filter(t => !isSample && t.cat === "Salaris" && monthKey(t.date) === m).reduce((a, t) => a + t.amount, 0); if (sal > 0) $("ps-netto").value = Math.round(sal * 100) / 100; }
   $("ps-src").textContent = src || "";
-  $("ps-ai").hidden = !(psText && sample);
-  $("ps-ai").title = aiMode === "full" ? "De AI leest de tekst van je loonstrook" : "De AI krijgt alleen de regels met bedragen, zonder naam, adres, BSN of rekeningnummer";
   $("ps-month").focus();
 }
 // payslips that could not be read completely wait here, and are shown one after another to fill in
@@ -9621,7 +8996,7 @@ function psNext() {
   const q = psQueue.shift(); if (!q) return;
   psText = q.lines.join("\n");
   const found = PS_KEYS.filter(([k]) => q.v[k] != null).map(([, n]) => n.toLowerCase());
-  psFill(q.v, `${q.name}${psQueue.length ? ` (nog ${psQueue.length} na deze)` : ""}: ` + (found.length ? `gelezen: ${found.join(", ")}${q.v.month ? ` (${psLabel(q.v) ? psLabel(q.v) + ", " : ""}${monthLabel(q.v.month)})` : ""}. Controleer en vul aan wat ontbreekt` : "er kon weinig automatisch gelezen worden. Vul de bedragen zelf in") + (sample ? ", of laat de AI lezen." : "."));
+  psFill(q.v, `${q.name}${psQueue.length ? ` (nog ${psQueue.length} na deze)` : ""}: ` + (found.length ? `gelezen: ${found.join(", ")}${q.v.month ? ` (${psLabel(q.v) ? psLabel(q.v) + ", " : ""}${monthLabel(q.v.month)})` : ""}. Controleer en vul aan wat ontbreekt` : "er kon weinig automatisch gelezen worden. Vul de bedragen zelf in") + ".");
 }
 const fileLines = async f => /\.pdf$/i.test(f.name) || f.type === "application/pdf" ? await pdfTextLines(await f.arrayBuffer()) : (await f.text()).split(/\r?\n/);
 // does this look like a payslip rather than a bank statement?
@@ -9633,7 +9008,7 @@ function looksLikePayslip(lines) {
 }
 // several payslips at once: complete ones are kept straight away, the others are shown to fill in
 async function importPayslips(list) {
-  if (aiMode === "manual") { showToast(MANUAL_NOFILES); return; }
+  if (readMode === "manual") { showToast(MANUAL_NOFILES); return; }
   if (!list.length) return;
   $("ps-note").textContent = `${list.length === 1 ? "Loonstrook" : list.length + " loonstroken"} lezen…`;
   const saved = [], failed = [];
@@ -9661,30 +9036,6 @@ async function importPayslips(list) {
 $("ps-manual").onclick = () => { psText = null; psFill({}, "Vul in wat op je loonstrook staat. Alleen het nettoloon en de maand zijn nodig."); };
 $("ps-cancel").onclick = psClose;
 $("ps-file").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; importPayslips(fs.map(file => ({ file }))); };
-// only in "Volledige AI": the AI reads the payslip text and returns just the amounts
-$("ps-ai").onclick = async () => {
-  if (!psText || !sample) return;
-  const btn = $("ps-ai"); btn.disabled = true; $("ps-note").textContent = "De AI leest je loonstrook…";
-  try {
-    // Volledige AI: the whole text without account numbers; Privacy eerst: only the lines with amounts
-    const clean = aiMode === "full" ? psText.replace(/\b[A-Z]{2}\d{2}\s?[A-Z]{4}(\s?\d){6,12}\b/g, "[rekening]").replace(/\b\d{9}\b/g, "[nummer]").slice(0, 12000) : psRedact(psText);
-    const keepId = psEditing;
-    const r = await sample.json(`Dit is (een deel van) de tekst van een Nederlandse loonstrook. Het kan een maand-, week- of vierwekenstrook zijn. Geef ALLEEN de bedragen van deze periode (niet cumulatief / t/m, niet het werkgeversdeel, geen uurloon of tarief, een reservering vakantiegeld is geen uitbetaling). "loonheffing" is ALLE ingehouden loonheffing van deze periode samen: de tabel én het bijzonder tarief (over vakantiegeld, bonus of dertiende maand). Als JSON:
-{"soort":"maand|week|4weken","nummer":null,"maand":"JJJJ-MM","bruto":0,"loonheffing":0,"pensioen":0,"vakantiegeld":0,"netto":0,"verlofsaldo_uren":null}
-"verlofsaldo_uren" is het saldo vakantie-/verlofuren dat nog over is (staat het in dagen, reken om met 8 uur per dag).
-"nummer" is het week- of periodenummer (bij een maandstrook null). "maand" is de maand waarin de periode valt. Ontbreekt iets, zet dan null. Geef geen namen of andere gegevens.
-
-LOONSTROOK:
-${clean}`, { modelTier: "default" });
-    if (r && typeof r === "object") {
-      const type = r.soort === "week" ? "week" : /4/.test(String(r.soort)) ? "4week" : "month", nr = +r.nummer || null;
-      const month = /^\d{4}-\d{2}$/.test(r.maand) ? r.maand : nr && type === "week" ? weekMonth(+$("ps-month").value.slice(0, 4) || new Date().getFullYear(), nr) : $("ps-month").value;
-      psFill({ id: keepId, type, nr, month, bruto: r.bruto, heffing: r.loonheffing, pensioen: r.pensioen, vakantie: r.vakantiegeld, netto: r.netto, verlof: r.verlofsaldo_uren != null && !isNaN(+r.verlofsaldo_uren) ? +r.verlofsaldo_uren : undefined }, "Gelezen door de AI. Controleer de bedragen voordat je bewaart.");
-    }
-    $("ps-note").textContent = "";
-  } catch (err) { $("ps-note").textContent = aiErr(err) || "De AI kon de loonstrook niet lezen."; }
-  finally { btn.disabled = false; }
-};
 $("ps-form").addEventListener("submit", e => {
   e.preventDefault();
   const month = $("ps-month").value; if (!/^\d{4}-\d{2}$/.test(month)) return;
@@ -9743,7 +9094,6 @@ function psMonths() {
 function applyBudgetOn() {
   document.body.classList.toggle("no-budget", !budgetOn || (typeof tabPrefs !== "undefined" && tabHidden("budget"))); try { applyCatMode(); } catch (e) { /* still starting up */ }
   $("budget-on").checked = budgetOn;
-  // the assistant's example question about a budget only makes sense with budgets on
   document.querySelectorAll(".chip-q").forEach(b => { if (/budget/i.test(b.textContent)) b.hidden = !budgetOn; });
 }
 // ================= Handmatig: everything entered by hand, quickly =================
@@ -9770,8 +9120,8 @@ function confirmBox(title, body, yes, alt) {
 function dayIn(m, d) { const [y, mo] = m.split("-").map(Number); return Math.min(d, new Date(y, mo, 0).getDate()); }
 let qaType = "out", qaCat = "";
 function applyManualUI() {
-  const man = aiMode === "manual";
-  document.documentElement.dataset.aimode = aiMode;
+  const man = readMode === "manual";
+  document.documentElement.dataset.readmode = readMode;
   const seg = document.querySelector('.seg[aria-label="Manier van invoeren"]');
   if (seg) seg.hidden = man;
   if (man) { ["pane-file", "pane-paste"].forEach(id => $(id).hidden = true); $("pane-manual").hidden = false; }
@@ -9783,10 +9133,10 @@ function applyManualUI() {
   $("sample-add").textContent = man ? "Zelf invoeren" : "Afschrift toevoegen";
   // the banner is just the tag and the button: no sentence
   const pk = document.querySelector(".ps-pick"); if (pk) pk.hidden = man;
-  $("qa-fab").hidden = !NOAI(aiMode);
+  $("qa-fab").hidden = !LOCAL_ONLY(readMode);
   // fixed texts that speak of statements have a version for entering things yourself
   document.querySelectorAll("[data-manual]").forEach(e => { if (!("normal" in e.dataset)) e.dataset.normal = e.textContent; e.textContent = man ? e.dataset.manual : e.dataset.normal; });
-  if (aiMode === "local") { $("chk-h").textContent = "Indeling"; const sub = $("chk-h").nextElementSibling; if (sub) sub.textContent = "Wat nog onder Overige staat, deel je hieronder in."; }
+  if (readMode === "local") { $("chk-h").textContent = "Indeling"; const sub = $("chk-h").nextElementSibling; if (sub) sub.textContent = "Wat nog onder Overige staat, deel je hieronder in."; }
   try { applyTabs(); showView(); renderTabsMenu(); } catch (e) { /* tabs are made further down; they read the mode then */ }
   if (man) renderManPanel();
   if (typeof renderSync === "function") renderSync();
@@ -10055,7 +9405,7 @@ function saveRecEdit(r, date, desc, sAmt, every) {
   showToast(`✓ ${r.desc}: ${fmt(Math.abs(r.amount))} ${everyText(every)}, ${when}.`, () => { txs = before; Object.assign(r, old); if (!recurring().includes(r)) recurring().push(r); save(); render(); });
 }
 function closeQA() { const d = $("qa"); if (d.open) { if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); } }
-function startOwn() { if (isSample) { txs = []; isSample = false; if (aiModeChosen) extra.aiMode = aiMode; } }
+function startOwn() { if (isSample) { txs = []; isSample = false; if (modeChosen) extra.readMode = readMode; } }
 $("qa-one").onsubmit = e => {
   e.preventDefault();
   const amt = parseAmt($("qa-amt").value), date = $("qa-date").value;
@@ -10090,7 +9440,7 @@ const FAB_ICONS = {
   month: '<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 6.5h11M6.2 6.5v7M9.8 6.5v7" stroke="currentColor" stroke-width="1.4"/></svg>',
   file: '<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5l3 3v8.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 1.8v3h3M5.5 9h5M5.5 11.5h3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' };
 function fabItems() {
-  return [...(aiMode !== "manual" ? [["Afschrift toevoegen", "file", () => { go("gegevens"); $("file").click(); }]] : []),
+  return [...(readMode !== "manual" ? [["Afschrift toevoegen", "file", () => { go("gegevens"); $("file").click(); }]] : []),
     ["Maandtotalen", "month", () => openQA("qa-month")],
     ["Betaling invoeren", "pay", () => openQA()]];
 }
@@ -10206,18 +9556,17 @@ const normTabs = t => { if (!t || typeof t !== "object") return { order: [], hid
   const hidden = Array.isArray(t.hidden) ? t.hidden.filter(x => typeof x === "string") : [];
   if (!t.bt && !hidden.includes("budget")) hidden.push("budget");
   return { order: Array.isArray(t.order) ? t.order.filter(x => typeof x === "string") : [], hidden, bt: 1 }; };
-// the layout is kept on this device and, once you have your own data, in your Claude account too (so every device gets it)
 var tabPrefs = extra.tabs ? normTabs(extra.tabs) : (() => { try { return normTabs(JSON.parse(localStorage.getItem(TAB_KEY) || "null")); } catch (e) { return normTabs(null); } })();
 function adoptTabs(t) {
   try { tabPrefs = normTabs(t); localStorage.setItem(STORE + "-tabs", JSON.stringify(tabPrefs)); applyTabs(); showView(); } catch (e) { /* still starting up: the layout is read when the tabs are made */ }
 }
 const TAB_KEEP = "gegevens"; // always there: this is where you add your statements
-const AI_TAB = "assistent"; // in Handmatig there is no AI, so no assistant
+const CHAT_TAB = "";
 const SET_TAB = "instellingen"; // always there too: this is where you change how the app works
 const MENU_TABS = ["gegevens"]; // reached from Instellingen (Privacy en opslag) and from Toevoegen; Instellingen itself is a tab
-function tabHidden(v) { return v !== TAB_KEEP && v !== SET_TAB && (tabPrefs.hidden.includes(v) || (v === AI_TAB && NOAI(aiMode))); }
+function tabHidden(v) { return v !== TAB_KEEP && v !== SET_TAB && (tabPrefs.hidden.includes(v) || (v === CHAT_TAB && LOCAL_ONLY(readMode))); }
 function tabAnchors() { return [...document.querySelectorAll(".tabs a[data-view]")]; }
-function tabOrder() { const all = tabAnchors().map(a => a.dataset.view), base = ["overzicht", "checkup", "planning", "inkomsten", "transacties", "budget", "assistent", "gegevens", "instellingen"];
+function tabOrder() { const all = tabAnchors().map(a => a.dataset.view), base = ["overzicht", "checkup", "planning", "inkomsten", "transacties", "budget", "gegevens", "instellingen"];
   const rank = v => { const i = tabPrefs.order.indexOf(v); return i >= 0 ? i : 100 + base.indexOf(v); }; return all.slice().sort((a, b) => rank(a) - rank(b)); }
 function firstTab() { return tabOrder().find(v => !tabHidden(v) && (v !== "budget" || budgetOn)) || TAB_KEEP; }
 function applyTabs() {
@@ -10243,7 +9592,7 @@ function renderTabsMenu() {
       const j = i + d; b.disabled = j < 0 || j >= order.length;
       b.onclick = e => { e.stopPropagation(); const o = order.slice(); [o[i], o[j]] = [o[j], o[i]]; tabPrefs.order = [...o, ...MENU_TABS]; saveTabs(); const again = $("tabs-menu").querySelectorAll(".tm-row")[j]; if (again) { const bb = again.querySelectorAll(".tm-mv button")[d < 0 ? 0 : 1]; if (bb && !bb.disabled) bb.focus(); } };
       mv.append(b); });
-    const keep = v === TAB_KEEP || v === SET_TAB, sw = el("input", { type: "checkbox", className: "switch", checked: !tabHidden(v), disabled: keep || (v === AI_TAB && NOAI(aiMode)), "aria-label": name(v) + " tonen", title: keep ? (v === SET_TAB ? "Instellingen blijft altijd zichtbaar" : say("Gegevens blijft altijd zichtbaar: hier voeg je je afschriften toe")) : v === AI_TAB && aiMode === "manual" ? "In Handmatig is er geen AI-assistent" : (tabHidden(v) ? "Toon " : "Verberg ") + name(v) });
+    const keep = v === TAB_KEEP || v === SET_TAB, sw = el("input", { type: "checkbox", className: "switch", checked: !tabHidden(v), disabled: keep || (v === CHAT_TAB && LOCAL_ONLY(readMode)), "aria-label": name(v) + " tonen", title: keep ? (v === SET_TAB ? "Instellingen blijft altijd zichtbaar" : say("Gegevens blijft altijd zichtbaar: hier voeg je je afschriften toe")) : (tabHidden(v) ? "Toon " : "Verberg ") + name(v) });
     if (v === "budget") sw.checked = budgetOn && !tabPrefs.hidden.includes("budget");
     sw.onchange = () => { if (v === "budget") { if (sw.checked && tabPrefs.hidden.includes("budget")) { tabPrefs.hidden = tabPrefs.hidden.filter(x => x !== "budget"); try { localStorage.setItem(TAB_KEY, JSON.stringify(tabPrefs)); } catch (e) {} if (!isSample) { if (tabPrefs.order.length || tabPrefs.hidden.length) extra.tabs = normTabs(tabPrefs); else delete extra.tabs; } } const c = $("budget-on"); c.checked = sw.checked; c.onchange({ target: c }); return; }
       tabPrefs.hidden = sw.checked ? tabPrefs.hidden.filter(x => x !== v) : [...new Set([...tabPrefs.hidden, v])]; saveTabs(); };
@@ -10276,7 +9625,7 @@ function setWhatIf(on) {
   showToast(on ? "Wat-als staat aan: je keuzes tellen weer mee in de planning." : "Wat-als staat uit. Je keuzes blijven bewaard; zet het aan bij Instellingen.");
 }
 // ---------- the test version: on and off, each time with a fresh start of the page ----------
-if (GK_APP) { // in the app there is no Claude account: say where things stay
+if (GK_APP) {
   const tp = document.querySelector('#view-instellingen section[data-set="test"] .card-head p'); if (tp) tp.textContent = "Bekijk de app met een heel jaar aan verzonnen gegevens, en probeer alles uit: invoeren, plannen, rekenhulpen. Je echte gegevens blijven apart en worden niet aangeraakt. Zet het weer uit om terug te gaan naar je eigen gegevens.";
   // the test banner is just the tag and the button
 }
@@ -10320,22 +9669,13 @@ showView();
   let ok = false;
   try { ok = await load(); } catch (e) { ok = false; }
   // check whose copy this is before showing anything: another account never sees it, not even for a moment
-  if (ok && ownerId && window.claude && typeof window.claude.use === "function") {
-    const who = await Promise.race([window.claude.use("user").then(u => u.id()).catch(() => null), pause(2500).then(() => null)]);
-    if (who && who !== ownerId) {
-      await idbDel(IDB_KEY).catch(() => {}); try { ["-state", "-tabs", "-aimode"].forEach(k => localStorage.removeItem(STORE + k)); } catch (e) {}
-      aiMode = "local"; aiModeChosen = false; setStepTitles(); sample = sampleCap;
-      tabPrefs = normTabs(null); applyTabs();
-      ok = false; ownerId = null; txs = []; budgets = {}; budgetWhy = {}; reports = {}; imports = []; rules = {}; goals = []; plans = []; assets = []; altIncome = []; balances = {}; yearPlan = null; subAdvice = null; scenario = normScenario(); planSnaps = {}; planEdits = {}; payslips = []; extra = { closed: null, earned: {}, cancel: [] };
-    }
-  }
   if (!ok && testMode) { txs = testData(); isSample = false; ok = true; save(); }
   let startEmpty = false; try { startEmpty = localStorage.getItem(STORE + "-empty") === "1"; } catch (e) {}
   if (!ok && startEmpty) { txs = []; isSample = false; }
   else if (!ok) { txs = sampleData(); isSample = true; }
   if (ok) { const ms = dataMonths(); currentMonth = ms[ms.length - 1] || "all"; }
   render();
-  // first visit: no data of your own (also not in the Claude account) and the introduction not seen before
+  // first visit: no data of your own and the introduction not seen before
   const cloudReady = initCloud();
   if (!ok && !introSeen()) Promise.race([cloudReady, pause(2500)]).then(() => { if (isSample && !running && $("intro").hidden) showIntro(0); });
 })();
