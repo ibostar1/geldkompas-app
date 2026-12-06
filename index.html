@@ -368,6 +368,14 @@ a { color: var(--accent) }
 .bar1 { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; text-decoration: none; color: inherit }
 .brand svg { flex: none; filter: drop-shadow(0 4px 10px rgb(47 79 209 / 0.25)) }
+/* the compass needle points where your money went last month: north when you kept some over */
+.gk-compass .gk-needle { transform-box: view-box; transform-origin: 32px 35px; transform: rotate(var(--hd, 0deg)); transition: transform .9s cubic-bezier(.3, 1.6, .5, 1) }
+.gk-compass.settle .gk-needle { animation: gk-settle 2.2s cubic-bezier(.2, .7, .3, 1) both }
+.gk-compass.spin .gk-needle { animation: gk-spin 1.6s cubic-bezier(.25, .8, .3, 1) both }
+@keyframes gk-settle { 0% { transform: rotate(calc(var(--hd, 0deg) - 140deg)) } 35% { transform: rotate(calc(var(--hd, 0deg) + 38deg)) } 55% { transform: rotate(calc(var(--hd, 0deg) - 18deg)) } 72% { transform: rotate(calc(var(--hd, 0deg) + 8deg)) } 86% { transform: rotate(calc(var(--hd, 0deg) - 3deg)) } 100% { transform: rotate(var(--hd, 0deg)) } }
+@keyframes gk-spin { 0% { transform: rotate(var(--hd, 0deg)) } 60% { transform: rotate(calc(var(--hd, 0deg) + 740deg)) } 78% { transform: rotate(calc(var(--hd, 0deg) + 712deg)) } 90% { transform: rotate(calc(var(--hd, 0deg) + 724deg)) } 100% { transform: rotate(calc(var(--hd, 0deg) + 720deg)) } }
+.brand:hover .gk-compass .gk-needle { transform: rotate(calc(var(--hd, 0deg) + 12deg)) }
+@media (prefers-reduced-motion: reduce) { .gk-compass .gk-needle { transition: none } .gk-compass.settle .gk-needle, .gk-compass.spin .gk-needle { animation: none } }
 .brand h1 { font-size: 1.5rem; font-weight: 750; line-height: 1.1 }
 .brand p { color: var(--muted); font-size: 0.82rem }
 .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
@@ -1852,7 +1860,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
   <header class="appbar">
     <div class="bar1">
       <a class="brand" href="#overzicht">
-        <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo-a)"/><stop offset="1" style="stop-color:var(--logo-b)"/></linearGradient></defs><rect x="1" y="1" width="40" height="40" rx="12" fill="url(#lg)"/><circle cx="21" cy="21" r="12" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/><path d="M21 10.5 L24.2 21 L21 31.5 L17.8 21 Z" fill="#fff"/><circle cx="21" cy="21" r="2" style="fill:var(--logo-b)"/></svg>
+        <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true" class="gk-compass"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo-a)"/><stop offset="1" style="stop-color:var(--logo-b)"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="18" fill="url(#lg)"/><defs><linearGradient id="bcbr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#f2c24f"/><stop offset=".7" stop-color="#c8871f"/><stop offset="1" stop-color="#8f5a12"/></linearGradient><radialGradient id="bcdl" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#fbf5e8"/><stop offset="1" stop-color="#e8d8b8"/></radialGradient><linearGradient id="bcnr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7b6e"/><stop offset=".5" stop-color="#f0453b"/><stop offset=".5" stop-color="#c9262a"/><stop offset="1" stop-color="#a81c22"/></linearGradient><linearGradient id="bcns" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef2f8"/><stop offset=".5" stop-color="#c3ccdb"/><stop offset="1" stop-color="#a3aec2"/></linearGradient><linearGradient id="bcgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect x="28.08" y="6.58" width="7.84" height="6.37" rx="1.96" fill="url(#bcbr)" stroke="#7a4b10" stroke-opacity=".35" stroke-width="0.49"/><circle cx="32" cy="5.60" r="2.45" fill="none" stroke="url(#bcbr)" stroke-width="1.47"/><circle cx="32" cy="36.72" r="24.50" fill="#000" fill-opacity=".2"/><circle cx="32" cy="35" r="24.50" fill="url(#bcbr)"/><circle cx="32" cy="35" r="21.07" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="0.61"/><circle cx="32" cy="35" r="19.60" fill="url(#bcdl)" stroke="#8f5a12" stroke-opacity=".55" stroke-width="0.73"/><line x1="38.47" y1="19.38" x2="38.84" y2="18.48" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="43.43" y1="23.57" x2="44.65" y2="22.35" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="47.62" y1="28.53" x2="48.52" y2="28.16" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="46.70" y1="35.00" x2="49.88" y2="35.00" stroke="#6b4a1e" stroke-opacity="0.7" stroke-width="1.23" stroke-linecap="round"/><line x1="47.62" y1="41.47" x2="48.52" y2="41.84" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="43.43" y1="46.43" x2="44.65" y2="47.65" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="38.47" y1="50.62" x2="38.84" y2="51.52" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="32.00" y1="49.70" x2="32.00" y2="52.88" stroke="#6b4a1e" stroke-opacity="0.7" stroke-width="1.23" stroke-linecap="round"/><line x1="25.53" y1="50.62" x2="25.16" y2="51.52" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="20.57" y1="46.43" x2="19.35" y2="47.65" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="16.38" y1="41.47" x2="15.48" y2="41.84" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="17.30" y1="35.00" x2="14.12" y2="35.00" stroke="#6b4a1e" stroke-opacity="0.7" stroke-width="1.23" stroke-linecap="round"/><line x1="16.38" y1="28.53" x2="15.48" y2="28.16" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="20.57" y1="23.57" x2="19.35" y2="22.35" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><line x1="25.53" y1="19.38" x2="25.16" y2="18.48" stroke="#6b4a1e" stroke-opacity="0.38" stroke-width="0.86" stroke-linecap="round"/><path d="M32 16.38 L33.72 19.56 L30.29 19.56 Z" fill="#d42c2c"/><g class="gk-needle" ><path d="M32 19.81 L36.66 35 L27.34 35 Z" fill="url(#bcnr)"/><path d="M32 50.19 L36.66 35 L27.34 35 Z" fill="url(#bcns)"/><path d="M32 19.81 L36.66 35 L32 50.19 L27.34 35 Z" fill="none" stroke="#4a1410" stroke-opacity=".28" stroke-width="0.61" stroke-linejoin="round"/></g><circle cx="32" cy="35" r="2.69" fill="url(#bcbr)" stroke="#7a4b10" stroke-opacity=".5" stroke-width="0.61"/><path d="M15.83 32.06 A17.64 17.64 0 0 1 37.39 18.34 A19.60 19.60 0 0 0 15.83 32.06 Z" fill="url(#bcgl)" opacity=".75"/></svg>
         <div><h1>Geldkompas</h1></div><span class="demo-pill" id="demo-pill" title="Je bekijkt voorbeeldgegevens">🧪<span class="dp-t"> Voorbeeld</span></span>
       </a>
       <div class="actions">
@@ -4242,8 +4250,25 @@ function renderPlantSet() {
 }
 $("pl-range").oninput = plantPreview;
 
+// the compass in the corner: north when you kept money over last month, turned away the more you spent beyond your income
+function updateCompass() {
+  const svg = document.querySelector(".brand .gk-compass"), a = document.querySelector(".brand"); if (!svg || !a) return;
+  const m = lastMonthKey(), s = m ? stats(txs.filter(t => monthKey(t.date) === m)) : null;
+  let hd = 0, tip = "Geldkompas";
+  if (s && (s.inc || s.exp)) {
+    const r = s.inc > 0 ? s.net / s.inc : -1;
+    hd = s.net >= 0 ? 0 : Math.round(Math.min(150, 35 + Math.abs(r) * 230));
+    tip = s.net >= 0 ? `Je geldkompas wijst noord: in ${monthLabel(m)} hield je ${fmt(s.net)} over` : `Je geldkompas wijkt af: in ${monthLabel(m)} ging er ${fmt(-s.net)} meer uit dan erin`;
+  }
+  svg.style.setProperty("--hd", hd + "deg"); a.title = tip;
+}
+// on opening the needle swings into place; tap it and it spins round
+(() => { const svg = document.querySelector(".brand .gk-compass"); if (!svg) return; svg.classList.add("settle");
+  svg.addEventListener("animationend", () => svg.classList.remove("settle", "spin"));
+  document.querySelector(".brand").addEventListener("click", () => { svg.classList.remove("settle", "spin"); void svg.getBoundingClientRect(); svg.classList.add("spin"); }); })();
 function render() {
   try { renderPlantSet(); } catch (e) { console.error(e); }
+  try { updateCompass(); } catch (e) { console.error(e); }
   if (aiMode === "manual" && !isSample) {
     const sk = recSkipped, newest = () => txs.reduce((a, t) => t.date > a ? t.date : a, ""), was = monthKey(newest() || "0000-00");
     if (bookRecurring() || recSkipped !== sk) { save(); if (currentMonth === was) currentMonth = monthKey(newest()); }
