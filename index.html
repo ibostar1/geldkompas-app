@@ -5995,6 +5995,14 @@ function worthNow() {
 // no savings filled in, but a recent statement balance: the planning starts from that balance instead of from zero
 function stmtCash() {
   if (assets.some(a => a.type === "spaar")) return null;
+  // the example has no statement balance: it gets a made-up one, high enough that looking back never dips below zero
+  if (isSample && !Object.keys(balances).length) {
+    const ms = tmAllMonths().filter(m => m < ymNow()); let run = 0, need = 0;
+    for (let i = ms.length - 1; i >= 0; i--) { run += stats(txs.filter(t => monthKey(t.date) === ms[i])).net; need = Math.max(need, run); }
+    const last = ms[ms.length - 1]; if (!last) return null;
+    const [y, mo] = last.split("-").map(Number);
+    return { v: Math.round((1500 + need) / 100) * 100, date: `${last}-${pad2(new Date(y, mo, 0).getDate())}`, sample: true };
+  }
   const bk = Object.keys(balances).sort().pop();
   return bk && dGap(bk, ymNow() + "-01") <= 75 ? { v: balances[bk], date: bk } : null;
 }
@@ -6837,7 +6845,7 @@ function renderPlanning() {
   // ---- KPIs ----
   const d = end[11].vermogen - now.vermogen;
   $("yp-kpis").replaceChildren(
-    el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Vermogen nu" }), assets.length || sc ? el("b", { textContent: money(now.vermogen), title: sc && !assets.length ? `Saldo van je afschrift op ${fmtDate(sc.date)}` : "" }) : (() => { const b = el("button", { type: "button", className: "yp-fill", textContent: "Invullen ›", "aria-label": "Vul je vermogen in" }); b.onclick = openWorth; return b; })()),
+    el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Vermogen nu" }), assets.length || sc ? el("b", { textContent: money(now.vermogen), title: sc && !assets.length ? (sc.sample ? "Voorbeeldsaldo" : `Saldo van je afschrift op ${fmtDate(sc.date)}`) : "" }) : (() => { const b = el("button", { type: "button", className: "yp-fill", textContent: "Invullen ›", "aria-label": "Vul je vermogen in" }); b.onclick = openWorth; return b; })()),
     el("span", { className: "yp-arrow", "aria-hidden": "true", textContent: "→" }),
     el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Over 12 maanden" }), el("b", { textContent: money(end[11].vermogen) }), el("small", { className: d >= 0 ? "in" : "out", textContent: signed(d) })));
   try { renderPlanBack(); } catch (e) { console.error(e); }
@@ -7287,7 +7295,7 @@ function ypPastRows(future) {
 $("yp-back-tg").onclick = () => { ypBack = !ypBack; ypScrollX = null; tblPast = null; try { localStorage.setItem(STORE + "-ypback", ypBack ? "1" : "0"); } catch (e) {} animNext(); renderPlanning(); };
 function renderYearChart(future) {
   const box = $("yp-chart"); box.replaceChildren();
-  const canBack = assets.length > 0 || Object.keys(balances).length > 0;
+  const canBack = assets.length > 0 || Object.keys(balances).length > 0 || !!stmtCash();
   const tg = $("yp-back-tg"), pastRows = ypBack && canBack ? ypPastRows(future) : [], off = pastRows.length, rows = [...pastRows, ...future];
   if (tg) { tg.hidden = !tmAllMonths().some(m => future[0] && m < future[0].m); tg.textContent = off ? "Alleen vooruit" : "‹ Ook terugkijken"; tg.setAttribute("aria-pressed", String(!!off));
     // without your net worth the chart starts at zero, and the months before would only read as "less than now"
