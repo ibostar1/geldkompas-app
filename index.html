@@ -1828,6 +1828,30 @@ body:has(#view-overzicht[hidden]):has(#test-banner:not([hidden])) .demo-pill, bo
 #tbody tr:hover td.act button, #tbody tr:focus-within td.act button, #tbody tr.open td.act button { opacity: 1 }
 @media (hover: none) { #tbody tr:not(.open) td.act button { pointer-events: none } }
 #tbody tr.open { background: var(--surface-2) }
+/* phone: every transaction is a small card (name and amount on top, date and category below, the buttons after a tap) instead of a table you have to scroll sideways */
+@media (max-width: 640px) {
+  #view-transacties .card-head > .row:last-child { width: 100%; gap: 8px }
+  #view-transacties #q { min-width: 0 !important; flex: 1 1 100%; width: 100% }
+  #view-transacties #f-cat, #view-transacties #f-acc { flex: 1 1 140px; min-width: 0 }
+  #view-transacties .tbl-wrap { max-height: none; overflow: visible; border: 0; border-radius: 0 }
+  #view-transacties table, #view-transacties tbody { display: block; width: 100% }
+  #view-transacties thead { display: none }
+  #tbody tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "desc desc amt" "date cat cat" "act act act"; column-gap: 10px; row-gap: 2px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--line) }
+  #tbody tr:last-child { border-bottom: 0 }
+  #tbody td { display: block; padding: 0; border: 0 }
+  #tbody td.desc { grid-area: desc; min-width: 0; max-width: none; font-weight: 600; line-height: 1.3 }
+  #tbody td.amt { grid-area: amt; align-self: start; white-space: nowrap; font-weight: 600 }
+  #tbody td.date { grid-area: date; font-size: .82rem }
+  #tbody td:nth-child(3) { grid-area: cat; min-width: 0 }
+  #tbody td:nth-child(3) .chip { max-width: 100%; margin-left: -2px }
+  #tbody td:nth-child(3) .chip select { max-width: 100%; font-size: .82rem; padding: 2px 4px }
+  #tbody td.act { grid-area: act; display: none; width: auto; padding: 6px 0 0; text-align: right }
+  #tbody tr.open td.act { display: flex; justify-content: flex-end; gap: 6px }
+  #tbody tr.open td.act button { opacity: 1; pointer-events: auto; min-height: 36px; font-size: .85rem; padding: 4px 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px }
+  #tbody tr.open td.act button[title]::after { content: " " attr(title) }
+  #tbody tr.open { border-radius: 10px }
+  #tbody td[colspan] { grid-column: 1 / -1 }
+}
 /* long cards in Terugblik and Planning fold to their title and one line */
 .fold-x { margin-left: auto; flex: none; width: 34px; height: 34px; padding: 0 !important; display: grid; place-items: center; border-radius: 50% !important; color: var(--muted); font-size: 1.1rem; transition: transform .2s }
 section.card.shut .fold-x { transform: rotate(-90deg) }
