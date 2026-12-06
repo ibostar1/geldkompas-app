@@ -1950,6 +1950,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <a href="#planning" data-view="planning"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5l3.5-4 3 2.5L14 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4H14v3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Planning</a>
         <a href="#inkomsten" data-view="inkomsten"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V5M4.5 8.5 8 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 2.5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Inkomsten</a>
         <a href="#transacties" data-view="transacties"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Transacties<span class="badge" id="tx-badge" hidden></span></a>
+        <a href="#budget" data-view="budget"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r=".9" fill="currentColor"/></svg>Budget</a>
         <a href="#assistent" data-view="assistent"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v7H7l-3 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Assistent</a>
         <a href="#gegevens" data-view="gegevens"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Gegevens</a>
         <a href="#instellingen" data-view="instellingen"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Instellingen</a>
@@ -2058,15 +2059,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
           <label>Tot en met <input type="date" id="cat-to"></label>
         </div>
         <div class="donutwrap"><div class="donut" id="donut"></div><div class="cats" id="cats"></div></div>
-        <div class="cat-bud" id="cat-bud" hidden>
-          <div class="cat-bud-head"><p class="small muted" id="bud-sub" style="margin:0"></p><div class="row"><button class="primary small" id="bud-auto">Automatisch instellen</button><button class="quiet small" id="bud-clear">Wissen</button></div></div>
-      <div class="bud-sum" id="bud-sum"></div>
-      <div class="bud-alert" id="bud-alert" role="status" hidden></div>
-      <div class="bud-tips" id="bud-tips" hidden></div>
-      <label class="bud-follow"><input type="checkbox" id="bud-follow"> <span>Houd mijn budget automatisch bij<small class="xtip">Na elke nieuwe maand rekent Geldkompas je budget opnieuw uit op basis van je laatste drie maanden. Pas je zelf een bedrag aan, dan stopt dit.</small></span></label>
-      <div class="budget" id="budget"></div>
-      <p class="small muted ai-note" id="bud-note"></p>
-        </div>
       </section>
       <section class="card span-5 flow-card" aria-labelledby="flow-h">
         <div class="card-head"><div><h2 id="flow-h">Verloop van je saldo</h2><p class="small muted xtip" id="flow-sub"></p></div></div>
@@ -2086,6 +2078,22 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
   </main>
 
   <!-- ================= TRANSACTIES ================= -->
+  <!-- ================= BUDGET (an optional tab, off until you switch it on at Instellingen › Tabbladen) ================= -->
+  <main class="view" id="view-budget" data-view="budget" hidden>
+    <section class="card" id="bud-card" aria-labelledby="bud-h">
+      <div class="card-head"><div><h2 id="bud-h">Budget</h2></div></div>
+        <div class="cat-bud" id="cat-bud">
+          <div class="cat-bud-head"><p class="small muted" id="bud-sub" style="margin:0"></p><div class="row"><button class="primary small" id="bud-auto">Automatisch instellen</button><button class="quiet small" id="bud-clear">Wissen</button></div></div>
+      <div class="bud-sum" id="bud-sum"></div>
+      <div class="bud-alert" id="bud-alert" role="status" hidden></div>
+      <div class="bud-tips" id="bud-tips" hidden></div>
+      <label class="bud-follow"><input type="checkbox" id="bud-follow"> <span>Houd mijn budget automatisch bij<small class="xtip">Na elke nieuwe maand rekent Geldkompas je budget opnieuw uit op basis van je laatste drie maanden. Pas je zelf een bedrag aan, dan stopt dit.</small></span></label>
+      <div class="budget" id="budget"></div>
+      <p class="small muted ai-note" id="bud-note"></p>
+        </div>
+    </section>
+  </main>
+
   <main class="view" id="view-transacties" data-view="transacties" hidden>
     <section class="card" aria-labelledby="tx-h">
       <div class="card-head">
@@ -2487,7 +2495,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="set-toggles">
             <label class="more-item more-toggle">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8V2.5A5.5 5.5 0 0 1 13.5 8z" fill="currentColor"/></svg>
-              <span>Budget gebruiken<small>Tabblad Budget en budgetten in je overzicht</small></span>
+              <span>Budget gebruiken<small>Tabblad Budget met je budget per categorie</small></span>
               <input type="checkbox" id="budget-on" class="switch" aria-label="Budget gebruiken">
             </label>
             <label class="more-item more-toggle" hidden>
@@ -4659,8 +4667,7 @@ function showView() {
   // Terugblik is part of Planning now: an old link to #terugblik opens it there
   if (location.hash === "#terugblik") { try { history.replaceState(null, "", "#planning"); } catch (e) {} }
   let v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : location.hash === "#terugblik" ? "planning" : "overzicht";
-  // the budget lives in Uitgaven per categorie now: an old link to #budget opens it there
-  if (v === "budget") { v = "overzicht"; try { history.replaceState(null, "", "#overzicht"); } catch (e) {} if (budgetOn) { setCatMode("bud"); setTimeout(() => { const c = $("cat-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 120); } }
+  if (v === "budget" && !budgetOn) v = firstTab();
   if (tabHidden(v)) v = firstTab();
   document.querySelectorAll("main.view").forEach(m => m.hidden = m.dataset.view !== v);
   if (v === "instellingen") { try { applySetSec(); } catch (e) { /* still starting up */ } }
@@ -5667,11 +5674,11 @@ function budSet(c, v, msg) {
 var catMode = (() => { try { return localStorage.getItem(STORE + "-catmode") === "bud" ? "bud" : "tiles"; } catch (e) { return "tiles"; } })();
 function setCatMode(m) { catMode = m; try { localStorage.setItem(STORE + "-catmode", m); } catch (e) {} applyCatMode(); }
 function applyCatMode() {
-  const bud = budgetOn && catMode === "bud", card = $("cat-card"); if (!card) return;
-  $("cat-mode").hidden = !budgetOn;
+  const bud = false, card = $("cat-card"); if (!card) return; // the budget has its own tab again
+  $("cat-mode").hidden = true;
   $("cat-mode").querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String((b.dataset.m === "bud") === bud)));
   card.classList.toggle("bud-mode", bud);
-  card.querySelector(".donutwrap").hidden = bud; $("cat-bud").hidden = !bud; $("cat-range").hidden = bud;
+  card.querySelector(".donutwrap").hidden = bud; $("cat-range").hidden = bud;
   $("cat-sub").hidden = bud; // the budget says which month (and which day) itself
   if (bud) $("cat-custom").hidden = true; else $("cat-custom").hidden = $("cat-range").value !== "custom";
   const d = $("cat-det"); if (d && bud) d.hidden = true;
@@ -9417,7 +9424,7 @@ async function importPayslips(list) {
   $("ps-note").textContent = [saved.length ? `${saved.length} ${saved.length === 1 ? "loonstrook" : "loonstroken"} bewaard (${saved.map(p => psLabel(p) || MONTHS[+p.month.slice(5) - 1].slice(0, 3) + " '" + p.month.slice(2, 4)).join(", ")}). Klik op een regel om de bedragen te controleren.` : "",
     psQueue.length ? `${psQueue.length} nog aan te vullen.` : "", failed.length ? `Niet te lezen: ${failed.join(", ")}.` : ""].filter(Boolean).join(" ");
   // payslips live on Inkomsten: switch that tab on again if you had it off
-  if (tabPrefs.hidden.includes("inkomsten")) { tabPrefs = { order: tabPrefs.order, hidden: tabPrefs.hidden.filter(x => x !== "inkomsten") }; saveTabs(); showToast("Het tabblad Inkomsten staat weer aan, want daar staan je loonstroken."); }
+  if (tabPrefs.hidden.includes("inkomsten")) { tabPrefs = { order: tabPrefs.order, hidden: tabPrefs.hidden.filter(x => x !== "inkomsten"), bt: 1 }; saveTabs(); showToast("Het tabblad Inkomsten staat weer aan, want daar staan je loonstroken."); }
   go("inkomsten"); $("ps-card").open = true; setTimeout(() => $("ps-card").scrollIntoView({ behavior: "smooth", block: "start" }), 150);
   if ($("ps-form").hidden && psQueue.length) psNext();
 }
@@ -9504,7 +9511,7 @@ function psMonths() {
   return Object.values(by).sort((a, b) => a.month.localeCompare(b.month));
 }
 function applyBudgetOn() {
-  document.body.classList.toggle("no-budget", !budgetOn); try { applyCatMode(); } catch (e) { /* still starting up */ }
+  document.body.classList.toggle("no-budget", !budgetOn || (typeof tabPrefs !== "undefined" && tabHidden("budget"))); try { applyCatMode(); } catch (e) { /* still starting up */ }
   $("budget-on").checked = budgetOn;
   // the assistant's example question about a budget only makes sense with budgets on
   document.querySelectorAll(".chip-q").forEach(b => { if (/budget/i.test(b.textContent)) b.hidden = !budgetOn; });
@@ -9961,8 +9968,12 @@ function renderBotNav() {
 // ================= tabs: your own order, and tabs you hide =================
 var TAB_KEY = STORE + "-tabs";
 // optional tabs: off until you switch them on at Instellingen (Inkomsten is mostly the same as Overzicht and Planning)
-var TAB_OFF = ["inkomsten"];
-const normTabs = t => t && typeof t === "object" ? { order: Array.isArray(t.order) ? t.order.filter(x => typeof x === "string") : [], hidden: Array.isArray(t.hidden) ? t.hidden.filter(x => typeof x === "string") : [] } : { order: [], hidden: TAB_OFF.slice() };
+var TAB_OFF = ["inkomsten", "budget"];
+// bt: Budget became an optional tab that starts hidden; a layout saved before that gets it hidden once, after that your choice stands
+const normTabs = t => { if (!t || typeof t !== "object") return { order: [], hidden: TAB_OFF.slice(), bt: 1 };
+  const hidden = Array.isArray(t.hidden) ? t.hidden.filter(x => typeof x === "string") : [];
+  if (!t.bt && !hidden.includes("budget")) hidden.push("budget");
+  return { order: Array.isArray(t.order) ? t.order.filter(x => typeof x === "string") : [], hidden, bt: 1 }; };
 // the layout is kept on this device and, once you have your own data, in your Claude account too (so every device gets it)
 var tabPrefs = extra.tabs ? normTabs(extra.tabs) : (() => { try { return normTabs(JSON.parse(localStorage.getItem(TAB_KEY) || "null")); } catch (e) { return normTabs(null); } })();
 function adoptTabs(t) {
@@ -9981,6 +9992,7 @@ function applyTabs() {
   const nav = document.querySelector(".tabs"); if (!nav) return;
   const by = {}; tabAnchors().forEach(a => by[a.dataset.view] = a);
   tabOrder().forEach(v => { nav.append(by[v]); by[v].hidden = tabHidden(v) || MENU_TABS.includes(v); });
+  document.body.classList.toggle("no-budget", !budgetOn || tabHidden("budget"));
   try { renderBotNav(); } catch (e) { /* still starting up */ }
   try { applyFoldable(); renderSetNav(); } catch (e) { /* still starting up */ }
   try { applyFolds(); } catch (e) { /* still starting up */ }
@@ -10003,11 +10015,11 @@ function renderTabsMenu() {
     if (v === "budget") sw.checked = budgetOn && !tabPrefs.hidden.includes("budget");
     sw.onchange = () => { if (v === "budget") { if (sw.checked && tabPrefs.hidden.includes("budget")) { tabPrefs.hidden = tabPrefs.hidden.filter(x => x !== "budget"); try { localStorage.setItem(TAB_KEY, JSON.stringify(tabPrefs)); } catch (e) {} if (!isSample) { if (tabPrefs.order.length || tabPrefs.hidden.length) extra.tabs = normTabs(tabPrefs); else delete extra.tabs; } } const c = $("budget-on"); c.checked = sw.checked; c.onchange({ target: c }); return; }
       tabPrefs.hidden = sw.checked ? tabPrefs.hidden.filter(x => x !== v) : [...new Set([...tabPrefs.hidden, v])]; saveTabs(); };
-    const extraNote = v === "budget" ? el("small", { className: "muted tm-sub", textContent: budgetOn ? "Ook je budgetten in het overzicht" : "Uit: je budgetten blijven bewaard" }) : null;
+    const extraNote = v === "budget" ? el("small", { className: "muted tm-sub", textContent: budgetOn ? "Je budget per categorie" : "Uit: je budgetten blijven bewaard" }) : null;
     return el("div", { className: "tm-row" + (tabHidden(v) || (v === "budget" && !budgetOn) ? " off" : "") }, mv, el("span", { className: "tm-name" }, icon, name(v), extraNote), sw);
   });
   const reset = el("button", { type: "button", className: "quiet small", textContent: "Standaard herstellen" });
-  reset.onclick = () => { tabPrefs = { order: [], hidden: TAB_OFF.slice() }; saveTabs(); };
+  reset.onclick = () => { tabPrefs = { order: [], hidden: TAB_OFF.slice(), bt: 1 }; saveTabs(); };
   m.replaceChildren(...rows, el("div", { className: "tm-foot" }, reset));
 }
 applyTabs(); renderTabsMenu();
