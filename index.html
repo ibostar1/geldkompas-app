@@ -1739,6 +1739,10 @@ details.yp-more.yt-in-card > summary { display: none }
 .big-c-b { position: absolute; top: -8px; right: 8px; font-style: normal; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--in); color: #fff }
 .big-fh { font-size: 0.72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--line) }
 .big-fh:first-child { border-top: 0; padding-top: 0 }
+.tsl-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.tsl-chips > span { width: 100%; font-weight: 600; color: var(--fg); font-size: 0.8rem }
+.tsl-chip { border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 14px; background: var(--surface); font-size: 0.88rem }
+.tsl-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600 }
 .big-out { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); min-width: 0 }
 .big-out > * { min-width: 0 }
 .big-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px }
@@ -6315,49 +6319,49 @@ function checkup() {
   // 1. buffer: money on savings accounts against a month of spending
   const spaar = assets.filter(a => a.type === "spaar").reduce((a, x) => a + (+x.value || 0), 0);
   const need = Math.round(exp * 3 / 100) * 100;
-  if (!assets.some(a => a.type === "spaar")) item("buf", "🛟", "Buffer", "none", "onbekend", "Vul in wat er op je rekeningen staat; dan zie je hoeveel maanden je vooruit kunt.", ["Spaargeld invullen", openWorth]);
+  if (!assets.some(a => a.type === "spaar")) item("buf", "🛟", "Buffer", "none", "onbekend", "Vul je spaargeld in om te zien hoe lang je vooruit kunt.", ["Spaargeld invullen", openWorth]);
   else { const mo = exp > 0 ? spaar / exp : 9; const has = goals.some(g => /buffer/i.test(g.name));
     item("buf", "🛟", "Buffer", mo >= 3 ? "ok" : mo >= 1 ? "mid" : "bad", `${String(Math.floor(mo * 10) / 10).replace(".", ",")} ${Math.floor(mo * 10) === 10 ? "maand" : "maanden"}`,
-      (mo >= 3 ? `Je kunt ${Math.floor(mo)} maanden je gewone uitgaven betalen zonder inkomen. Mooi zo.` : `Een buffer van ongeveer 3 maanden uitgaven (${eur0.format(need)}) vangt een kapotte wasmachine of een gat in je inkomen op.` + (has ? " Je bufferdoel staat in Planning." : ""))
-        + (fixed > 0 && spaar > 0 && fixed < exp * 0.9 ? ` Valt je inkomen weg en betaal je alleen je vaste lasten (${eur0.format(fixed)} per maand), dan red je het ${String(Math.floor(spaar / fixed * 10) / 10).replace(".", ",")} maanden.` : ""),
+      (mo >= 3 ? `Zonder inkomen red je het ${Math.floor(mo)} maanden. Mooi zo.` : `Streef naar 3 maanden uitgaven (${eur0.format(need)}).` + (has ? " Je bufferdoel staat in Planning." : ""))
+        + (fixed > 0 && spaar > 0 && fixed < exp * 0.9 ? ` Met alleen je vaste lasten: ${String(Math.floor(spaar / fixed * 10) / 10).replace(".", ",")} maanden.` : ""),
       mo >= 3 || has ? null : ["Maak een bufferdoel", () => { goals.push({ id: Date.now().toString(36), name: "🛟 Buffer", amount: Math.max(100, need - Math.round(spaar / 100) * 100), month: addMonths(ymNow(), 12), saved: 0, created: new Date().toISOString() }); if (!isSample) save(); render(); go("planning"); setTimeout(() => { const h = $("goal-h"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); showToast("Bufferdoel gemaakt voor over een jaar. Pas het bedrag of de datum gerust aan."); }]); }
   // 2. what you keep of your income
   const keep = pct(inc - exp, inc);
   item("keep", "🐷", "Wat je overhoudt", keep >= 10 ? "ok" : keep >= 0 ? "mid" : "bad", inc > 0 ? `${keep}% van je inkomen` : "geen inkomen",
-    keep >= 10 ? `Gemiddeld ${eur0.format(inc - exp)} per maand. Zet een deel daarvan vast opzij, dan gebeurt het vanzelf.` : keep >= 0 ? "Probeer naar 10% te gaan: kijk bij je grootste categorieën waar wat af kan." : `Je gaf gemiddeld ${eur0.format(exp - inc)} per maand meer uit dan er binnenkwam.`,
+    keep >= 10 ? `Gemiddeld ${eur0.format(inc - exp)} per maand. Zet een deel automatisch opzij.` : keep >= 0 ? "Probeer 10%: kijk waar je grootste uitgaven omlaag kunnen." : `Gemiddeld ${eur0.format(exp - inc)} per maand meer uit dan erin.`,
     ["Naar je planning", () => go("planning")]);
   // 3. fixed costs
   if (fixed > 0 && inc > 0) { const f = pct(fixed, inc);
     item("fixed", "📌", "Vaste lasten", f <= 50 ? "ok" : f <= 65 ? "mid" : "bad", `${f}% van je inkomen`,
-      f <= 50 ? `${eur0.format(fixed)} per maand ligt vast; je houdt ruimte voor de rest.` : `Met ${eur0.format(fixed)} per maand ligt veel vast. Kijk of een verzekering, energiecontract of abonnement goedkoper kan.`,
+      f <= 50 ? `${eur0.format(fixed)} per maand ligt vast; genoeg ruimte over.` : `${eur0.format(fixed)} per maand ligt vast. Kan een verzekering of contract goedkoper?`,
       ["Bekijk vaste lasten", () => { go("planning"); openSubs(); }]); }
   // 4. housing
   const wonen = cat("Wonen");
   if (wonen > 0 && inc > 0) { const w = pct(wonen, inc);
     item("home", "🏠", "Wonen", w <= 33 ? "ok" : w <= 40 ? "mid" : "bad", `${w}% van je inkomen`,
-      w <= 33 ? "Huur of hypotheek past goed bij je inkomen." : "Wonen kost een groot deel van je inkomen. Kijk of je recht hebt op huurtoeslag, of dat je hypotheek goedkoper kan.",
+      w <= 33 ? "Past goed bij je inkomen." : "Een groot deel van je inkomen. Check huurtoeslag of je hypotheek.",
       w > 33 ? ["Bekijk Wonen", openCat("Wonen")] : null); }
   // 5. debts (a mortgage is no consumer debt)
   const debts = assets.filter(a => a.type === "schuld" && (+a.value || 0) > 0), consumer = debts.filter(a => !/hypotheek|mortgage/i.test(a.name || ""));
-  if (!consumer.length) item("debt", "💳", "Schulden", "ok", debts.length ? "alleen hypotheek" : "geen", debts.length ? "Naast je hypotheek heb je geen schulden ingevuld." : "Geen schulden ingevuld. Heb je wel een lening of creditcard? Vul die in, dan rekent Geldkompas mee.", debts.length ? null : ["Schuld invullen", () => { openWorth(); setTimeout(() => { const t = $("a-type"); if (t) { t.value = "schuld"; t.dispatchEvent(new Event("change")); } }, 200); }]);
+  if (!consumer.length) item("debt", "💳", "Schulden", "ok", debts.length ? "alleen hypotheek" : "geen", debts.length ? "Naast je hypotheek geen schulden." : "Geen schulden ingevuld. Wel een lening of creditcard? Vul die in.", debts.length ? null : ["Schuld invullen", () => { openWorth(); setTimeout(() => { const t = $("a-type"); if (t) { t.value = "schuld"; t.dispatchEvent(new Event("change")); } }, 200); }]);
   else { const mo = consumer.reduce((a, d) => a + (+d.monthly || 0), 0), tot = consumer.reduce((a, d) => a + (+d.value || 0), 0), dear = consumer.some(d => (+d.rate || 0) >= 8), r = pct(mo, inc);
-    item("debt", "💳", "Schulden", r > 15 || (dear && r > 5) ? "bad" : "mid", `${eur0.format(tot)}`, (dear ? "Je hebt een dure schuld (8% rente of meer): die eerst aflossen levert het meeste op. " : "") + `Je lost ${eur0.format(mo)} per maand af (${r}% van je inkomen).`,
+    item("debt", "💳", "Schulden", r > 15 || (dear && r > 5) ? "bad" : "mid", `${eur0.format(tot)}`, (dear ? "Los de dure schuld (8%+ rente) eerst af. " : "") + `Je lost ${eur0.format(mo)} per maand af (${r}% van je inkomen).`,
       [plans.some(p => p.debt) ? "Bekijk je aflosplan" : "Maak een aflosplan", openDebts]); }
   // 6. subscriptions
   let subs = 0; try { subs = subscriptions().filter(x => !x.stopped && x.cat === "Abonnementen").reduce((a, x) => a + x.monthly, 0); } catch (e) {}
   if (subs > 0 && inc > 0) { const sp = pct(subs, inc);
     item("subs", "🔁", "Abonnementen", sp <= 3 ? "ok" : sp <= 6 ? "mid" : "bad", `${eur0.format(subs * 12)} per jaar`,
-      sp <= 3 ? "Je abonnementen blijven binnen de perken." : "Abonnementen tellen op. Zeg op wat je een maand niet gebruikte.", ["Bekijk abonnementen", () => { go("planning"); openSubs(); }]); }
+      sp <= 3 ? "Binnen de perken." : "Zeg op wat je een maand niet gebruikte.", ["Bekijk abonnementen", () => { go("planning"); openSubs(); }]); }
   // 7. eating out and delivery: the easiest leak to close
   const eat = cat("Uit eten & bezorging");
   if (eat > 0 && inc > 0) { const e = pct(eat, inc);
     item("eat", "🍕", "Uit eten en bezorging", e <= 5 ? "ok" : e <= 10 ? "mid" : "bad", `${eur0.format(eat)} per maand`,
-      e <= 5 ? "Netjes binnen een gewone marge." : `Dat is ${eur0.format(eat * 12)} per jaar. De helft minder scheelt ${eur0.format(eat * 6)}.`, e > 5 ? ["Bekijk de uitgaven", openCat("Uit eten & bezorging")] : null); }
+      e <= 5 ? "Netjes binnen de marge." : `${eur0.format(eat * 12)} per jaar; de helft minder scheelt ${eur0.format(eat * 6)}.`, e > 5 ? ["Bekijk de uitgaven", openCat("Uit eten & bezorging")] : null); }
   // 8. the trend over the last six full months
   const last6 = full.slice(-6);
   if (last6.length >= 3) { const plus = last6.filter(m => { const s = stats(txs.filter(t => monthKey(t.date) === m)); return s.inc - s.exp >= 0; }).length, minus = last6.length - plus;
     item("trend", "📈", "Afgelopen maanden", minus <= 1 ? "ok" : minus <= Math.floor(last6.length / 2) ? "mid" : "bad", `${plus} van ${last6.length} maanden plus`,
-      minus <= 1 ? "Je houdt vrijwel elke maand geld over." : "In meerdere maanden ging er meer uit dan er binnenkwam. Bij Planning › Maand voor maand kijk je per maand terug wat er anders was.", ["Kijk terug", () => openReview(lastMonthKey())]); }
+      minus <= 1 ? "Je houdt vrijwel elke maand geld over." : "Vaak meer uit dan erin. Kijk per maand terug wat er anders was.", ["Kijk terug", () => openReview(lastMonthKey())]); }
   // 9. toeslagen: what comes in, and whether your income moved away from what they were based on (that is when you pay back later)
   const ny = nlYear();
   const tsl = txs.filter(t => t.amount > 0 && t.cat === "Toeslagen & uitkeringen" && /toeslag|belastingdienst|kindgebonden/i.test(t.orig || t.desc));
@@ -6370,15 +6374,15 @@ function checkup() {
   const pctTxt = r => `${r > 0 ? "+" : "−"}${Math.round(Math.abs(r) * 100)}%`;
   if (tslMo >= 5) {
     if (rise >= 0.08) item("tsl", "🧾", "Toeslagen", rise >= 0.15 ? "bad" : "mid", `salaris ${pctTxt(rise)}`,
-      `Je krijgt gemiddeld ${eur0.format(tslMo)} per maand aan toeslagen, en je salaris ligt ${Math.round(rise * 100)}% hoger dan eerder. Toeslagen rekenen met je jaarinkomen: geef je nieuwe inkomen door via Mijn toeslagen, anders moet je later misschien terugbetalen. Zet tot je de nieuwe beschikking hebt een deel apart, bijvoorbeeld drie maanden toeslag (${eur0.format(tslMo * 3)}).`,
+      `Je verdient meer, dus je toeslag (${eur0.format(tslMo)} per maand) kan omlaag. Geef je inkomen door bij Mijn toeslagen en zet ${eur0.format(tslMo * 3)} apart tegen terugbetalen.`,
       ["Zet het apart", () => addGoal("🧾 Toeslag apart", tslMo * 3, addMonths(ymNow(), 6))]);
     else if (rise <= -0.08) item("tsl", "🧾", "Toeslagen", "mid", `salaris ${pctTxt(rise)}`,
-      `Je salaris ligt ${Math.round(-rise * 100)}% lager dan eerder. Dan heb je misschien recht op meer toeslag: geef je nieuwe inkomen door via Mijn toeslagen, dan krijg je het meteen per maand.`, ["Proefberekening", openProef]);
+      "Je verdient minder, dus misschien krijg je meer toeslag. Geef je inkomen door bij Mijn toeslagen.", ["Proefberekening", openProef]);
     else item("tsl", "🧾", "Toeslagen", "ok", `${eur0.format(tslMo)} per maand`,
-      "Je inkomen is stabiel, dus de kans op terugbetalen is klein. Geef veranderingen op tijd door: ander salaris, samenwonen, verhuizen of een kind erbij.", null);
+      "Je inkomen is stabiel. Geef veranderingen (salaris, samenwonen, verhuizen) op tijd door.", null);
   } else if (!tsl.length && inc > 0 && inc < 2500 && salFull.length >= 2) {
     item("tsl", "🧾", "Toeslagen", "mid", "mogelijk recht",
-      `Je ontvangt geen toeslagen. Met een bruto jaarinkomen tot ${eur0.format(ny.zorgInk[0])} (alleen) of ${eur0.format(ny.zorgInk[1])} (met partner) kun je recht hebben op zorgtoeslag (grenzen ${ny.y}); huurtoeslag hangt af van je huur en inkomen. Een proefberekening duurt een paar minuten.`, ["Proefberekening", openProef]);
+      `Bruto tot ${eur0.format(ny.zorgInk[0])} per jaar (samen ${eur0.format(ny.zorgInk[1])}) kun je zorgtoeslag krijgen (${ny.y}). Ook huurtoeslag? Check het in een paar minuten.`, ["Proefberekening", openProef]);
   }
   // 10. eigen risico: what you paid this year to your health insurer (beyond the premium), the pharmacy or a hospital
   try {
@@ -6394,8 +6398,8 @@ function checkup() {
     if (insured || care.length) {
       const paid = -care.reduce((a, t) => a + t.amount, 0), er = ny.eigenRisico, late = +ymNow().slice(5) >= 10, nxt = +yr + 1;
       item("er", "🩺", "Eigen risico", "ok", paid >= er ? "waarschijnlijk op" : `± ${eur0.format(paid)} van ${eur0.format(er)}`,
-        (paid >= er ? `Je betaalde dit jaar ongeveer ${eur0.format(paid)} aan zorgkosten: je eigen risico is waarschijnlijk op, dus zorg uit het basispakket kost je tot 1 januari niets meer.` : `Je betaalde dit jaar ongeveer ${eur0.format(paid)} aan je zorgverzekeraar (naast je premie), de apotheek of het ziekenhuis. Het verplichte eigen risico is ${eur0.format(er)}${ny.y !== +yr ? " (bedrag " + ny.y + ")" : ""}; de huisarts en kinderen tot 18 vallen er niet onder.`)
-        + (late ? ` Tot eind december kun je je verzekering voor ${nxt} aanpassen: verwacht je weinig zorg, dan scheelt een hoger vrijwillig eigen risico premie; verwacht je zorg, kies dan het laagste.` : ""), null);
+        (paid >= er ? "Waarschijnlijk op: basiszorg kost je dit jaar niets meer." : "Geschat uit je verzekeraar, apotheek en ziekenhuis.")
+        + (late ? ` Weinig zorg verwacht in ${nxt}? Een hoger eigen risico scheelt premie.` : ""), null);
     }
   } catch (e) {}
   // 11. fixed costs that became more expensive lately (energy, phone, insurance): worth comparing or cancelling
@@ -6403,7 +6407,7 @@ function checkup() {
     const since = addMonths(ymNow(), -3), ups = subscriptions().filter(x => !x.stopped && x.change > 0 && x.changedIn >= since);
     if (ups.length) { const yrUp = ups.reduce((a, x) => a + x.change * 12 / x.per, 0);
       item("up", "📈", "Duurder geworden", yrUp >= 100 ? "bad" : "mid", `+${eur0.format(yrUp)} per jaar`,
-        ups.slice().sort((a, b) => b.change / b.per - a.change / a.per).slice(0, 3).map(x => `${x.name} ${money(x.prev)} → ${money(x.cur)}`).join(", ") + (ups.length > 3 ? ` en ${ups.length - 3} meer` : "") + ". Vergelijk of je ergens goedkoper uit bent, of zeg op wat het niet meer waard is.",
+        ups.slice().sort((a, b) => b.change / b.per - a.change / a.per).slice(0, 3).map(x => `${x.name} ${money(x.prev)} → ${money(x.cur)}`).join(", ") + (ups.length > 3 ? ` en ${ups.length - 3} meer` : "") + ". Vergelijk of zeg op.",
         ["Bekijk vaste lasten", () => { go("planning"); openSubs(); }]); }
   } catch (e) {}
   // 12. big bills in the next four months (yearly or per quarter): they are spread over the year in your planning, but come at once
@@ -6417,7 +6421,7 @@ function checkup() {
       const perMo = tot / months, keepMo = inc - exp, mon = m => MONTHS[+m.slice(5) - 1];
       item("peak", "📅", "Grote posten op komst", keepMo >= perMo ? "ok" : "mid", `${eur0.format(tot)} t/m ${mon(last)}`,
         peaks.slice(0, 3).map(x => `${x.name} ${eur0.format(x.amt)} in ${mon(x.m)}`).join(", ") + (peaks.length > 3 ? ` en ${peaks.length - 3} meer` : "") + ". "
-        + (keepMo >= perMo ? "Wat je gewoonlijk overhoudt dekt dat; laat het dan wel even op je rekening staan." : `Zet er tot dan ongeveer ${eur0.format(perMo)} per maand voor opzij.`),
+        + (keepMo >= perMo ? "Wat je overhoudt dekt dat." : `Zet ${eur0.format(perMo)} per maand opzij.`),
         ["Maak er een potje van", () => addGoal("📅 " + (peaks.length === 1 ? peaks[0].name : "Grote posten"), tot, last)]);
     }
   } catch (e) {}
@@ -6660,7 +6664,7 @@ function applyFolds() {
     box = el("div", { id: "sp-extra-cards", className: "sp-extra-cards" }); more.after(box);
     Object.keys(FOLD_CARDS).forEach(k => { const c = foldCard(k); if (c && !(k === "ai-h2" && altOnIncome())) { c.classList.remove("span-5", "span-6", "span-7"); box.append(c); } });
     bar = el("div", { id: "sp-extras", className: "sp-extras", role: "group", "aria-label": "Meer functies" }); more.append(bar);
-    more.append(el("div", { className: "sp-extras-t big-tiles-t", textContent: "Grote plannen" }), el("div", { id: "big-tiles", className: "big-tiles", role: "group", "aria-label": "Grote plannen" }));
+    more.append(el("div", { className: "sp-extras-t big-tiles-t", textContent: "Grote tools" }), el("div", { id: "big-tiles", className: "big-tiles", role: "group", "aria-label": "Grote tools" }));
   }
   try { renderBigTiles(); } catch (e) { console.error(e); }
   bar.replaceChildren();
@@ -6685,8 +6689,8 @@ function applyFolds() {
   });
 }
 
-// ================= Grote plannen: a house, a car, a big purchase — each in a window of its own =================
-var BIG_TOOLS = { hypo: ["🏠", "Hypotheek", "Wat kost een huis per maand?"], auto: ["🚗", "Auto", "Contant, lenen of private lease"], uit: ["💳", "Grote uitgave", "Verbouwing, keuken of reis"] };
+// ================= Grote tools: a house, a car, a big purchase, your toeslagen — each in a window of its own =================
+var BIG_TOOLS = { hypo: ["🏠", "Hypotheek", "Wat kost een huis per maand?"], auto: ["🚗", "Auto", "Contant, lenen of private lease"], uit: ["💳", "Grote uitgave", "Verbouwing, keuken of reis"], tsl: ["🧾", "Toeslagen", "Waar heb je recht op?"] };
 var bigTool = null;
 function e0(n) { return eur0.format(Math.round(n)); }
 function s0(n) { n = Math.round(n); return (n < 0 ? "−" : "+") + eur0.format(Math.abs(n)); }
@@ -6830,6 +6834,30 @@ function hypoModeSeg() {
   return box;
 }
 var BIG_FORM = {
+  tsl: () => { const g = tslGuess(), st = bigIn("tsl");
+    if (st.ink == null && g.ink) st.ink = g.ink; if (st.huur == null && g.huur) st.huur = g.huur; if (st.verm == null) st.verm = g.verm;
+    if (st.huurt == null) st.huurt = st.huur > 0 ? "ja" : "nee";
+    if (st.kids == null) st.kids = txs.some(t => t.amount > 0 && /kinderbijslag|kindgebonden/i.test(t.orig || t.desc)) ? "ja" : "nee";
+    if (st.opv == null) st.opv = "nee";
+    return [
+    tslChips(),
+    bigSeg("tsl", "wie", [["alleen", "Alleen"], ["samen", "Met partner"]], "alleen", "Woon je samen?"),
+    bigNum("tsl", "ink", "Bruto jaarinkomen", 0, { pre: "€", hint: g.ink ? "Geschat uit je salaris; je jaaropgaaf is preciezer. Met partner: samen." : "Staat op je jaaropgaaf. Met partner: samen." }),
+    bigNum("tsl", "verm", "Spaargeld en beleggingen", 0, { pre: "€", hint: "Op 1 januari" }),
+    ...(st.huurt === "ja" ? [bigHead("🏠 Huur"),
+      bigNum("tsl", "huur", "Kale huur per maand", 0, { pre: "€", hint: "Zonder servicekosten" }),
+      bigNum("tsl", "pers", "Personen in huis", 1, { max: 12 }),
+      bigSel("tsl", "jong", "Ben je jonger dan 21?", [["nee", "Nee"], ["ja", "Ja"]], "nee", "Dan telt huur tot € 498,20")] : []),
+    ...(st.kids === "ja" ? [bigHead("👧 Kinderen"),
+      bigNum("tsl", "k0", "0 tot 12 jaar", 0, { max: 12 }),
+      bigNum("tsl", "k12", "12 tot 16 jaar", 0, { max: 12 }),
+      bigNum("tsl", "k16", "16 of 17 jaar", 0, { max: 12 })] : []),
+    ...(st.opv === "ja" ? [bigHead("🧸 Kinderopvang"),
+      bigNum("tsl", "kot", "Kinderen in de opvang", 1, { max: 12 }),
+      bigNum("tsl", "kuren", "Uren per kind per maand", 0, { suf: "uur", max: 300 }),
+      bigSel("tsl", "ksoort", "Soort opvang", [["dag", "Dagopvang"], ["bso", "Buitenschoolse opvang"], ["gast", "Gastouder"]], "dag"),
+      bigNum("tsl", "kprijs", "Uurprijs van je opvang", TSL.kot.prijs.dag, { pre: "€", max: 30 })] : [])
+  ]; },
   hypo: () => hypoMode() === "max" ? [
     hypoModeSeg(),
     bigNum("hypo", "ink", "Je bruto jaarinkomen", 0, { pre: "€", hint: "Met vakantiegeld en vaste extra's" }),
@@ -6957,7 +6985,66 @@ function hypoPayCalc() {
   out.push(el("div", { className: "big-act" }, go));
   return out;
 }
+// ---- toeslagen: the 2026 rules (Belastingdienst / Rijksoverheid). Update every year; the tool says which year it uses. ----
+var TSL = { y: 2026,
+  zorg: { sp: 2119, drempel: 29736, pAlleen: 0.01912, pSamen: 0.04289, pBoven: 0.1373, min: 24, verm: [146011, 184633] },
+  huur: { basis: [202.52, 200.71], kwal: 498.20, afto: [713.02, 764.14], max: 932.93, maxJong: 498.20, grens: [23425, 31500], af: [0.27, 0.22], verm: [38479, 76958] },
+  kgb: { kind: 2580, k12: 724, k16: 964, alo: 3416, grens: [29736, 39141], af: 0.076 },
+  kot: { prijs: { dag: 11.23, bso: 9.98, gast: 8.49 }, uren: 230, vol: 0.96, volTot: 56412 } };
+// what the app already knows: your income (net → a rough gross), rent, savings, and what comes in as toeslag now
+function tslGuess() {
+  const g = { ink: 0, huur: 0, verm: 0, nu: 0 };
+  try { const m = planModel(), hol = m.holiday ? m.holiday.amt : 0; if (m.salary > 0) g.ink = Math.round((m.salary * 12 + hol) / 0.78 / 500) * 500; } catch (e) {}
+  try { const w = subscriptions().filter(x => !x.stopped && x.cat === "Wonen" && x.per === 1 && x.cur >= 200 && x.cur <= 3000 && !/hypotheek|mortgage/i.test(x.name)).sort((a, b) => b.cur - a.cur)[0]; if (w) g.huur = Math.round(w.cur); } catch (e) {}
+  g.verm = Math.round(assets.filter(a => a.type === "spaar" || a.type === "beleg").reduce((a, x) => a + (+x.value || 0), 0));
+  try { const ms = dataMonths().filter(m => m < ymNow()).slice(-3); if (ms.length) g.nu = txs.filter(t => t.amount > 0 && t.cat === "Toeslagen & uitkeringen" && ms.includes(monthKey(t.date)) && /toeslag|belastingdienst|kindgebonden/i.test(t.orig || t.desc)).reduce((a, t) => a + t.amount, 0) / ms.length; } catch (e) {}
+  return g;
+}
+// what applies to you: only those questions and toeslagen show (everyone gets the zorgtoeslag question: everyone is insured)
+function tslChips() {
+  const st = bigIn("tsl"), box = el("div", { className: "tsl-chips", role: "group", "aria-label": "Wat geldt voor jou?" }, el("span", { className: "small muted", textContent: "Wat geldt voor jou?" }));
+  [["huurt", "🏠 Ik huur"], ["kids", "👧 Kinderen"], ["opv", "🧸 Kinderopvang"]].forEach(([k, l]) => { const on = st[k] === "ja";
+    const b = el("button", { type: "button", className: "tsl-chip" + (on ? " on" : ""), "aria-pressed": String(on), textContent: l });
+    b.onclick = () => { st[k] = on ? "nee" : "ja"; if (k === "opv" && !on) st.kids = "ja"; if (k === "kids" && on) st.opv = "nee";
+      $("big-form").replaceChildren(...BIG_FORM.tsl()); bigCalc(); bigSave(); const nb = $("big-form").querySelectorAll(".tsl-chip")[["huurt", "kids", "opv"].indexOf(k)]; if (nb) nb.focus(); };
+    box.append(b); });
+  return box;
+}
+function tslCalc(s) {
+  const samen = s.wie === "samen", ink = Math.max(0, +s.ink || 0), verm = Math.max(0, +s.verm || 0), r = {};
+  // zorgtoeslag: the standard premium minus what you are deemed to pay yourself
+  { const z = TSL.zorg, norm = (samen ? z.pSamen : z.pAlleen) * z.drempel + z.pBoven * Math.max(0, ink - z.drempel), yr = (samen ? 2 : 1) * z.sp - norm;
+    r.zorg = verm > z.verm[samen ? 1 : 0] ? { v: 0, why: "Je vermogen is boven de grens" } : yr < z.min ? { v: 0, why: "Je inkomen is te hoog" } : { v: yr / 12 }; }
+  // huurtoeslag (2026): a fixed basic rent, the rent in bands at 100%, 65% and 40%, then less for income above the threshold
+  if (s.huurt === "ja" && (+s.huur || 0) > 0) { const h = TSL.huur, een = (+s.pers || 1) <= 1, max = s.jong === "ja" ? h.maxJong : h.max, rent = Math.min(+s.huur, max);
+    const basis = h.basis[een ? 0 : 1], afto = h.afto[(+s.pers || 1) <= 2 ? 0 : 1], band = (lo, hi) => Math.max(0, Math.min(rent, hi) - lo);
+    const part = band(basis, h.kwal) + 0.65 * band(h.kwal, afto) + 0.40 * band(afto, max), red = h.af[een ? 0 : 1] * Math.max(0, ink - h.grens[een ? 0 : 1]) / 12;
+    r.huur = verm > h.verm[samen ? 1 : 0] ? { v: 0, why: "Je vermogen is boven de grens" } : part - red < 1 ? { v: 0, why: rent <= basis ? "Je huur is te laag" : "Je inkomen is te hoog" } : { v: part - red, capped: +s.huur > max }; }
+  // kindgebonden budget: an amount per child (more from 12 and 16), extra for a single parent, less above the income threshold
+  const k0 = Math.max(0, Math.round(+s.k0 || 0)), k12 = Math.max(0, Math.round(+s.k12 || 0)), k16 = Math.max(0, Math.round(+s.k16 || 0)), kids = k0 + k12 + k16;
+  if (kids && s.kids === "ja") { const k = TSL.kgb, yr = k.kind * kids + k.k12 * k12 + k.k16 * k16 + (samen ? 0 : k.alo) - k.af * Math.max(0, ink - k.grens[samen ? 1 : 0]);
+    r.kgb = yr < 1 ? { v: 0, why: "Je inkomen is te hoog" } : { v: yr / 12 }; }
+  // kinderopvangtoeslag: a share of the hourly price (up to a maximum), per child, per month
+  const kn = Math.max(0, Math.round(+s.kot || 0)), uren = Math.min(TSL.kot.uren, Math.max(0, +s.kuren || 0));
+  if (kn && uren && s.opv === "ja") { const k = TSL.kot, prijs = Math.min(Math.max(0, +s.kprijs || 0), k.prijs[s.ksoort] || k.prijs.dag), full = kn * uren * prijs * k.vol;
+    r.kot = ink <= k.volTot ? { v: full } : { v: full, max: true }; }
+  return r;
+}
 var BIG_CALC = {
+  tsl: () => {
+    const s = bigIn("tsl"), r = tslCalc(s), g = tslGuess();
+    const NAMES = { zorg: ["Zorgtoeslag", "voor je zorgverzekering"], huur: ["Huurtoeslag", "voor je kale huur"], kgb: ["Kindgebonden budget", "per maand, naast kinderbijslag"], kot: ["Kinderopvangtoeslag", "voor de opvang"] };
+    const parts = Object.entries(r), total = parts.reduce((a, [, x]) => a + x.v, 0), anyMax = parts.some(([, x]) => x.max);
+    const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Samen ongeveer" }), el("b", { textContent: (anyMax ? "tot " : "") + e0(total) }),
+      el("small", { textContent: `per maand · schatting met de regels van ${TSL.y}` }))];
+    out.push(el("div", { className: "big-stats" }, ...parts.map(([k, x]) => bigStat(NAMES[k][0], (x.max ? "tot " : "") + e0(x.v), { cls: x.v >= 1 ? "in" : "", sub: x.why || (x.max ? "boven € 56.412 is het percentage lager" : x.capped ? "huur boven de grens telt niet mee" : NAMES[k][1]) }))));
+    if (g.nu >= 5) { const diff = total - g.nu, guessed = g.ink > 0 && +s.ink === g.ink; // an income we guessed from your net salary is too rough to warn on
+      out.push(el("p", { className: Math.abs(diff) >= 25 && !guessed ? "big-warn" : "big-note", textContent: `Nu komt er ongeveer ${e0(g.nu)} per maand binnen. ` + (Math.abs(diff) < 25 ? "Dat past bij deze schatting." : guessed ? "Vul je echte bruto jaarinkomen in om te zien of dat klopt." : diff < 0 ? `Dat is ${e0(-diff)} meer dan deze schatting: klopt je opgegeven inkomen nog? Anders moet je later misschien terugbetalen.` : `Dat is ${e0(diff)} minder dan deze schatting: misschien heb je recht op meer.`) })); }
+    if (!(+s.ink > 0)) out.push(el("p", { className: "big-note", textContent: "Vul je bruto jaarinkomen in voor een betere schatting." }));
+    out.push(el("p", { className: "big-note" }, "Een schatting: de Belastingdienst rekent met je hele jaarinkomen en je situatie op 1 januari. ", el("a", { href: PROEF_URL, target: "_blank", rel: "noopener", textContent: "Proefberekening ›" })));
+    if (g.nu < 5 && total >= 1) out.push(bigActions("tsl", () => ({ plans: [{ name: "🧾 Toeslagen (schatting)", amount: Math.round(total), kind: "in", month: addMonths(ymNow(), 1), repeat: "monthly" }] }), "Je toeslagen"));
+    return out;
+  },
   hypo: () => {
     if (hypoMode() === "max") return hypoMaxCalc();
     if (hypoMode() === "betaal") return hypoPayCalc();
@@ -7076,7 +7163,7 @@ function openBig(t) {
   const d = $("big-dlg"); if (!d || !BIG_TOOLS[t]) return; bigTool = t;
   const [ic, name] = BIG_TOOLS[t];
   $("big-h").textContent = `${ic} ${name}`;
-  $("big-sub").textContent = t === "hypo" ? (hypoMode() === "max" ? "Reken uit hoeveel je ongeveer kunt lenen met je inkomen, de rente en je schulden." : hypoMode() === "betaal" ? "Kun je het lenen, heb je genoeg eigen geld en past het in je budget?" : "Reken uit wat een koophuis je per maand kost, en wat er dan nog overblijft.") : t === "auto" ? "Vergelijk contant kopen, lenen en private lease: wat betaal je per maand, en wat kost het echt?" : "Ineens betalen, eerst sparen, lenen of gespreid: zie wat elke manier per maand doet.";
+  $("big-sub").textContent = t === "hypo" ? (hypoMode() === "max" ? "Reken uit hoeveel je ongeveer kunt lenen met je inkomen, de rente en je schulden." : hypoMode() === "betaal" ? "Kun je het lenen, heb je genoeg eigen geld en past het in je budget?" : "Reken uit wat een koophuis je per maand kost, en wat er dan nog overblijft.") : t === "auto" ? "Vergelijk contant kopen, lenen en private lease: wat betaal je per maand, en wat kost het echt?" : t === "tsl" ? "Een schatting van je zorgtoeslag, huurtoeslag, kindgebonden budget en kinderopvangtoeslag, met de regels van 2026." : "Ineens betalen, eerst sparen, lenen of gespreid: zie wat elke manier per maand doet.";
   $("big-form").replaceChildren(...BIG_FORM[t]());
   bigCalc(); if (!d.open) d.showModal(); d.scrollTop = 0;
 }
@@ -7471,14 +7558,14 @@ function renderSimplePlan(model, parts, rows) {
     const sal = model.salary > 0 ? model.salary : model.income, subsMo = model.fixedList.filter(f => f.cat === "Abonnementen").reduce((a, f) => a + f.amt, 0);
     const pre = (label, msg, apply) => { const b = el("button", { type: "button", className: "quiet small", textContent: label });
       b.onclick = () => { const was = JSON.parse(JSON.stringify(planEdits["*"] || {})); apply();
-        refresh(`Wat als ${msg}? Je planning rekent het meteen door.`, () => { if (Object.keys(was).length) planEdits["*"] = was; else delete planEdits["*"]; scnChanged(); }); }; return b; };
+        refresh(`Wat als ${msg}?`, () => { if (Object.keys(was).length) planEdits["*"] = was; else delete planEdits["*"]; scnChanged(); }); }; return b; };
     box.append(el("div", { className: "wi-presets", role: "group", "aria-label": "Wat als" }, el("span", { className: "small muted", textContent: "Wat als…" }),
       pre("4 dagen werken", "je 4 dagen werkt (een vijfde minder salaris)", () => setVal("inc", model.income - sal * 0.2)),
       pre("3 dagen werken", "je 3 dagen werkt (twee vijfde minder salaris)", () => setVal("inc", model.income - sal * 0.4)),
       pre("Zonder salaris", "je salaris wegvalt (toeslagen en andere inkomsten blijven)", () => setVal("inc", model.income - sal)),
       subsMo >= 1 ? pre("Zonder abonnementen", "je je abonnementen opzegt", () => setVal("fixed", parts.fixedTot - subsMo)) : null));
-    if (base.inc != null && +base.inc < model.income * 0.95) box.append(el("p", { className: "small wi-tsl" }, "Met minder inkomen heb je misschien recht op (meer) toeslag; dat zit niet in deze berekening. ",
-      el("a", { href: PROEF_URL, target: "_blank", rel: "noopener", textContent: "Doe de proefberekening ›" })));
+    if (base.inc != null && +base.inc < model.income * 0.95) box.append(el("p", { className: "small wi-tsl" }, "Minder inkomen? Misschien krijg je meer toeslag. ",
+      el("a", { href: PROEF_URL, target: "_blank", rel: "noopener", textContent: "Proefberekening ›" })));
   }
   // investing: what goes in each month, and automatic investing (only in the extended mode)
   {
