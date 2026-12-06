@@ -500,7 +500,7 @@ textarea { width: 100%; min-height: 140px; font-family: ui-monospace, Consolas, 
 .sp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line) }
 /* wide screens: the posts side by side in two columns, so the card is half as tall */
 #sp-card { container-type: inline-size }
-@container (min-width: 720px) { #sp-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; grid-auto-flow: row dense } #sp-body > * { grid-column: 1 / -1 } #sp-body > .g-in, #sp-body > .sp-tot, #sp-body > .sp-adv, #sp-body > p.out, #sp-body > .sp-add, #sp-body > .sp-acts { grid-column: 1 } #sp-body > .g-out { grid-column: 2; grid-row: span 6 } #sp-body > .g-out > .sp-sec { margin-top: 0 } }
+@container (min-width: 720px) { #sp-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-items: start; grid-auto-flow: row dense } #sp-body > * { grid-column: 1 / -1 } #sp-body > .g-in, #sp-body > .sp-tot, #sp-body > .sp-adv, #sp-body > p.out, #sp-body > .sp-add, #sp-body > .sp-more, #sp-body > .sp-acts { grid-column: 1 } #sp-body > .g-out { grid-column: 2; grid-row: span 6 } #sp-body > .g-out > .sp-sec { margin-top: 0 } }
 .sp-adv select.yt-auto { width: auto; max-width: 120px }
 /* cards you rarely need: folded to one line with a short summary */
 #sp-extra-cards > .card.folded { display: none !important }
@@ -583,6 +583,7 @@ button.set-back { color: var(--accent); background: transparent; border-color: t
 .sp-add input[type=text] { min-width: 0 }
 .sp-add .sp-amt { width: 96px }
 .sp-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px }
+.sp-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px } .sp-more .wi-sel { width: auto; max-width: 60% } .sp-more .sp-addt { margin-left: auto; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px }
 @media (max-width: 560px) { .sp-add { grid-template-columns: minmax(0, 1fr) 92px; } .sp-add .sp-amt { width: 100% } .sp-row input { width: 92px } }
 .hx-mark { display: inline-grid; place-items: center; font-family: var(--body); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--save)); color: var(--accent-fg); vertical-align: 2px; margin-right: 6px }
 .info-note:empty { display: none }
@@ -1139,6 +1140,11 @@ details.yp-more[open] > summary { margin-bottom: 10px }
 .yt { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 980px }
 .yt th, .yt td { padding: 6px 9px; white-space: nowrap; border-bottom: 1px solid var(--line) }
 .yt th { color: var(--muted); font-weight: 600; text-align: right; background: var(--surface-2); position: sticky; top: 0 }
+.yt-nb { display: none }
+@media (max-width: 640px) {
+  .yt { min-width: 0 } .yt .oc, .yt .tot, .yt th:last-child, .yt .yt-back { display: none }
+  .yt th.fc { white-space: nowrap } .yt th.fc .th-sub { display: block } .yt-nb { display: inline-block; padding: 0 6px; font-size: 16px; line-height: 1; vertical-align: middle } .yt-nb:disabled { opacity: .3 }
+}
 .yt th.mlink { cursor: pointer } .yt th.mlink:hover { color: var(--accent) }
 .yt td:first-child, .yt th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--card-bg, var(--surface)); min-width: 190px; max-width: 240px; overflow: hidden; text-overflow: ellipsis }
 .yt th:first-child { background: var(--surface-2) }
@@ -6691,7 +6697,8 @@ function renderYearTable(model, rows, parts) {
   // last month as it really went: one read-only column before the months ahead
   // the months before, as they really went: read-only columns before the months ahead (the last one, or up to a year with "Eerdere maanden")
   const lmk = lastMonthKey(), pastAll = tmAllMonths().filter(m => rows[0] && m < rows[0].m).slice(-12);
-  const pms = ytBack ? pastAll : lmk && pastAll.includes(lmk) ? [lmk] : pastAll.slice(-1);
+  const ytPhone = matchMedia("(max-width: 640px)").matches;
+  const pms = ytBack || ytPhone ? pastAll : lmk && pastAll.includes(lmk) ? [lmk] : pastAll.slice(-1);
   if (tblPast && !pastAll.includes(tblPast)) tblPast = null;
   const fx = {}; parts.fixed.filter(f => !f.off).forEach(f => fx[f.cat] = (fx[f.cat] || 0) + f.amt);
   const PM = pms.map(m => { const S0 = stats(txs.filter(t => monthKey(t.date) === m)), L = { m, S: S0 };
@@ -6806,12 +6813,29 @@ function renderYearTable(model, rows, parts) {
   body.push(tr("Totaal vermogen", rows.map(r => r.vermogen), { last: true, cls: "grand" }));
   t.append(el("thead", {}, head), el("tbody", {}, ...body));
   ytSpec = spec;
-  { const h = document.querySelector(".yt-hint:not(.xtip)"); if (h) { h.hidden = isSample; h.textContent = `✏️ ${matchMedia("(hover: hover)").matches ? "Klik" : "Tik"} op een bedrag om het aan te passen.`; } }
+  // on a phone: the label, Normaal and one month; browse with ‹ › or a swipe
+  { const seq = [...PM.map(L => ({ p: L.m })), ...rows.map((r, i) => ({ i }))];
+    let k = tblPast ? PM.findIndex(L => L.m === tblPast) : nPM + nmIdx; if (k < 0 || k >= seq.length) k = nPM;
+    const fc = 2 + k, full = rows.length + 3 + nPM;
+    [...t.rows].forEach(r => { if (r.cells.length === full) [...r.cells].forEach((c, i) => { if (i >= 2 && i !== fc) c.classList.add("oc"); }); });
+    const go = d => { const n = seq[k + d]; if (!n) return; if (n.p) tblPast = n.p; else { tblPast = null; nmIdx = n.i; } renderPlanning(); };
+    const th = head.cells[fc];
+    if (th) { const nb = (txt, d, w) => { const b = el("button", { type: "button", className: "quiet yt-nb", textContent: txt, "aria-label": w, disabled: !seq[k + d] }); b.onclick = e => { e.stopPropagation(); go(d); }; return b; };
+      const sub = th.querySelector(".th-sub"), mk = seq[k].p || rows[seq[k].i].m, [yy, mm] = mk.split("-");
+      const lab = el("span", { className: "fc-l", textContent: MONTHS[+mm - 1].slice(0, 3) + " '" + yy.slice(2) });
+      [...th.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); });
+      th.classList.add("fc"); th.prepend(nb("‹", -1, "Vorige maand"), lab); th.append(nb("›", 1, "Volgende maand")); if (sub) th.append(sub); }
+    const w = t.parentElement; let x0 = null, y0 = 0;
+    w.ontouchstart = e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; };
+    w.ontouchend = e => { if (x0 == null || !matchMedia("(max-width: 640px)").matches) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(dx < 0 ? 1 : -1); };
+    if (!window.__ytMq) { window.__ytMq = matchMedia("(max-width: 640px)"); window.__ytMq.addEventListener && window.__ytMq.addEventListener("change", () => { try { renderPlanning(); } catch (e) {} }); } }
+  { const h = document.querySelector(".yt-hint:not(.xtip)"); if (h) { h.hidden = isSample; h.textContent = `✏️ ${matchMedia("(hover: hover)").matches ? "Klik" : "Tik"} op een bedrag om het aan te passen.` + (matchMedia("(max-width: 640px)").matches ? " Veeg of tik ‹ › voor een andere maand." : ""); } }
   const nEd = Object.values(planEdits).reduce((a, o) => a + Object.keys(o || {}).length, 0);
   $("yt-badge").hidden = !nEd; $("yt-badge").textContent = nEd + " aangepast"; $("yt-reset-row").hidden = !nEd;
 }
 // your amounts as one list you can type into: for every month ("*"), or for one month only
-var spMonth = "*", spFlash = null;
+var spMonth = "*", spFlash = null, spAddOpen = false;
 // look back at a month that is over: in Maand voor maand (Simpel), or in its own card under the year table (Complex)
 function openReview(m) {
   if (m) tmMonth = m;
@@ -6961,24 +6985,24 @@ function renderSimplePlan(model, parts, rows) {
   if (!one && tradingOn()) { const tt = tradingSum(), n = Object.keys(extra.trading || {}).length;
     box.append(el("div", { className: "tr-box" }, tradingRow(ymNow(), () => refresh()),
       el("p", { className: "small muted tr-sum" }, n ? el("span", {}, "Tot nu toe ", el("b", { className: tt >= 0 ? "in" : "out", textContent: signed(tt) }), ` (${n} ${n === 1 ? "maand" : "maanden"}). `) : "", "Andere maand? Tik hem aan in de balk."))); }
+  let wiSel = null;
   // what if…: a life event in one tap; it fills in the amounts above, which you can still change or set back with ↺
   if (!one && !manual && model.income > 0) {
     const sal = model.salary > 0 ? model.salary : model.income, subsMo = model.fixedList.filter(f => f.cat === "Abonnementen").reduce((a, f) => a + f.amt, 0);
-    const pre = (label, msg, apply) => { const b = el("button", { type: "button", className: "quiet small", textContent: label });
-      b.onclick = () => { const was = JSON.parse(JSON.stringify(planEdits["*"] || {})); apply();
-        refresh(`Wat als ${msg}?`, () => { if (Object.keys(was).length) planEdits["*"] = was; else delete planEdits["*"]; scnChanged(); }); }; return b; };
-    box.append(el("div", { className: "wi-presets", role: "group", "aria-label": "Wat als" }, el("span", { className: "small muted", textContent: "Wat als…" }),
-      pre("4 dagen werken", "je 4 dagen werkt (een vijfde minder salaris)", () => setVal("inc", model.income - sal * 0.2)),
-      pre("3 dagen werken", "je 3 dagen werkt (twee vijfde minder salaris)", () => setVal("inc", model.income - sal * 0.4)),
-      pre("Zonder salaris", "je salaris wegvalt (toeslagen en andere inkomsten blijven)", () => setVal("inc", model.income - sal)),
-      subsMo >= 1 ? pre("Zonder abonnementen", "je je abonnementen opzegt", () => setVal("fixed", parts.fixedTot - subsMo)) : null));
+    const opts = [["4 dagen werken", "je 4 dagen werkt (een vijfde minder salaris)", () => setVal("inc", model.income - sal * 0.2)],
+      ["3 dagen werken", "je 3 dagen werkt (twee vijfde minder salaris)", () => setVal("inc", model.income - sal * 0.4)],
+      ["Zonder salaris", "je salaris wegvalt (toeslagen en andere inkomsten blijven)", () => setVal("inc", model.income - sal)],
+      ...(subsMo >= 1 ? [["Zonder abonnementen", "je je abonnementen opzegt", () => setVal("fixed", parts.fixedTot - subsMo)]] : [])];
+    wiSel = el("select", { className: "range-select wi-sel", "aria-label": "Wat als" }, el("option", { value: "", textContent: "Wat als…" }), ...opts.map((o, i) => el("option", { value: i, textContent: o[0] })));
+    wiSel.onchange = () => { const o = opts[+wiSel.value]; if (!o) return; const was = JSON.parse(JSON.stringify(planEdits["*"] || {}));
+      o[2](); refresh(`Wat als ${o[1]}?`, () => { if (Object.keys(was).length) planEdits["*"] = was; else delete planEdits["*"]; scnChanged(); }); };
     if (base.inc != null && +base.inc < model.income * 0.95) box.append(el("p", { className: "small wi-tsl" }, "Minder inkomen? Misschien krijg je meer toeslag. ",
       el("a", { href: PROEF_URL, target: "_blank", rel: "noopener", textContent: "Proefberekening ›" })));
   }
   // investing: what goes in each month, and automatic investing (only in the extended mode)
   {
     const belegs = assets.filter(a => a.type === "beleg"), hasBeleg = belegs.length > 0, stdInleg = belegs.reduce((a, x) => a + (+x.monthly || 0), 0);
-    const inv = el("div", { className: "sp-adv" }, el("div", { className: "sp-sec", textContent: "Beleggen" }));
+    const invHead = el("div", { className: "sp-sec", textContent: "Beleggen" }), inv = el("div", { className: "sp-adv" }, invHead);
     if (one && tradingOn()) inv.append(tradingRow(M, () => refresh()));
     if (hasBeleg) inv.append(row("📈", "Inleg beleggingen", "inleg", one ? (mine.inleg == null ? R.inleg - (R.swept || 0) : bv("inleg", stdInleg)) : stdInleg));
     const v0 = +extra.autoInvest || 0, auto = el("select", { className: "range-select yt-auto" + (v0 ? " on" : ""), "aria-label": "Automatisch beleggen" },
@@ -6988,6 +7012,7 @@ function renderSimplePlan(model, parts, rows) {
       keepLater(say("Dit wordt bewaard zodra je je eigen afschrift hebt toegevoegd.")); renderPlanning();
       showToast(v > 0 ? `Elke maand gaat nu ${v}% van wat je overhoudt naar je beleggingen.` + (hasBeleg ? "" : " Voeg bij Vermogen je belegging toe met een verwacht rendement, dan rekent hij ook de groei uit.") : "Automatisch beleggen staat uit."); };
     inv.append(el("div", { className: "sp-row" }, el("span", { className: "sp-l" }, "🤖 Automatisch", el("small", { className: "xtip", textContent: one && v0 ? `Deze maand: ${fmt(R.swept || 0)} automatisch. Je spaargeld blijft staan.` : "Elke maand gaat dit deel van wat je overhoudt naar je beleggingen. Je spaargeld blijft staan." })), auto, el("span")));
+    if (inv.children.length === 2) { invHead.remove(); const l = inv.querySelector(".sp-l"); if (l && l.firstChild) l.firstChild.textContent = "🤖 Automatisch beleggen"; }
     box.append(inv);
   }
   if (net < -0.5) box.append(el("p", { className: "small out", style: "margin:2px 0 0", textContent: one ? "Deze maand geef je meer uit dan er binnenkomt." : "Je geeft zo meer uit dan er binnenkomt. Kijk welk bedrag omlaag kan." }));
@@ -7001,10 +7026,13 @@ function renderSimplePlan(model, parts, rows) {
     if (!n) { nm.focus(); showToast("Geef het een naam."); return; }
     if (!a) { am.focus(); showToast("Vul een bedrag in."); return; }
     const k = dir.value + ":" + n; if (mine[k] != null || (one && (R.items || []).some(i => i.name === n))) { showToast(`"${n}" staat er al.`); return; }
-    setVal(k, a); refresh(one ? `"${n}" staat nu in ${mName}.` : `"${n}" telt nu elke maand mee in je planning.`);
+    spAddOpen = false; setVal(k, a); refresh(one ? `"${n}" staat nu in ${mName}.` : `"${n}" telt nu elke maand mee in je planning.`);
   };
   [nm, am].forEach(i => i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); add.click(); } });
-  box.append(el("div", { className: "sp-add" }, nm, dir, am, add));
+  const form = el("div", { className: "sp-add", hidden: !spAddOpen }, nm, dir, am, add);
+  const addT = el("button", { type: "button", className: "quiet small sp-addt", textContent: spAddOpen ? "✕ Sluiten" : "+ Toevoegen", "aria-expanded": String(spAddOpen) });
+  addT.onclick = () => { spAddOpen = !spAddOpen; form.hidden = !spAddOpen; addT.textContent = spAddOpen ? "✕ Sluiten" : "+ Toevoegen"; addT.setAttribute("aria-expanded", String(spAddOpen)); if (spAddOpen) nm.focus(); };
+  box.append(el("div", { className: "sp-more" }, wiSel, addT), form);
   // group each heading with its rows: on a wide screen "Binnen" and "Beleggen" sit left, "Uit" on the right
   [...box.children].forEach(c => { if (!c.classList.contains("sp-sec")) return; const g = el("div", { className: "sp-grp " + (c.textContent === "Uit" ? "g-out" : "g-in") });
     c.before(g); g.append(c); while (g.nextElementSibling && g.nextElementSibling.classList.contains("sp-row")) g.append(g.nextElementSibling); });
