@@ -802,6 +802,53 @@ td.act button { padding: 3px 8px; font-size: 0.85rem }
 .tm-cat .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .tm-cat .v { font-variant-numeric: tabular-nums; text-align: right }
 .tm-cat .d { font-size: 0.75rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted) } .tm-cat .d.up { color: var(--out) } .tm-cat .d.down { color: var(--in) }
 .tm-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px }
+.tm-diffs { margin: -4px 0 14px; display: grid; gap: 4px; font-size: 0.86rem }
+.tm-diffs span { display: flex; justify-content: space-between; gap: 10px }
+.tm-diffs .up { color: var(--out); font-weight: 600 } .tm-diffs .down { color: var(--in); font-weight: 600 }
+.tm-learn { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--line-strong) }
+.tm-learn h3 { margin: 0 0 4px; font-size: 0.95rem }
+.tm-learn .row-l { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 0.88rem }
+.tm-learn .row-l:first-of-type { border-top: 0 }
+.tm-learn .row-l button { white-space: nowrap }
+.chk-score { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 12px; }
+.chk-dots { display: flex; gap: 4px; }
+.chk-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.lv-ok { --lv: var(--in); } .lv-mid { --lv: #d98a00; } .lv-bad { --lv: var(--out); } .lv-none { --lv: var(--line-strong); }
+.chk-dots i { background: var(--lv); }
+.chk-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.chk-item { display: flex; gap: 10px; padding: 12px; border: 1px solid var(--line); border-left: 4px solid var(--lv); border-radius: 12px; background: var(--surface); }
+.chk-ic { font-size: 20px; line-height: 1.2; }
+.chk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.chk-main p { margin: 0; }
+.chk-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; width: 100%; }
+.chk-val { font-family: var(--num-font); font-weight: 600; }
+.chk-lv { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--lv); text-transform: uppercase; letter-spacing: .04em; }
+.chk-act { padding-left: 0; }
+.chk-note { margin: 12px 0 0; }
+.hc-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--in) 8%, transparent); }
+.hc-good { flex: 1; min-width: 200px; }
+.acc-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--muted); vertical-align: 1px; white-space: nowrap; }
+.acc-list { display: grid; gap: 10px; margin-bottom: 10px; }
+.acc-row { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(160px, 1fr); gap: 6px 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; align-items: center; }
+.acc-id { display: flex; flex-direction: column; gap: 2px; }
+.acc-name { display: flex; flex-direction: column; gap: 3px; }
+.acc-name input { width: 100%; }
+.acc-quick { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; margin-top: -2px; }
+.acc-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+@media (max-width: 599px) { .acc-row { grid-template-columns: 1fr; } .acc-quick { grid-column: 1; } }
+.debt-tbl td, .debt-tbl th { white-space: nowrap }
+.debt-tbl .warn { color: var(--out); font-weight: 600 }
+.debt-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 14px 0 10px }
+.debt-ctl label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem }
+.debt-ctl input { width: 96px }
+.debt-res { padding: 14px 16px; border-radius: 14px; background: var(--surface-2); display: grid; gap: 6px }
+.debt-res strong { font-size: 1.05rem }
+.debt-res .in { color: var(--in); font-weight: 650 }
+.debt-res .row { gap: 8px; margin-top: 6px }
+.yp-back { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 0.88rem }
+.yp-back .in { color: var(--in); font-weight: 650 } .yp-back .out { color: var(--out); font-weight: 650 }
+.yp-back button { margin-left: auto; border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: inherit }
+.yp-back button:hover { background: none; text-decoration: underline }
 /* wide card: the categories in two columns */
 #tm-body { container-type: inline-size }
 @container (min-width: 700px) { .tm-catgrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px } .tm-catgrid > p { grid-column: 1 / -1 } }
@@ -1948,6 +1995,15 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </div>
     </section>
 
+    <div class="grid" id="hc-row">
+      <section class="card span-12" id="hc-card" aria-labelledby="hc-h" hidden>
+        <div class="card-head"><div><h2 id="hc-h">🩺 Financiële check-up</h2><p class="small muted" id="hc-sub"></p></div></div>
+        <div class="chk-score" id="hc-score"></div>
+        <ul class="chk-list" id="hc-list"></ul>
+        <div class="hc-more small" id="hc-more" hidden></div>
+        <p class="small muted chk-note">Gemeten met gangbare vuistregels, op je laatste volle maanden. Ze zijn een richting, geen oordeel: jouw situatie kan anders zijn.</p>
+      </section>
+    </div>
     <div class="grid" id="sig-row">
       <section class="card span-12" id="sig-card" aria-labelledby="sig-h">
         <div class="card-head"><div><h2 id="sig-h">Signalen</h2><p class="small muted xtip" id="sig-sub">Wat afwijkt van je gewone patroon</p></div></div>
@@ -1993,16 +2049,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     </div>
 
 
-    <section class="card" id="rep-card" aria-labelledby="rep-h">
-      <div class="card-head">
-        <div><h2 id="rep-h"><span class="ai-mark">AI</span><span id="rep-title">Maandverslag</span></h2><p class="report-meta" id="rep-meta"></p></div>
-        <div class="row"><button class="ai-btn" id="rep-go">Schrijf verslag</button><button id="rep-stop" hidden>Stop</button></div>
-      </div>
-      <div>
-        <div><div class="ai-out" id="rep-out"><p class="muted">Een persoonlijk verslag van deze periode: hoe je ervoor staat, wat opvalt en wat je volgende maand anders kunt doen. Verslagen worden per maand bewaard.</p></div>
-        <p class="small muted ai-note" id="rep-note"></p></div>
-      </div>
-    </section>
 
   </main>
 
@@ -2011,7 +2057,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <section class="card" aria-labelledby="tx-h">
       <div class="card-head">
         <div class="row" style="gap:12px"><h2 id="tx-h">Transacties</h2><div class="period-slot"></div></div>
-        <div class="row"><button class="quiet" id="dup-btn" title="Zoek regels die twee keer in je historie staan">Dubbele regels</button><input type="search" id="q" placeholder="Zoek op naam of bedrag, bv. >100" aria-label="Zoek in transacties op naam of bedrag" style="min-width:230px"><label class="search-all"><input type="checkbox" id="q-all"> In alle maanden</label><select id="f-cat" aria-label="Filter op categorie"></select></div>
+        <div class="row"><button class="quiet" id="dup-btn" title="Zoek regels die twee keer in je historie staan">Dubbele regels</button><input type="search" id="q" placeholder="Zoek op naam of bedrag, bv. >100" aria-label="Zoek in transacties op naam of bedrag" style="min-width:230px"><label class="search-all"><input type="checkbox" id="q-all"> In alle maanden</label><select id="f-cat" aria-label="Filter op categorie"></select><select id="f-acc" aria-label="Filter op rekening" hidden></select></div>
       </div>
       <div class="dup-panel" id="dup-panel" hidden></div>
       <div class="tbl-wrap">
@@ -2055,6 +2101,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="chart" id="yp-chart"></div>
       <div class="legend"><span><i class="sq" style="background:linear-gradient(135deg,#4f86e8,#36b98a 35%,#efb02c 60%,#ec6656 80%,#a0589c)"></i>Op je rekening</span><span><i class="sq" style="background:linear-gradient(var(--wealth-2a),var(--wealth-2b))"></i>Beleggingen</span><span id="yp-leg-bez" hidden><i class="sq" style="background:linear-gradient(var(--wealth-3a),var(--wealth-3b))"></i>Bezit</span><span id="yp-leg-sch" hidden><i class="sq" style="background:var(--out)"></i>Schulden</span><span><i class="sq" style="background:var(--dawn); transform:rotate(45deg)"></i>Spaardoel</span><span id="yp-leg-scn" hidden class="muted">met je wat-als-keuzes</span></div>
       <p class="yp-summary" id="yp-summary"></p>
+      <div class="yp-back" id="yp-back" hidden></div>
       <div class="pv-switch"><span class="small muted">Bedragen aanpassen</span><div class="seg" role="group" aria-label="Hoe je je bedragen aanpast" id="pv-seg">
         <button type="button" data-pv="list" title="Een lijst per maand om in te typen">🌱 Simpel</button><button type="button" data-pv="table" title="De hele jaartabel, zoals in Excel">🧭 Complex</button></div></div>
       <details class="yp-more" id="yt-details" hidden>
@@ -2154,6 +2201,11 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <ul class="assets-list" id="assets"></ul>
     </section>
 
+    <section class="card" id="debt-card" aria-labelledby="debt-h">
+      <div class="card-head"><div><h2 id="debt-h">Schulden aflossen</h2><p class="small muted xtip">Wanneer ben je schuldenvrij, wat kost de rente, en wat scheelt een beetje extra per maand?</p></div></div>
+      <div id="debt-body"></div>
+    </section>
+
   </main>
 
   <!-- ================= TERUGBLIK ================= -->
@@ -2177,13 +2229,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div id="tm-body"></div>
     </section>
 
-    <section class="card" id="oc-card" aria-labelledby="oc-h">
-      <div class="card-head">
-        <div><h2 id="oc-h">Hoe het uitpakte</h2><p class="small muted" id="oc-sub">Wat je planning verwachtte, naast wat er echt gebeurde</p></div>
-        <select id="oc-month" class="range-select" aria-label="Kies een maand" hidden></select>
-      </div>
-      <div id="oc-body"></div>
-    </section>
 
     <div class="grid">
       <section class="card span-12" aria-labelledby="tbr-h">
@@ -2195,13 +2240,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 
 
     <div class="grid">
-      <section class="card span-12" id="cal-card" aria-labelledby="cal-h">
-        <div class="card-head"><div><h2 id="cal-h">Uitgavenkalender</h2><p class="small muted" id="cal-sub">Elke dag een vakje: van groen (weinig) via geel en oranje naar paars (veel uitgegeven)</p></div>
-          <div class="row nm-nav"><button class="quiet small" id="cal-prev" aria-label="Vorige maand">‹</button><span class="cal-month" id="cal-month"></span><button class="quiet small" id="cal-next" aria-label="Volgende maand">›</button></div></div>
-        <div class="cal" id="cal"></div>
-        <div class="cal-scale" aria-hidden="true">Weinig <i class="cal-d l1" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l2" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l3" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l4" style="aspect-ratio:auto;min-height:0;padding:0"></i> Veel uitgegeven</div>
-        <div class="cal-foot" id="cal-foot"></div>
-      </section>
       <section class="card span-12" id="ms-card" aria-labelledby="ms-h">
         <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted xtip">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
         <div class="streak" id="streak"></div>
@@ -2440,6 +2478,10 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
           </div>
         </div>
       </section>
+      <section class="card span-12" aria-labelledby="set-accs-h" data-set="accs">
+        <div class="card-head"><div><h2 id="set-accs-h">🏦 Je rekeningen</h2><p class="small muted">Geldkompas herkent zelf van welke rekening een afschrift komt. Geef ze een naam die je herkent. Geld dat je tussen je eigen rekeningen verschuift, telt niet als inkomsten of uitgaven.</p></div></div>
+        <div id="accs-body"></div>
+      </section>
       <section class="card span-12" aria-labelledby="set-test-h" data-set="test">
         <div class="card-head"><div><h2 id="set-test-h">🧪 Voorbeeld bekijken</h2><p class="small muted">Bekijk de app met een heel jaar aan verzonnen gegevens, en probeer alles uit: invoeren, plannen, rekenhulpen. Je echte gegevens blijven apart en worden niet aangeraakt. Wat je in de testversie doet, blijft alleen op dit apparaat en gaat niet naar je Claude-account.</p></div></div>
         <label class="more-item more-toggle set-test">
@@ -2566,16 +2608,16 @@ const RULES = [
   ["Wonen", /\bhuur\b|huur |hypotheek|\bvve\b|woningcorp|woonstad|ymere|eigen haard|vestia|havensteder|\bportaal\b|syndic|vesteda|mitros|de key|stadgenoot|woonbron|rochdale|vidomes|staedion|woonzorg|lefier|elkien|de alliantie|parteon|woonstichting|woningstichting|wooncorporatie|woningbouw|wonen limburg|obvion|florius|munt hypotheken/],
   ["Energie & water", /eneco|vattenfall|essent|greenchoice|budget ?energie|engie|luminus|energiedirect|vandebron|oxxio|frank energie|tibber|pure energie|zonneplan|stedin|liander|enexis|energiek|united consumers|\benergie\b|waterbedrijf|drinkwater|vitens|evides|brabant water|\bpwn\b|waternet|dunea|watergroep|farys|fluvius|oasen|wml/],
   ["Verzekeringen", /\basr\b|\bikz\b|verzeker|zilveren kruis|\bcz\b|vgz|menzis|ohra|centraal beheer|interpolis|\bnn\b|achmea|ag insurance|ethias|baloise|\baxa\b|mutualiteit|helan|partena|univé|\bunive\b|fbto|anwb verz|zorgverz|nationale.?nederlanden|allianz|inshared|ditzo|zekur|aegon|onvz|klaverblad|\bdsw\b|zorg en zekerheid|reaal|vivat|unigarant|de goudse|eigen risico/],
-  ["Abonnementen", /netflix|spotify|disney|videoland|\bhbo\b|apple\.com|icloud|google|youtube|\bkpn\b|ziggo|odido|t-mobile|vodafone|proximus|telenet|\borange\b|simyo|lebara|basic-fit|basic fit|sportcity|fitness|anytime|abonnement|nrc|volkskrant|telegraaf|\bad\.nl|storytel|audible|chatgpt|openai|microsoft|adobe|amazon prime|prime video|\bnpo\b|viaplay|skyshowtime|dazn|nlziet|delta fiber|tele2|youfone|hollandsnieuwe|lycamobile|ben nederland|\bben\.nl|caiway|freedom internet|patreon|duolingo|dropbox|1password|nordvpn|linkedin premium/],
+  ["Abonnementen", /basispakket|betaalpakket|bankkosten|pakketkosten|kosten (betaal)?rekening|\b50 ?plus mobiel|netflix|spotify|disney|videoland|\bhbo\b|apple\.com|icloud|google|youtube|\bkpn\b|ziggo|odido|t-mobile|vodafone|proximus|telenet|\borange\b|simyo|lebara|basic-fit|basic fit|sportcity|fitness|anytime|abonnement|nrc|volkskrant|telegraaf|\bad\.nl|storytel|audible|chatgpt|openai|microsoft|adobe|amazon prime|prime video|\bnpo\b|viaplay|skyshowtime|dazn|nlziet|delta fiber|tele2|youfone|hollandsnieuwe|lycamobile|ben nederland|\bben\.nl|caiway|freedom internet|patreon|duolingo|dropbox|1password|nordvpn|linkedin premium/],
   ["Boodschappen", /albert heijn|\bah\b|ah to go|jumbo|lidl|aldi|\bplus\b|\bdirk\b|vomar|\bcoop\b|\bspar\b|picnic|crisp|colruyt|delhaize|carrefour|\bokay\b|intermarch|hoogvliet|ekoplaza|slagerij|bakkerij|deka|\bflink\b|getir|jan linders|marqt|amazing oriental|ochama|boon.?s markt|hellofresh|marley spoon|sligro|makro|\btoko\b|groenteboer|kaashandel|nettorama|poiesz|boni/],
-  ["Uit eten & bezorging", /eten (en|&) drinken|burger|ribs|wafel|waffl|frituur|friet|grill|kitchen|\bfood\b|\bbar\b|thuisbezorgd|takeaway|uber.{0,3}eats|deliveroo|mcdonald|burger king|\bkfc\b|domino|new york pizza|restaurant|\bcafe\b|café|starbucks|lunchroom|eetcaf|febo|subway|bistro|brasserie|pizzeria|sushi|snackbar|kebab|bagels|la place|\bwok\b|five guys|coffee|koffie|espresso|kiosk|pannenkoek|shoarma|d[oö]ner|pizza|\bpoke\b|wagamama|vapiano|loetje|happy italy|smullers|dunkin|lunch|broodje|ijssalon|gelato/],
-  ["Vervoer", /ovpay|rrreis|\bqbuzz\b|\bebs\b|keolis|flixbus|\bns\b|ns groep|ns reizigers|ov-chip|translink|\bgvb\b|\bret\b|\bhtm\b|arriva|connexxion|nmbs|sncb|de lijn|stib|shell|\bbp\b|\besso\b|tango|tinq|texaco|totalenergies|\bq8\b|parkeer|parking|anwb|\buber\b|\bbolt\b|swapfiets|greenwheels|tankstation|autogarage|\bapk\b|wegenbelasting|\bgulf\b|tamoil|\bavia\b|ov-?fiets|\blease\b|motorrijtuigenbelasting|q-park|parkeren|yellowbrick|parkmobile|easypark|felyx|check technologies|kwik-?fit|euromaster|fastned|allego|ionity|fietsenmaker|\bmrb\b/],
-  ["Winkelen", /paypal|klarna|afterpay|riverty|bol\.com|zalando|amazon|coolblue|mediamarkt|hema|\baction\b|kruidvat|etos|primark|h&m|zara|ikea|blokker|wehkamp|decathlon|gamma|praxis|hornbach|karwei|brico|aliexpress|temu|shein|vinted|marktplaats|bijenkorf|douglas|ici paris|intertoys|xenos|big bazar|wibra|zeeman|rituals|pull ?& ?bear|jd sports|jack ?& ?jones|hunkem|apple store|\bc&a\b|we fashion|scapino|van haren|nike|adidas|foot locker|intratuin|tuincentrum|welkoop|pets place|dille ?& ?kamille|flying tiger|s[oø]strene|lucardi|pandora|bershka|sissy-boy|the sting|jysk|leen bakker|kwantum|beddenreus/],
+  ["Uit eten & bezorging", /eten (en|&) drinken|\bquick (rue|restaurant)|\bkeba[bp]\b|kebap|gourmande|stationshuiskamer|\bservex\b|\bapd \d|burger|ribs|wafel|waffl|frituur|friet|grill|kitchen|\bfood\b|\bbar\b|thuisbezorgd|takeaway|uber.{0,3}eats|deliveroo|mcdonald|burger king|\bkfc\b|domino|new york pizza|restaurant|\bcafe\b|café|starbucks|lunchroom|eetcaf|febo|subway|bistro|brasserie|pizzeria|sushi|snackbar|kebab|bagels|la place|\bwok\b|five guys|coffee|koffie|espresso|kiosk|pannenkoek|shoarma|d[oö]ner|pizza|\bpoke\b|wagamama|vapiano|loetje|happy italy|smullers|dunkin|lunch|broodje|ijssalon|gelato/],
+  ["Vervoer", /\bvrr\b|verkehrsverbund|deutsche bahn|\bdb vertrieb|ovpay|rrreis|\bqbuzz\b|\bebs\b|keolis|flixbus|\bns\b|ns groep|ns reizigers|ov-chip|translink|\bgvb\b|\bret\b|\bhtm\b|arriva|connexxion|nmbs|sncb|de lijn|stib|shell|\bbp\b|\besso\b|tango|tinq|texaco|totalenergies|\bq8\b|parkeer|parking|anwb|\buber\b|\bbolt\b|swapfiets|greenwheels|tankstation|autogarage|\bapk\b|wegenbelasting|\bgulf\b|tamoil|\bavia\b|ov-?fiets|\blease\b|motorrijtuigenbelasting|q-park|parkeren|yellowbrick|parkmobile|easypark|felyx|check technologies|kwik-?fit|euromaster|fastned|allego|ionity|fietsenmaker|\bmrb\b/],
+  ["Winkelen", /cssbuy|aliexpress|\btemu\b|shein|paypal|klarna|afterpay|riverty|bol\.com|zalando|amazon|coolblue|mediamarkt|hema|\baction\b|kruidvat|etos|primark|h&m|zara|ikea|blokker|wehkamp|decathlon|gamma|praxis|hornbach|karwei|brico|aliexpress|temu|shein|vinted|marktplaats|bijenkorf|douglas|ici paris|intertoys|xenos|big bazar|wibra|zeeman|rituals|pull ?& ?bear|jd sports|jack ?& ?jones|hunkem|apple store|\bc&a\b|we fashion|scapino|van haren|nike|adidas|foot locker|intratuin|tuincentrum|welkoop|pets place|dille ?& ?kamille|flying tiger|s[oø]strene|lucardi|pandora|bershka|sissy-boy|the sting|jysk|leen bakker|kwantum|beddenreus/],
   ["Giften & goede doelen", /goede doel|donatie|\bgift\b|collecte|\bkwf\b|rode kruis|unicef|giro ?555|artsen zonder grenzen|greenpeace|amnesty|\bwnf\b|natuurmonumenten|hartstichting|nierstichting|longfonds|alzheimer nederland|\bkika\b|war ?child|cordaid|oxfam|novib|dierenbescherming|leger des heils|ronald mcdonald|kankerbestrijding|maag lever darm|vluchtelingenwerk|plan international|vergeten kind|sos kinderdorpen|terre des hommes|wakker dier|world vision|islamic relief|dorcas|parochie|\bkerk\b|moskee|synagoge|zakat|sadaqa|stichting aap|dierenlot|hersenstichting|diabetes fonds|reumafonds|epilepsiefonds/],
   ["Zorg", /apotheek|tandarts|huisarts|fysio|ziekenhuis|optic|pearle|specsavers|hans anders|pharma|mondzorg|psycholoog/],
-  ["Vrije tijd", /tikkie|betaalverzoek|pathe|pathé|kinepolis|bioscoop|museum|ticketmaster|eventim|steam|playstation|xbox|nintendo|booking\.com|airbnb|transavia|\bklm\b|ryanair|easyjet|\btui\b|efteling|concert|festival|sportschool|zwembad|bowling|center parcs|landal|roompot|\bvue\b|diergaarde|dierentuin|blijdorp|\bartis\b|corendon|sunweb|vakantie|camping|hotel|vueling|wizz ?air|walibi|toverland|duinrell|attractiepark|escape ?room|klimhal|sauna|thermen|theater|schouwburg|\btickets?\b/],
+  ["Vrije tijd", /tikkie|choco-?story|basiliek|basilica|kathedraal|cathedral|loterij|betaalverzoek|pathe|pathé|kinepolis|bioscoop|museum|ticketmaster|eventim|steam|playstation|xbox|nintendo|booking\.com|airbnb|transavia|\bklm\b|ryanair|easyjet|\btui\b|efteling|concert|festival|sportschool|zwembad|bowling|center parcs|landal|roompot|\bvue\b|diergaarde|dierentuin|blijdorp|\bartis\b|corendon|sunweb|vakantie|camping|hotel|vueling|wizz ?air|walibi|toverland|duinrell|attractiepark|escape ?room|klimhal|sauna|thermen|theater|schouwburg|\btickets?\b/],
   ["Kinderen & onderwijs", /kinderopvang|creche|crèche|\bkdv\b|\bbso\b|school|\bduo\b|studiefinanc|universiteit|hogeschool|cursus|ncoi|\bloi\b|opleiding|lesgeld|ouderbijdrage|kinderdagverblijf|gastouder|zwemles|studystore/],
-  ["Belastingen", /belastingdienst|gemeente|waterschap|gemeentelijke|cjib|bsgw|cocensus|svhw|\bgbt\b|bghu|belastingsamenwerking|fod financi|belasting|afvalstoffen|rioolheffing/],
+  ["Belastingen", /ministerie van|\brdw\b|\bleges\b|belastingdienst|gemeente|waterschap|gemeentelijke|cjib|bsgw|cocensus|svhw|\bgbt\b|bghu|belastingsamenwerking|fod financi|belasting|afvalstoffen|rioolheffing/],
   ["Contant geld", /geldautomaat|geldopname|geldmaat|\batm\b|opname|chipknip|cash withdrawal/],
 ];
 // money that comes in from these is money back (a return, a claim, a final bill), not income
@@ -2794,7 +2836,7 @@ function buildCloudDocs() {
   const docs = {}, byMonth = {};
   txs.forEach(t => { const m = monthKey(t.date); (byMonth[m] = byMonth[m] || []).push({ k: txK(t), date: t.date, desc: t.desc, amount: t.amount, cat: t.cat, unsure: !!t.unsure, checked: !!t.checked, ...(t.debit ? { debit: true } : {}), ...(t.byAI ? { byAI: true } : {}),
     // entered by hand, a fixed item's booking, a month total: needed on your other devices too (no personal data)
-    ...(t.manual ? { manual: true } : {}), ...(t.rec ? { rec: t.rec } : {}), ...(t.total ? { total: true } : {}), ...(t.imp ? { imp: t.imp } : {}) }); });
+    ...(t.manual ? { manual: true } : {}), ...(t.rec ? { rec: t.rec } : {}), ...(t.total ? { total: true } : {}), ...(t.imp ? { imp: t.imp } : {}), ...(t.acc ? { acc: t.acc } : {}) }); });
   Object.keys(byMonth).sort().forEach(m => {
     const list = byMonth[m];
     for (let p = 0; p * CHUNK < list.length; p++) {
@@ -2929,7 +2971,7 @@ async function persistStorage() { try { if (navigator.storage && navigator.stora
 let privacy = { names: 0, accounts: 0, contact: 0, refs: 0 };
 const aliases = new Map();
 let anonCard = false; // set while a card payment is filtered: the name on a card payment is a shop, never a person
-const BUSINESS = /\b(ii|iii|iv|uitzend\w*|flex\w*|temp\w*|staffing|payroll|detachering|personeel\w*|europe|nederland|benelux|bv|b\.v\.?|nv|n\.v\.?|vof|stichting|vereniging|gemeente|holding|groep|group|bank|shop|store|winkel|supermarkt|apotheek|restaurant|cafe|café|hotel|services?|international|ltd|gmbh|inc|ab|se|belastingdienst|verzekering\w*|energie|zorg|tikkie|betaalverzoek|spaarrekening|overboeking|incasso|geldautomaat|salaris|huur|kapsalon|kapper\w*|salon|studio|praktijk|garage|autobedrijf|bakkerij|slagerij|bloemen\w*|fysio\w*|tandarts\w*|dierenarts\w*|installatie\w*|bouw\w*|schoonmaak\w*|makelaar\w*|notaris\w*|advocat\w*|school|sport\w*|club|camping|pizzeria|snackbar|lunchroom|brasserie|bistro|boekhandel|drogist\w*|opticien|optiek|kinderopvang|webshop|online|media|design|consult\w*|advies|dienst\w*|centrum|markt|outlet)\b|\.com|\.nl|\.be/i;
+const BUSINESS = /\b(wallet|uploads?|skrill|payments?|ii|iii|iv|uitzend\w*|flex\w*|temp\w*|staffing|payroll|detachering|personeel\w*|europe|nederland|benelux|bv|b\.v\.?|nv|n\.v\.?|vof|stichting|vereniging|gemeente|holding|groep|group|bank|shop|store|winkel|supermarkt|apotheek|restaurant|cafe|café|hotel|services?|international|ltd|gmbh|inc|ab|se|belastingdienst|verzekering\w*|energie|zorg|tikkie|betaalverzoek|spaarrekening|overboeking|incasso|geldautomaat|salaris|huur|kapsalon|kapper\w*|salon|studio|praktijk|garage|autobedrijf|bakkerij|slagerij|bloemen\w*|fysio\w*|tandarts\w*|dierenarts\w*|installatie\w*|bouw\w*|schoonmaak\w*|makelaar\w*|notaris\w*|advocat\w*|school|sport\w*|club|camping|pizzeria|snackbar|lunchroom|brasserie|bistro|boekhandel|drogist\w*|opticien|optiek|kinderopvang|webshop|online|media|design|consult\w*|advies|dienst\w*|centrum|markt|outlet)\b|\.com|\.nl|\.be/i;
 const PARTICLE = "(?:van|de|der|den|ter|te|het|la|le|el|da|di|du|von)";
 const NAME = `[A-ZÀ-Ý][a-zà-ÿ']+(?:-(?:${PARTICLE}\\s)?[A-ZÀ-Ý]?[a-zà-ÿ']+)*`;
 function alias(name) {
@@ -2955,6 +2997,7 @@ function anonymize(s) {
   rep(/\b[A-Z][a-zà-ÿ]+(?:straat|laan|weg|plein|gracht|kade|singel|dreef|steeg|pad|dijk|park)\s+\d+\s?[a-zA-Z]?\b/g, "contact");
   rep(/\b(?:kenmerk|referentie|ref|machtiging(?:skenmerk)?|incassant\s?id|eref|mref|crid|klantnummer|factuurnummer|pasvolgnr|pasnr|term(?:inal)?)\b[:.]?\s*\S+/gi, "refs");
   rep(/\b\d{6,}\b/g, "refs");
+  { const re = ownRe(); if (re) rep(new RegExp(re.source, "gi"), "names"); }
   // titles and initials: Dhr. J. Jansen, S. de Vries, J.P. van der Berg
   d = d.replace(new RegExp(`\\b(?:[Dd]hr|DHR|[Mm]evr|MEVR|[Mm]w|[Hh]r|[Mm]r|[Mm]rs|[Mm]s|[Ff]am)\\.?\\s+(?:[A-Z]\\.\\s?)*(?:(?:${PARTICLE}\\s)*${NAME}(?:\\s|$)){1,3}`, "g"), m => alias(m.replace(/^\w+\.?\s+/, "").trim()) + (/\s$/.test(m) ? " " : ""));
   d = d.replace(new RegExp(`\\b(?:[A-Z]\\.\\s?){1,4}(?:${PARTICLE}\\s){0,3}${NAME}`, "g"), m => BUSINESS.test(m) ? m : alias(m));
@@ -2964,19 +3007,43 @@ function anonymize(s) {
   d = d.split(" · ").map(seg => seg.replace(/^(.+?)\s+via\s+(?=(?:tikkie|bunq|payconiq|[\w ]*betaalverzoek|[\w ]*bank\b))/i, (m, n) => /^Persoon \d+$/.test(n) || BUSINESS.test(n.replace(/tikkie|betaalverzoek/gi, "")) ? m : alias(n.trim()) + " via ")).join(" · ");
   // a whole segment that reads as a person's name (e.g. CSV "Naam tegenpartij"); never for card payments, those are always shops
   d = d.split(" · ").filter(seg => !/^\s*\d{1,5}\s*$/.test(seg)).map(seg => !anonCard && looksLikePerson(seg) ? alias(seg) : seg).join(" · ");
-  d = d.replace(/\s{2,}/g, " ").replace(/\s+([,.;:])/g, "$1").replace(/(·\s*){2,}/g, "· ").replace(/^[\s·,;:-]+|[\s·,;:-]+$/g, "").trim();
+  d = d.replace(/\(\s*\)/g, " ").replace(/\s{2,}/g, " ").replace(/\s+([,.;:])/g, "$1").replace(/(·\s*){2,}/g, "· ").replace(/^[\s·,;:-]+|[\s·,;:-]+$/g, "").trim();
   return d || "(geen omschrijving)";
 }
 // bank descriptions in SEPA field form ("/TRTP/SEPA Incasso/…/NAME/PayPal/REMI/…") become "PayPal · what it was for";
 // card payments lose the "BEA, Google Pay" prefix and the card number. Without this every direct debit looked like one payee.
+// your own name, read from the head of a statement ("Rekeninghouder De heer I. Jansen"): kept on this device only.
+// It never shows in a description, and money to or from "you" at another bank is your own transfer.
+var OWN_NAME = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-own") || "null"); } catch (e) { return null; } })();
+function readHolder(text) {
+  const m = String(text).match(/(?:[Rr]ekeninghouder|[Tt]en name van|t\.n\.v\.)\s*:?\s+(?:(?:[Dd]e heer|[Mm]evrouw|[Dd]hr|[Mm]evr|[Mm]w|[Hh]r)\.?\s+)?((?:[A-Z]\.\s?){0,4})((?:(?:van|de|der|den|ter|ten)\s+){0,3}[A-ZÀ-Ý][a-zà-ÿ'-]{2,})/);
+  if (!m) return;
+  OWN_NAME = { init: (m[1].match(/[A-Z]/) || [""])[0], last: m[2].trim() };
+  try { localStorage.setItem(STORE + "-own", JSON.stringify(OWN_NAME)); } catch (e) {}
+}
+const ownRe = () => OWN_NAME && OWN_NAME.last ? new RegExp("\\b" + OWN_NAME.last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i") : null;
+// a counterparty that is you: your surname, and no other first initial
+function isOwnName(n) {
+  const re = ownRe(); if (!re || !n || !re.test(n) || BUSINESS.test(n.replace(re, ""))) return false;
+  const rest = n.replace(re, "").replace(/\b(van|de|der|den|ter|ten)\b/gi, "").trim(), first = (rest.match(/[A-Za-zÀ-ÿ]/) || [""])[0].toUpperCase();
+  return !rest || !OWN_NAME.init || first === OWN_NAME.init;
+}
+const PAY_PROVIDER = /stichting pay\.?nl|pay\.nl|derdengelden|buckaroo|mollie|adyen|stripe|unlimit|multisafepay|worldline|ingenico|\bccv\b|checkout\.com|skrill|paysafe/i;
 function tidyDesc(s) {
   const raw = String(s || "");
   let d = raw;
   if (/\/(TRTP|NAME|IBAN|REMI|EREF|CSID)\//i.test(d) || /\/N\s*·\s*AME\//i.test(d)) {
     const field = (j, k) => { const m = j.match(new RegExp("/" + k + "/\\s*([^/]*)", "i")); return m ? m[1].replace(/\s+/g, " ").trim() : ""; };
-    const spaced = d.replace(/\s*·\s*/g, " "), glued = d.replace(/\s*·\s*/g, "");
+    // a line break inside a field tag ("/N · AME/") or next to a slash or a dot is glued; any other break was a space
+    const fixed = d.replace(/\/([A-Z]{1,4})\s*·\s*([A-Z]{1,4})\//g, "/$1$2/").replace(/\/\s*·\s*/g, "/").replace(/\s*·\s*\//g, "/").replace(/\s*·\s*(?=\.[a-z])/gi, "");
+    const spaced = fixed.replace(/\s*·\s*/g, " "), glued = d.replace(/\s*·\s*/g, "");
     let name = field(spaced, "NAME"); const j = name ? spaced : glued; if (!name) name = field(glued, "NAME");
-    const remi = field(j, "REMI"), trtp = field(j, "TRTP");
+    let remi = field(j, "REMI"); const trtp = field(j, "TRTP");
+    // a payment provider in between (Pay.nl, Buckaroo, Mollie…): the shop is in the note ("Pay.nl inzake 50plus Mobiel", "Rrreis: …")
+    if (PAY_PROVIDER.test(name)) { const inz = remi.match(/\binzake\s+(.+)/i), lead = remi.match(/^([A-Za-z][\w .&'-]{2,30}?):/); const real = inz ? inz[1] : lead ? lead[1] : "";
+      if (real) { name = real.trim(); remi = ""; } }
+    name = name.replace(new RegExp("\\s+via\\s+(" + PAY_PROVIDER.source + ").*$", "i"), "");
+    if (isOwnName(name)) name = "Eigen rekening";
     // a payment request's note often holds the requester's name: leave it out
     const remiOk = remi && !/tikkie|betaalverzoek/i.test(name) && /[a-z]{3}/i.test(remi) && !/^(ustd|strd)\b/i.test(remi) && !/^[A-Z0-9]{12,}$/.test(remi.replace(/\s/g, ""));
     const out = [name || trtp, remiOk ? remi : ""].filter(Boolean).join(" · ");
@@ -2985,6 +3052,10 @@ function tidyDesc(s) {
   d = d.replace(/^(BEA|GEA|BETAALAUTOMAAT|PINBETALING)\s*,?\s*(Google Pay|Apple Pay|Betaalpas|Garmin Pay|Fitbit Pay)?\s*/i, "")
     .replace(/^(SumUp|Zettle_?|iZ|CCV|PAY|BCK|SQ|MSP|Mollie|Adyen)\s*\*\s*/i, "")
     .replace(/\s*·?\s*KAARTNUMMER:?\s*\**\s*\d*/i, "").replace(/\s*,?\s*·?\s*\*\*\d{3,4}\b/, "").replace(/\s*·?\s*Land:\s*[A-Z]{3}\b/i, "").replace(/\s*·?\s*NR:\s*\S+/i, "").replace(/\s*,\s*PAS\s?\d{3}\b/i, "").replace(/\s*·?\s*\d{2}\.\d{2}\.\d{2}\/\d{2}:\d{2}/, "");
+  // a card payment whose shop is only a code, with the website after it ("NLOV5X9… · www.ovpay.nl")
+  d = d.replace(/^[A-Z0-9]{12,}\s*·?\s*(?:www\.)?ovpay\.nl\b/i, "OVpay").replace(/^[A-Z0-9]{12,}\s*·\s*(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+\.[a-z]{2,})\b/i, "$1");
+  // a shop name the bank printed twice ("Ender KebapEnder Kebap")
+  d = d.replace(/^(.{4,40}?)\1(?=$|\s|·)/, "$1");
   d = d.replace(/\s{2,}/g, " ").replace(/^[\s·,;:-]+|[\s·,;:-]+$/g, "").trim();
   return (d || raw).slice(0, 160);
 }
@@ -3281,6 +3352,7 @@ function parseCAMT(text) {
 
 // ================= free text (PDF lines and pasted text) =================
 const AMT_RE = /(^|[^\d,.])([+\-−]\s?)?(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?![\d])(\s?(?:-|\+|CR|DB|Cr|Db)\b|-)?/g;
+const PDF_END_RE = /aantal (af|bij)schrijvingen|totaal (af|bij)geschreven|^rekeninghouder\b|^periode\b/i;
 const SKIP_RE = /saldo|totaal|subtotaal|\btotal\b|overgebracht|vorig|nieuw saldo|pagina|\bpage\b|rentevergoeding over|kredietlimiet|bladnummer|afschrift ?nr|rekeningoverzicht|\bvan\b.*\btot\b.*\d{4}/i;
 const INCOME_HINT = /salaris|loon|toeslag|ontvangen|storting|bijschrijving|teruggaaf|terugbetaling|refund|creditering|tikkie van|van:/i;
 function findAmounts(text) {
@@ -3339,8 +3411,10 @@ function parseLines(lines, year, cols) {
     let amts = findAmounts(text);
     if (dateHit) amts = amts.filter(a => !(a.start >= dateHit.index && a.start < dateHit.index + dateHit.raw.length));
     if (SKIP_RE.test(text) && !(dateHit && amts.length && !/saldo|totaal/i.test(text.replace(dateHit.raw, "")))) { last = null; continue; }
+    // the summary under the list ("Aantal afschrijvingen", "Totaal bijgeschreven") or a new page head ends the transaction above
+    if (PDF_END_RE.test(text)) { last = null; continue; }
     if (!amts.length) {
-      if (last && !dateHit && extra < 2 && text.length < 110 && !/^(datum|omschrijving|bedrag|af|bij)\b/i.test(text)) { last.desc = (last.desc + " · " + text).slice(0, 180); extra++; }
+      if (last && !dateHit && extra < 10 && text.length < 110 && !/^(datum|omschrijving|bedrag|af|bij)\b/i.test(text)) { last.desc = (last.desc + " · " + text).slice(0, 700); extra++; }
       continue;
     }
     const date = dateHit ? dateHit.date : lastDate;
@@ -3364,7 +3438,7 @@ function parseLines(lines, year, cols) {
       if (i > -1) { pick = amts[i]; sign = kinds[i] === "af" ? -1 : 1; }
       else if (amts.some(a => a.xr != null)) {
         // nothing in the af/bij columns: numbers inside the description (terminal ids, times), not a payment
-        if (last && extra < 3 && !kinds.includes("saldo")) { last.desc = (last.desc + " · " + text).slice(0, 180); extra++; }
+        if (last && extra < 10 && !kinds.includes("saldo") && !(amts.length === 1 && text === amts[0].raw && Math.abs(amts[0].val - Math.abs(last.amount)) < 0.005)) { last.desc = (last.desc + " · " + text).slice(0, 700); extra++; }
         continue;
       }
       else { const j = kinds.findIndex(k => k !== "saldo"); pick = amts[j > -1 ? j : 0]; }
@@ -3444,7 +3518,7 @@ async function parsePDF(buf) {
   }
   if (allText.replace(/\s/g, "").length < 40) throw new Error("scan");
   lastDocText = allText;
-  readBalances(allText);
+  readBalances(allText); readHolder(allText);
   const year = guessYear(allText);
   const res = [];
   let cols = null;
@@ -3470,7 +3544,7 @@ async function parseBuffer(name, buf, depth = 0) {
   const ext = (name.split(".").pop() || "").toLowerCase();
   const isPDF = u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46;
   const isZip = u8[0] === 0x50 && u8[1] === 0x4b;
-  if (isPDF) return { txs: await parsePDF(buf), kind: "PDF" };
+  if (isPDF) { const r = await parsePDF(buf); tagAcct(r, lastDocText); return { txs: r, kind: "PDF" }; }
   if (isZip && ["xlsx", "xlsm", "ods"].includes(ext)) return { txs: await parseXLSX(buf), kind: "Excel" };
   if (isZip) {
     if (depth > 1) return { txs: null };
@@ -3488,7 +3562,8 @@ async function parseBuffer(name, buf, depth = 0) {
   if (ext === "xls" && u8[0] === 0xd0) return { txs: await parseXLSX(buf), kind: "Excel" };
   const text = decode(buf);
   lastDocText = text;
-  return { txs: parseCAMT(text) || parseMT940(text) || parseCSVText(text) || parseFreeText(text), kind: /BkToCstmrStmt/.test(text) ? "CAMT.053" : /:61:/.test(text) ? "MT940" : "tekst" };
+  const r = parseCAMT(text) || parseMT940(text) || parseCSVText(text) || parseFreeText(text); tagAcct(r, text);
+  return { txs: r, kind: /BkToCstmrStmt/.test(text) ? "CAMT.053" : /:61:/.test(text) ? "MT940" : "tekst" };
 }
 const fileSource = files => async (progress) => {
   const list = [], problems = [], texts = [];
@@ -3698,6 +3773,7 @@ async function runPipeline(source, name) {
     const S2 = readByAI ? 3 : 2;
     step(S2, "run", readByAI ? "Namen en nummers weghalen voor het bewaren…" : "Indelen en persoonsgegevens weghalen…");
     let ruled = 0;
+    for (const t of list) if (!t._ctr && !t.anon) { const c = String(t.desc).match(/(?:\/IBAN\/|\bIBAN:?\s*|tegenrekening:?\s*)([A-Z]{2}\d{2}\s?[A-Z]{4}(?:\s?\d{2,4}){2,4})/i); if (c) t._ctr = c[1].replace(/\s/g, "").toUpperCase(); }
     for (let i = 0; i < list.length; i++) { anonymizeTx(list[i]); if (applyRule(list[i])) ruled++; if (i % 25 === 0) { setP(25 + 15 * i / list.length); await tick(); } }
     if (ruled) step(S2, "run", `${ruled} regels ingedeeld met jouw eigen regels…`);
     const byAccount = markTransfers(list);
@@ -3754,15 +3830,14 @@ async function runPipeline(source, name) {
     }
     setP(75);
     // 4 — AI insights
-    step(4, "run", budgetOn ? "AI maakt een budgetvoorstel en een maandverslag…" : "AI schrijft je maandverslag…");
-    stop = creep(97);
-    const [b, r] = await Promise.allSettled([budgetOn ? budgetAI() : Promise.resolve(0), reportAI()]);
-    stop();
-    const okB = b.status === "fulfilled" && b.value > 0, okR = r.status === "fulfilled";
-    if (okB || okR) step(4, "done", [okB ? "Budgetvoorstel" : null, okR ? "maandverslag" : null].filter(Boolean).join(" en ") + " klaar");
-    else step(4, "err", aiErr(r.reason || b.reason) || "Niet gelukt, probeer het later via Budget en Overzicht");
+    if (budgetOn) {
+      step(4, "run", "AI maakt een budgetvoorstel…"); stop = creep(97);
+      const [b] = await Promise.allSettled([budgetAI()]); stop();
+      if (b.status === "fulfilled" && b.value > 0) step(4, "done", "Budgetvoorstel klaar");
+      else step(4, "err", aiErr(b.reason) || "Niet gelukt, probeer het later via Uitgaven per categorie › Budget");
+    } else step(4, "done", "Je grafieken en overzichten staan klaar");
     setP(100);
-    finishRun("Klaar", `${fresh.length} transacties toegevoegd en gecontroleerd. Je overzicht, budget en verslag staan klaar.`);
+    finishRun("Klaar", `${fresh.length} transacties toegevoegd en gecontroleerd. Je overzicht staat klaar.`);
   } catch (e) {
     $("run-title").textContent = "Er ging iets mis"; $("run-sub").textContent = "Probeer het bestand opnieuw toe te voegen.";
   } finally {
@@ -3948,7 +4023,14 @@ function importTxs(list, problems = [], name = "Import") {
     if (i > -1) { flipped.push(txs[i]); txs.splice(i, 1); lastRemoved++; }
   }));
   totalsSeen = [];
-  pendingBalances.forEach(b => { balances[b.date] = Math.round(b.v * 100) / 100; }); pendingBalances = [];
+  pendingBalances.forEach(b => {
+    const v = Math.round(b.v * 100) / 100;
+    if (b.acc && extra.mainAcc && b.acc !== extra.mainAcc) { const ab = (extra.accBal = extra.accBal || {}); ab[b.acc] = ab[b.acc] || {}; ab[b.acc][b.date] = v; const ks = Object.keys(ab[b.acc]).sort(); ks.slice(0, -24).forEach(k => delete ab[b.acc][k]); }
+    else balances[b.date] = v;
+  }); pendingBalances = [];
+  // rows read before accounts were known get their account when the statement is read again
+  const accByK = {}; list.forEach(t => { if (t.acc) accByK[txK(t)] = t.acc; });
+  if (Object.keys(accByK).length) txs.forEach(t => { if (!t.acc && accByK[txK(t)]) t.acc = accByK[txK(t)]; });
   txs.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   const months = [...new Set([...added, ...flipped].map(t => monthKey(t.date)))].sort();
   if (months.length) currentMonth = months[months.length - 1];
@@ -4218,9 +4300,14 @@ function render() {
   const fc = $("f-cat"), prev = fc.value; fc.replaceChildren(el("option", { value: "", textContent: "Alle categorieën" }));
   ALL_CATS.filter(c => list.some(t => t.cat === c)).forEach(c => fc.append(el("option", { value: c, textContent: c })));
   fc.value = [...fc.options].some(o => o.value === prev) ? prev : "";
+  const fa = $("f-acc"), prevA = fa.value; fa.hidden = !multiAcc();
+  fa.replaceChildren(el("option", { value: "", textContent: "Alle rekeningen" }), ...accList().map(h => el("option", { value: h, textContent: accName(h) })),
+    ...(multiAcc() && txs.some(t => !t.acc && !t.manual) ? [el("option", { value: "-", textContent: "Rekening onbekend" })] : []));
+  fa.value = [...fa.options].some(o => o.value === prevA) ? prevA : "";
   renderTable();
   renderBudget(); applyCatMode(); renderPipeline(); renderPrivacyBox(); renderReview();
-  renderReport(); renderStore(); renderHistory(); renderPayslips(); renderIncome(); renderBadges(); renderCalendar(); renderBuyWhen();
+  renderStore(); renderHistory(); renderPayslips(); renderIncome(); renderBadges(); renderBuyWhen();
+  try { renderCheckup(); } catch (e) { console.error(e); }
   renderSignals(); renderSubs(); renderRules(); renderGoals(); renderAiStrip(); renderPlanning(); renderTerugblik(); applyHidden(); setTimeout(fitTiles, 0);
   if (animateNow) settleSoon();
   animateNow = false; // later renders (small edits) stay still
@@ -4289,22 +4376,6 @@ function renderFuture() {
 
 // ---------- month trend: income vs expenses per month, last 12 months ----------
 // ---------- saved AI report for the selected month ----------
-function renderReport() {
-  if (repCtl) return; // streaming
-  const year = !isMonth(currentMonth);
-  $("rep-title").textContent = year ? (isYear(currentMonth) ? `Jaaroverzicht ${currentMonth}` : "Overzicht over alles") : "Maandverslag";
-  const out = $("rep-out"), r = reports[currentMonth];
-  if (r && r.text) {
-    renderMarkdown(out, r.text);
-    $("rep-meta").textContent = `Bewaard ${year ? "overzicht" : "verslag"} van ${periodLabel()} · geschreven op ${new Date(r.at).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}`;
-    $("rep-go").textContent = "Opnieuw schrijven";
-  } else {
-    out.replaceChildren(el("p", { className: "muted", textContent: year
-      ? `Nog geen overzicht voor ${periodLabel()}. De AI zet het jaar voor je op een rij: de grote lijnen, je beste en zwaarste maanden, wat er veranderde en voornemens voor volgend jaar.`
-      : `Nog geen verslag voor ${periodLabel()}. Een persoonlijk verslag: hoe je ervoor staat, wat opvalt en wat je volgende maand anders kunt doen. Verslagen worden per maand bewaard. Kies "Heel ${currentMonth.slice(0, 4)}" voor een jaaroverzicht.` }));
-    $("rep-meta").textContent = ""; $("rep-go").textContent = year ? "Schrijf overzicht" : "Schrijf verslag";
-  }
-}
 
 // ---------- storage overview, history, backup ----------
 function renderStore() {
@@ -4896,7 +4967,7 @@ function balanceAnchor(from, to) {
   return pick ? { date: pick, v: balances[pick] } : null;
 }
 const dGap = (a, b) => Math.abs(new Date(a + "T00:00:00") - new Date(b + "T00:00:00")) / 864e5;
-const sumTx = (a, b) => txs.reduce((s, t) => t.date > a && t.date <= b ? s + t.amount : s, 0); // (a, b]
+const sumTx = (a, b) => txs.reduce((s, t) => t.date > a && t.date <= b && onMain(t) ? s + t.amount : s, 0); // (a, b], on the account the balances belong to
 // your balance at the end of day k: forward from the last statement balance before it (or back from the next one).
 // Every balance on a statement is a fixed point, so a missing row only affects its own stretch, not every month after it.
 function balanceOn(k) {
@@ -4927,7 +4998,7 @@ async function fixGapsAI(gaps, out, btn) {
   btn.disabled = true; out.replaceChildren(thinking("Even uitzoeken waar het verschil zit…"));
   const lines = [];
   gaps.slice(0, 4).forEach((g, n) => {
-    const inGap = txs.filter(t => t.date > g.from && t.date <= g.to).sort((a, b) => a.date.localeCompare(b.date));
+    const inGap = txs.filter(t => t.date > g.from && t.date <= g.to && onMain(t)).sort((a, b) => a.date.localeCompare(b.date));
     lines.push(`VERSCHIL ${n + 1}: saldo op ${g.from} volgens afschrift ${balances[g.from].toFixed(2)}, saldo op ${g.to} volgens afschrift ${balances[g.to].toFixed(2)}. ` +
       `De transacties daartussen (na ${g.from} tot en met ${g.to}) tellen op tot ${sumTx(g.from, g.to).toFixed(2)}. Er moet dus ${(balances[g.to] - balances[g.from]).toFixed(2)} uitkomen; het verschil is ${g.diff.toFixed(2)} ` +
       `(positief = er mist geld dat binnenkwam of er staat een uitgave te veel; negatief = er mist een uitgave of er staat iets dat binnenkwam te veel).`);
@@ -5105,11 +5176,11 @@ function amountQuery(q) {
   return null;
 }
 function renderTable() {
-  const qRaw = $("q").value.trim(), q = qRaw.toLowerCase(), fc = $("f-cat").value;
-  const everywhere = $("q-all").checked && (q || fc);
+  const qRaw = $("q").value.trim(), q = qRaw.toLowerCase(), fc = $("f-cat").value, fa = multiAcc() ? $("f-acc").value : "";
+  const everywhere = $("q-all").checked && (q || fc || fa);
   const amt = q ? amountQuery(qRaw) : null;
   const base = everywhere ? txs : visible();
-  const list = base.filter(t => (!fc || t.cat === fc) && (!q || (amt ? amt(Math.abs(t.amount)) : (t.desc.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q)))));
+  const list = base.filter(t => (!fc || t.cat === fc) && (!fa || (fa === "-" ? !t.acc && !t.manual : t.acc === fa)) && (!q || (amt ? amt(Math.abs(t.amount)) : (t.desc.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q)))));
   const showYear = everywhere || !isMonth(currentMonth);
   const tb = $("tbody"); tb.replaceChildren();
   for (const t of (everywhere ? list.slice().sort((a, b) => b.date.localeCompare(a.date)) : list).slice(0, 1500)) {
@@ -5134,7 +5205,8 @@ function renderTable() {
       el("td", { className: "date", textContent: fmtDate(t.date) + (showYear ? " '" + t.date.slice(2, 4) : "") }),
       el("td", { className: "desc", title: t.orig ? "Origineel (alleen op dit apparaat): " + t.orig : "" }, t.desc,
         t.unsure ? el("span", { className: "unsure", textContent: "controleer", title: "Af of bij kon niet zeker bepaald worden" }) : null,
-        t.checked ? el("span", { className: "checked-badge", textContent: "AI ✓", title: "Gecontroleerd door AI" }) : null),
+        t.checked ? el("span", { className: "checked-badge", textContent: "AI ✓", title: "Gecontroleerd door AI" }) : null,
+        t.acc && !fa && multiAcc() ? el("span", { className: "acc-tag", textContent: accName(t.acc) }) : null),
       el("td", {}, el("span", { className: "chip" }, dot, sel)),
       el("td", { className: "amt " + (t.amount >= 0 ? "in" : ""), textContent: signed(t.amount) }),
       el("td", { className: "act" }, edit, flip, del)));
@@ -5143,9 +5215,9 @@ function renderTable() {
   const total = list.filter(counted).reduce((a, t) => a + t.amount, 0);
   $("tx-count").textContent = everywhere
     ? `${list.length} transacties gevonden in alle maanden · samen ${signed(total)}` + (list.length > 1500 ? " (de nieuwste 1.500 getoond)" : "")
-    : `${list.length} van ${visible().length} transacties` + ((q || fc) && list.length ? ` · samen ${signed(total)}` : "");
+    : `${list.length} van ${visible().length} transacties` + ((q || fc || fa) && list.length ? ` · samen ${signed(total)}` : "");
 }
-$("q").oninput = renderTable; $("f-cat").onchange = renderTable; $("q-all").onchange = renderTable;
+$("q").oninput = renderTable; $("f-cat").onchange = renderTable; $("f-acc").onchange = renderTable; $("q-all").onchange = renderTable;
 $("tbody").addEventListener("click", e => { if (e.target.closest("button, select, a, input")) return; const tr = e.target.closest("tr"); if (!tr) return; const was = tr.classList.contains("open"); $("tbody").querySelectorAll("tr.open").forEach(x => x.classList.remove("open")); if (!was) tr.classList.add("open"); });
 $("month").onchange = e => { currentMonth = e.target.value; animNext(); render(); };
 $("new-month").onclick = () => {
@@ -5197,7 +5269,7 @@ $("priv-toggle").onclick = () => {
 let sample = null, sampleCap = null, aiBlock = ""; // sampleCap: what Claude gives; sample: what the app may use (none in Handmatig)
 const AI_OFF = "AI werkt alleen als je deze pagina in Claude opent. Inlezen, privacyfilter, grafieken en inzichten werken wel.";
 const AI_MANUAL = ""; // Handmatig: the AI parts are hidden, so no note is needed
-const AI_NOTES = ["chk-note", "bud-note", "rep-note", "chat-note"];
+const AI_NOTES = ["chk-note", "bud-note", "chat-note"];
 function disableAI(msg) { document.querySelectorAll(".ai-btn").forEach(b => b.disabled = true); AI_NOTES.forEach(id => $(id).textContent = msg); }
 function applyAI(quiet) { // quiet: while your data is loading, the page is drawn right after
   sample = NOAI(aiMode) ? null : sampleCap;
@@ -5603,54 +5675,6 @@ function renderMarkdown(box, text) {
     else { ul = null; box.append(el("p", {}, inline(line))); }
   }
 }
-let repCtl = null;
-$("rep-go").onclick = () => { reportAI().catch(() => {}); };
-// writes the report into the panel; rejects (after showing the error) so the pipeline can report it too
-async function reportAI() {
-  if (!sample || !visible().length) return;
-  if (repCtl) repCtl.abort();
-  const out = $("rep-out"); out.replaceChildren(thinking("Het verslag wordt geschreven…"));
-  $("rep-go").disabled = true; $("rep-stop").hidden = false; $("rep-note").textContent = "";
-  const ctl = repCtl = new AbortController();
-  try {
-    const period = currentMonth;
-    const monthPrompt = `Je bent een persoonlijke budgetcoach. Schrijf een maandverslag op basis van de bankgegevens hieronder.
-${RULES_NL}
-Gebruik precies deze kopjes, elk op een eigen regel die begint met "## ":
-## Hoe je ervoor staat
-(2-3 zinnen met de kerncijfers en een eerlijk oordeel)
-## Waar je geld heen ging
-(3-5 punten met "- ", met bedragen en percentages)
-## Wat opvalt
-(2-4 punten: grote of ongewone posten, abonnementen met jaarbedrag, dubbele betalingen)
-## Drie acties voor volgende maand
-(precies 3 genummerde, concrete acties met geschatte besparing)
-Geen tabellen, geen andere opmaak.`;
-    const yearPrompt = `Je bent een persoonlijke budgetcoach. Schrijf een jaaroverzicht over ${periodLabel(period)} op basis van de bankgegevens hieronder (maandtotalen, categorieën en de grootste transacties).
-${RULES_NL}
-Gebruik precies deze kopjes, elk op een eigen regel die begint met "## ":
-## Het jaar in het kort
-(3-4 zinnen: totaal binnen, uit, gespaard, gemiddeld per maand, en een eerlijk oordeel)
-## Beste en zwaarste maanden
-(2-4 punten met "- ": welke maanden en waarom)
-## Wat er veranderde
-(3-5 punten: categorieën die stegen of daalden, prijsstijgingen, nieuwe vaste lasten)
-## Voornemens voor volgend jaar
-(precies 3 genummerde, concrete voornemens met een bedrag per maand)
-Geen tabellen, geen andere opmaak.`;
-    const { text: repText, truncated } = await sample(`${isMonth(period) ? monthPrompt : yearPrompt}
-
-GEGEVENS:
-${dataBlock(isMonth(period) ? 300 : 150)}`, { signal: ctl.signal, onText: ({ text }) => renderMarkdown(out, text) });
-    if (truncated) $("rep-note").textContent = "Het verslag is afgekapt. Kies één maand voor een volledig verslag.";
-    if (!isSample) { reports[period] = { text: repText, at: new Date().toISOString() }; save(); }
-  } catch (e) {
-    if (e && e.text) renderMarkdown(out, e.text); else if (!e || e.code !== "cancelled") out.replaceChildren();
-    const m = aiErr(e); if (m) $("rep-note").textContent = m;
-    throw e;
-  } finally { if (repCtl === ctl) { $("rep-go").disabled = !sample; $("rep-stop").hidden = true; repCtl = null; } }
-}
-$("rep-stop").onclick = () => repCtl && repCtl.abort();
 
 // ---------- chat ----------
 let turns = [], chatCtl = null;
@@ -5961,6 +5985,7 @@ function project(model, scn) {
   const autoTo = autoPct ? acc.find(a => a.type === "beleg") : null;
   const sweepTo = autoPct ? null : acc.find(a => a.sweep != null); // "keep at most € X on your account, the rest goes to this investment"
   let pool = 0; // money that piles up on top of the savings accounts you entered
+  const debtOn = plans.some(p => p.debt);
   const bigV = parts.variable.filter(v => v.amt >= 25), smallV = parts.variable.filter(v => v.amt < 25);
   return planHorizon().map(m => {
     // your own numbers for this month (typed into the year table) win over the expectation
@@ -5976,8 +6001,9 @@ function project(model, scn) {
       if (a.type === "spaar") { const i = a.v * a.r / 12; interest += i; a.v += i; }
       else if (a.type === "beleg") { const g = a.v * (Math.pow(1 + a.r, 1 / 12) - 1), mo = ed.inleg != null ? (a === acc.find(x => x.type === "beleg") ? +ed.inleg : 0) : a.mo; rendement += g; a.v += g + mo; inleg += mo; }
       else if (a.type === "bezit") a.v = a.v * Math.pow(1 + a.r, 1 / 12);
-      else if (a.type === "schuld") a.v = Math.max(0, a.v * (1 + a.r / 12) - a.mo); // the payment itself is already in your expenses
+      else if (a.type === "schuld" && !debtOn) a.v = Math.max(0, a.v * (1 + a.r / 12) - a.mo); // the payment itself is already in your expenses
     });
+    if (debtOn) debtStep(acc.filter(a => a.type === "schuld"), -items.filter(i => i.plan && i.plan.debt).reduce((a, i) => a + i.amt, 0), (extra.debtPlan || {}).strat, true);
     const plannedIn = items.filter(i => i.amt > 0).reduce((a, i) => a + i.amt, 0), plannedOut = -items.filter(i => i.amt < 0).reduce((a, i) => a + i.amt, 0);
     const altM = ed.alt != null ? +ed.alt - interest : alt;
     const net = inc + altM + interest - fixed - vari + plannedIn - plannedOut;
@@ -6040,6 +6066,182 @@ function openWorth() {
     c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); if (!assets.length) { const n = $("a-name"); if (n) n.focus({ preventScroll: true }); } }, 120);
 }
 $("h-worth").onclick = openWorth; $("h-worth-chip").onclick = openWorth;
+function openDebts() {
+  go("planning"); setFold("debt-card", false); applyFolds();
+  setTimeout(() => { const c = $("debt-card"), box = $("sp-extra-cards"); if (!c) return; if (box && c.parentElement === box) box.prepend(c);
+    c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 120);
+}
+// ================= Financiële check-up =================
+// a few rules of thumb on your last full months: buffer, what you keep, fixed costs, housing, debts, subscriptions, eating out, the trend
+function checkup() {
+  const months = [...new Set(txs.filter(counted).map(t => monthKey(t.date)))].sort();
+  const full = months.filter(m => m < ymNow()), basis = (full.length ? full : months).slice(-3), n = basis.length;
+  if (!n) return null;
+  const per = basis.map(m => stats(txs.filter(t => monthKey(t.date) === m)));
+  const avg = f => per.reduce((a, s) => a + f(s), 0) / n;
+  const inc = avg(s => s.inc - ONE_OFF.reduce((b, c) => b + ((s.incCats.find(([k]) => k === c) || [0, 0])[1]), 0));
+  const exp = avg(s => s.exp), cat = c => avg(s => s.cm[c] || 0);
+  if (inc < 50 && exp < 50) return null;
+  let fixed = 0; try { fixed = planModel().fixed; } catch (e) {}
+  const pct = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
+  const out = [];
+  const item = (k, icon, label, level, value, tip, act) => out.push({ k, icon, label, level, value, tip, act });
+  // 1. buffer: money on savings accounts against a month of spending
+  const spaar = assets.filter(a => a.type === "spaar").reduce((a, x) => a + (+x.value || 0), 0);
+  const need = Math.round(exp * 3 / 100) * 100;
+  if (!assets.some(a => a.type === "spaar")) item("buf", "🛟", "Buffer", "none", "onbekend", "Vul in wat er op je rekeningen staat; dan zie je hoeveel maanden je vooruit kunt.", ["Spaargeld invullen", openWorth]);
+  else { const mo = exp > 0 ? spaar / exp : 9; const has = goals.some(g => /buffer/i.test(g.name));
+    item("buf", "🛟", "Buffer", mo >= 3 ? "ok" : mo >= 1 ? "mid" : "bad", `${String(Math.floor(mo * 10) / 10).replace(".", ",")} ${Math.floor(mo * 10) === 10 ? "maand" : "maanden"}`,
+      mo >= 3 ? `Je kunt ${Math.floor(mo)} maanden je gewone uitgaven betalen zonder inkomen. Mooi zo.` : `Een buffer van ongeveer 3 maanden uitgaven (${eur0.format(need)}) vangt een kapotte wasmachine of een gat in je inkomen op.` + (has ? " Je bufferdoel staat in Planning." : ""),
+      mo >= 3 || has ? null : ["Maak een bufferdoel", () => { goals.push({ id: Date.now().toString(36), name: "🛟 Buffer", amount: Math.max(100, need - Math.round(spaar / 100) * 100), month: addMonths(ymNow(), 12), saved: 0, created: new Date().toISOString() }); if (!isSample) save(); render(); go("planning"); setTimeout(() => { const h = $("goal-h"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); showToast("Bufferdoel gemaakt voor over een jaar. Pas het bedrag of de datum gerust aan."); }]); }
+  // 2. what you keep of your income
+  const keep = pct(inc - exp, inc);
+  item("keep", "🐷", "Wat je overhoudt", keep >= 10 ? "ok" : keep >= 0 ? "mid" : "bad", inc > 0 ? `${keep}% van je inkomen` : "geen inkomen",
+    keep >= 10 ? `Gemiddeld ${eur0.format(inc - exp)} per maand. Zet een deel daarvan vast opzij, dan gebeurt het vanzelf.` : keep >= 0 ? "Probeer naar 10% te gaan: kijk bij je grootste categorieën waar wat af kan." : `Je gaf gemiddeld ${eur0.format(exp - inc)} per maand meer uit dan er binnenkwam.`,
+    ["Naar je planning", () => go("planning")]);
+  // 3. fixed costs
+  if (fixed > 0 && inc > 0) { const f = pct(fixed, inc);
+    item("fixed", "📌", "Vaste lasten", f <= 50 ? "ok" : f <= 65 ? "mid" : "bad", `${f}% van je inkomen`,
+      f <= 50 ? `${eur0.format(fixed)} per maand ligt vast; je houdt ruimte voor de rest.` : `Met ${eur0.format(fixed)} per maand ligt veel vast. Kijk of een verzekering, energiecontract of abonnement goedkoper kan.`,
+      ["Bekijk vaste lasten", () => { go("planning"); openSubs(); }]); }
+  // 4. housing
+  const wonen = cat("Wonen");
+  if (wonen > 0 && inc > 0) { const w = pct(wonen, inc);
+    item("home", "🏠", "Wonen", w <= 33 ? "ok" : w <= 40 ? "mid" : "bad", `${w}% van je inkomen`,
+      w <= 33 ? "Huur of hypotheek past goed bij je inkomen." : "Wonen kost een groot deel van je inkomen. Kijk of je recht hebt op huurtoeslag, of dat je hypotheek goedkoper kan.",
+      w > 33 ? ["Bekijk Wonen", openCat("Wonen")] : null); }
+  // 5. debts (a mortgage is no consumer debt)
+  const debts = assets.filter(a => a.type === "schuld" && (+a.value || 0) > 0), consumer = debts.filter(a => !/hypotheek|mortgage/i.test(a.name || ""));
+  if (!consumer.length) item("debt", "💳", "Schulden", "ok", debts.length ? "alleen hypotheek" : "geen", debts.length ? "Naast je hypotheek heb je geen schulden ingevuld." : "Geen schulden ingevuld. Heb je wel een lening of creditcard? Vul die in, dan rekent Geldkompas mee.", debts.length ? null : ["Schuld invullen", () => { openWorth(); setTimeout(() => { const t = $("a-type"); if (t) { t.value = "schuld"; t.dispatchEvent(new Event("change")); } }, 200); }]);
+  else { const mo = consumer.reduce((a, d) => a + (+d.monthly || 0), 0), tot = consumer.reduce((a, d) => a + (+d.value || 0), 0), dear = consumer.some(d => (+d.rate || 0) >= 8), r = pct(mo, inc);
+    item("debt", "💳", "Schulden", r > 15 || (dear && r > 5) ? "bad" : "mid", `${eur0.format(tot)}`, (dear ? "Je hebt een dure schuld (8% rente of meer): die eerst aflossen levert het meeste op. " : "") + `Je lost ${eur0.format(mo)} per maand af (${r}% van je inkomen).`,
+      [plans.some(p => p.debt) ? "Bekijk je aflosplan" : "Maak een aflosplan", openDebts]); }
+  // 6. subscriptions
+  let subs = 0; try { subs = subscriptions().filter(x => !x.stopped && x.cat === "Abonnementen").reduce((a, x) => a + x.monthly, 0); } catch (e) {}
+  if (subs > 0 && inc > 0) { const sp = pct(subs, inc);
+    item("subs", "🔁", "Abonnementen", sp <= 3 ? "ok" : sp <= 6 ? "mid" : "bad", `${eur0.format(subs * 12)} per jaar`,
+      sp <= 3 ? "Je abonnementen blijven binnen de perken." : "Abonnementen tellen op. Zeg op wat je een maand niet gebruikte.", ["Bekijk abonnementen", () => { go("planning"); openSubs(); }]); }
+  // 7. eating out and delivery: the easiest leak to close
+  const eat = cat("Uit eten & bezorging");
+  if (eat > 0 && inc > 0) { const e = pct(eat, inc);
+    item("eat", "🍕", "Uit eten en bezorging", e <= 5 ? "ok" : e <= 10 ? "mid" : "bad", `${eur0.format(eat)} per maand`,
+      e <= 5 ? "Netjes binnen een gewone marge." : `Dat is ${eur0.format(eat * 12)} per jaar. De helft minder scheelt ${eur0.format(eat * 6)}.`, e > 5 ? ["Bekijk de uitgaven", openCat("Uit eten & bezorging")] : null); }
+  // 8. the trend over the last six full months
+  const last6 = full.slice(-6);
+  if (last6.length >= 3) { const plus = last6.filter(m => { const s = stats(txs.filter(t => monthKey(t.date) === m)); return s.inc - s.exp >= 0; }).length, minus = last6.length - plus;
+    item("trend", "📈", "Afgelopen maanden", minus <= 1 ? "ok" : minus <= Math.floor(last6.length / 2) ? "mid" : "bad", `${plus} van ${last6.length} maanden plus`,
+      minus <= 1 ? "Je houdt vrijwel elke maand geld over." : "In meerdere maanden ging er meer uit dan er binnenkwam. Terugblik laat per maand zien wat er anders was.", ["Naar Terugblik", () => go("terugblik")]); }
+  return { items: out, basis, inc, exp };
+}
+function renderCheckup() {
+  const card = $("hc-card"); if (!card) return;
+  const r = txs.length ? checkup() : null;
+  card.hidden = !r || r.items.length < 3; if (card.hidden) return;
+  const ok = r.items.filter(i => i.level === "ok").length, bad = r.items.filter(i => i.level === "bad").length, scored = r.items.filter(i => i.level !== "none").length;
+  $("hc-sub").textContent = `Op basis van ${r.basis.length === 1 ? monthLabel(r.basis[0]) : `${monthLabel(r.basis[0])} t/m ${monthLabel(r.basis[r.basis.length - 1])}`}`;
+  const word = bad === 0 && ok >= scored - 1 ? "Je geldzaken staan er gezond voor" : bad >= 3 ? "Hier valt het meeste te winnen" : "Een paar punten om aan te werken";
+  $("hc-score").replaceChildren(el("div", { className: "chk-dots", "aria-hidden": "true" }, ...r.items.map(i => el("i", { className: "lv-" + i.level, title: i.label }))),
+    el("strong", { textContent: word }), el("span", { className: "small muted", textContent: ` · ${ok} van ${scored} op groen` }));
+  const order = { bad: 0, mid: 1, none: 2, ok: 3 }, open = card.classList.contains("hc-all");
+  const shown = r.items.slice().sort((a, b) => order[a.level] - order[b.level]).filter(i => open || i.level !== "ok");
+  const good = r.items.filter(i => i.level === "ok");
+  const more = $("hc-more"); more.hidden = !good.length;
+  if (good.length) {
+    const tg = el("button", { type: "button", className: "quiet small", textContent: open ? "Minder tonen" : "Toon uitleg", "aria-expanded": String(open) });
+    tg.onclick = () => { card.classList.toggle("hc-all"); renderCheckup(); };
+    more.replaceChildren(el("span", { className: "hc-good" }, el("strong", { textContent: "Goed: " }), good.map(i => `${i.icon} ${i.label} (${i.value})`).join(" · ")), tg);
+  }
+  $("hc-list").replaceChildren(...shown.map(i => {
+    const btn = i.act && (i.level !== "ok" || i.k === "debt") ? el("button", { type: "button", className: "quiet small chk-act", textContent: i.act[0] + " ›" }) : null;
+    if (btn) btn.onclick = i.act[1];
+    return el("li", { className: "chk-item lv-" + i.level },
+      el("span", { className: "chk-ic", "aria-hidden": "true", textContent: i.icon }),
+      el("div", { className: "chk-main" },
+        el("div", { className: "chk-top" }, el("strong", { textContent: i.label }), el("span", { className: "chk-val", textContent: i.value }),
+          el("span", { className: "chk-lv", textContent: { ok: "goed", mid: "let op", bad: "aandacht", none: "nog in te vullen" }[i.level] })),
+        el("p", { className: "small", textContent: i.tip }), btn));
+  }));
+}
+// ================= Schulden aflossen =================
+// one month for a set of debts {v, r (per year, as a fraction), mo}: interest, the usual payment, then the extra.
+// With roll, the payment of a debt that is paid off goes on to the next one ("hoogste rente eerst" or "kleinste eerst").
+function debtStep(ds, extraAmt, strat, roll) {
+  let free = extraAmt || 0, interest = 0;
+  ds.forEach(d => { if (d.v <= 0.005) { d.v = 0; if (roll) free += d.mo; return; }
+    const i = d.v * d.r / 12; interest += i; d.v += i; const p = Math.min(d.v, d.mo); d.v -= p; if (roll) free += d.mo - p; });
+  const order = ds.filter(d => d.v > 0.005).sort(strat === "small" ? (a, b) => a.v - b.v : (a, b) => b.r - a.r || a.v - b.v);
+  for (const d of order) { if (free <= 0) break; const p = Math.min(d.v, free); d.v -= p; free -= p; }
+  return interest;
+}
+// month by month until everything is paid (at most 50 years): when each debt is done, and the interest on the way
+function debtSim(list, extraAmt, strat, roll) {
+  const ds = list.map(a => ({ a, v: +a.value || 0, r: (+a.rate || 0) / 100, mo: +a.monthly || 0, done: null }));
+  let m = ymNow(), interest = 0;
+  for (let k = 0; k < 600 && ds.some(d => d.v > 0.005); k++) { m = addMonths(m, 1); interest += debtStep(ds, extraAmt, strat, roll); ds.forEach(d => { if (d.v <= 0.005 && !d.done) d.done = m; }); }
+  return { ds, interest, end: ds.every(d => d.done) ? ds.reduce((a, d) => d.done > a ? d.done : a, "") : null };
+}
+var debtExtra = null;
+function renderDebts() {
+  const box = $("debt-body"); if (!box) return;
+  const list = assets.filter(a => a.type === "schuld" && +a.value > 0);
+  if (!list.length) {
+    const b = el("button", { type: "button", className: "small", textContent: "Schuld of lening invullen" });
+    b.onclick = () => { setFold("as-card", false); openWorth(); setTimeout(() => { const t = $("a-type"); if (t) { t.value = "schuld"; t.dispatchEvent(new Event("change")); } }, 150); };
+    box.replaceChildren(el("p", { className: "muted", style: "margin:0 0 10px", textContent: "Je hebt nog geen schuld of lening ingevuld. Vul bij Je vermogen het bedrag, de rente en wat je per maand aflost in; dan zie je hier wanneer je schuldenvrij bent." }), b);
+    return;
+  }
+  const mL = m => m ? monthLabel(m) : "nooit";
+  const base = debtSim(list, 0, "rate", false);
+  const rows = base.ds.map(d => { const stuck = d.mo <= (+d.a.value || 0) * d.r / 12 + 0.005;
+    return el("tr", {}, el("td", { textContent: `💳 ${d.a.name}` }), el("td", { className: "num", textContent: eur0.format(+d.a.value) }), el("td", { className: "num", textContent: (+d.a.rate || 0).toLocaleString("nl-NL") + "%" }),
+      el("td", { className: "num", textContent: d.mo ? eur0.format(d.mo) : "–" }), el("td", { className: "num" + (stuck ? " warn" : ""), textContent: stuck ? "loopt niet af" : mL(d.done) })); });
+  const tbl = el("div", { className: "tbl-wrap", style: "max-height:none" }, el("table", { className: "oc-table debt-tbl" },
+    el("thead", {}, el("tr", {}, el("th", { textContent: "Schuld" }), el("th", { className: "num", textContent: "Nog" }), el("th", { className: "num", textContent: "Rente" }), el("th", { className: "num", textContent: "Per maand" }), el("th", { className: "num", textContent: "Afgelost" }))),
+    el("tbody", {}, ...rows)));
+  const out = [tbl];
+  if (base.ds.some(d => d.mo <= (+d.a.value || 0) * d.r / 12 + 0.005)) out.push(el("p", { className: "small", style: "color:var(--out);margin:8px 0 0", textContent: "Bij een schuld is je aflossing lager dan de rente: dan wordt hij nooit kleiner. Vul bij Je vermogen de echte aflossing in, of los extra af." }));
+  // the plan that is in your planning now, or the one you are trying out
+  const cur = plans.find(p => p.debt), dp = extra.debtPlan || {};
+  if (debtExtra == null) debtExtra = cur ? cur.amount : 0;
+  const strat = dp.strat === "small" ? "small" : "rate";
+  const inp = el("input", { type: "number", min: 0, step: 10, value: debtExtra || "", placeholder: "0", inputMode: "decimal", "aria-label": "Extra aflossen per maand" });
+  inp.oninput = () => { debtExtra = Math.max(0, +inp.value || 0); renderDebtResult(); };
+  const seg = el("div", { className: "seg", role: "radiogroup", "aria-label": "Volgorde" }, ...[["rate", "Hoogste rente eerst"], ["small", "Kleinste eerst"]].map(([k, t]) => {
+    const b = el("button", { type: "button", role: "radio", "aria-checked": String(k === strat), "aria-selected": String(k === strat), textContent: t }); b.onclick = () => { extra.debtPlan = { ...(extra.debtPlan || {}), strat: k }; if (!isSample) save(); renderDebts(); }; return b; }));
+  out.push(el("div", { className: "debt-ctl" }, el("label", {}, "Extra per maand €", inp), list.length > 1 ? seg : null));
+  const res = el("div", { className: "debt-res", id: "debt-res" }); out.push(res);
+  box.replaceChildren(...out);
+  renderDebtResult();
+  function renderDebtResult() {
+    const E = debtExtra || 0, now = debtSim(list, E, strat, true), saved = base.interest - now.interest;
+    const kids = [];
+    if (!now.end) kids.push(el("strong", { textContent: "Met deze bedragen raak je niet schuldenvrij" }), el("span", { className: "small muted", textContent: "Los meer af dan de rente, of vul een extra bedrag in." }));
+    else {
+      const earlier = base.end ? monthsBetween(now.end, base.end) : null;
+      kids.push(el("span", { className: "small muted", textContent: `Zoals nu: ${base.end ? `schuldenvrij in ${monthLabel(base.end)}, met nog ${eur0.format(base.interest)} rente` : "je raakt niet schuldenvrij"}.` }));
+      kids.push(el("strong", {}, E ? `Met ${eur0.format(E)} extra per maand: ` : "Schuif je door wat vrijkomt: ", el("span", { className: "in", textContent: `schuldenvrij in ${monthLabel(now.end)}` })));
+      if (earlier || saved >= 1) kids.push(el("span", { textContent: [earlier ? `${earlier} ${earlier === 1 ? "maand" : "maanden"} eerder` : "", saved >= 1 ? `${eur0.format(saved)} minder rente` : ""].filter(Boolean).join(", ") + "." }));
+      if (list.length > 1) kids.push(el("span", { className: "small muted", textContent: (strat === "small" ? "Eerst de kleinste schuld: zo ben je snel één schuld kwijt. " : "Eerst de duurste rente: zo betaal je het minst. ") + "Is een schuld afgelost, dan gaat dat maandbedrag naar de volgende." }));
+      else if (!E) kids.push(el("span", { className: "small muted", textContent: "Een klein extra bedrag per maand maakt vaak al jaren verschil." }));
+    }
+    const acts = el("div", { className: "row" });
+    if (cur) {
+      kids.push(el("span", { className: "small", textContent: `✓ In je planning: ${eur0.format(cur.amount)} extra per maand${cur.until ? " tot " + monthLabel(cur.until) : ""}.` }));
+      const x = el("button", { type: "button", className: "quiet small", textContent: "Haal uit planning" }); x.onclick = () => { plans = plans.filter(p => !p.debt); save(); render(); showToast("De extra aflossing staat niet meer in je planning.", () => { plans.push(cur); save(); render(); }); };
+      acts.append(x);
+    }
+    if (E > 0 && now.end && !isSample && (!cur || cur.amount !== E || (extra.debtPlan || {}).strat !== strat)) {
+      const g = el("button", { type: "button", className: "primary small", textContent: cur ? "Werk planning bij" : "Zet in mijn planning" });
+      g.onclick = () => { const was = plans.slice(); plans = plans.filter(p => !p.debt);
+        plans.push({ id: Date.now().toString(36), name: "💳 Extra aflossing", amount: Math.round(E), kind: "out", month: addMonths(ymNow(), 1), repeat: "monthly", until: now.end, debt: true });
+        extra.debtPlan = { ...(extra.debtPlan || {}), strat }; save(); render();
+        showToast(`Elke maand ${eur0.format(E)} extra aflossen staat in je planning, tot ${monthLabel(now.end)}.`, () => { plans = was; save(); render(); }); };
+      acts.append(g);
+    }
+    if (acts.children.length) kids.push(acts);
+    $("debt-res").replaceChildren(...kids);
+  }
+}
 function renderAssets() {
   renderWorthLine();
   const ul = $("assets"); ul.replaceChildren();
@@ -6084,6 +6286,9 @@ function renderAssets() {
     ul.append(item(type, [el("span", { className: "a-nm", textContent: name }), el("span", { className: "a-val", textContent: money(amount) }), add, el("span", { className: "a-d", textContent: text })], "sug")); };
   if (!isSample && bk && !assets.some(a => a.type === "spaar")) suggest("spaar", "Bankrekening", balances[bk], `Saldo op je afschrift van ${fmtDate(bk)}. Voeg het toe als startpunt.`,
     () => { assets.push({ id: Date.now().toString(36), name: "Bankrekening", type: "spaar", value: Math.round(balances[bk]), rate: 0, monthly: 0 }); save(); render(); showToast("Bankrekening toegevoegd met het saldo van je afschrift."); });
+  // your other accounts (a savings account read in next to your current account): their own statement balance
+  if (!isSample) accList().filter(h => h !== extra.mainAcc && !assets.some(a => a.acc === h)).forEach(h => { const b = accBalance(h); if (!b) return;
+    suggest("spaar", accName(h), b.v, `Saldo op het afschrift van ${fmtDate(b.date)}.`, () => { assets.push({ id: Date.now().toString(36), name: accName(h), type: "spaar", value: Math.round(b.v), rate: 0, monthly: 0, acc: h }); save(); render(); showToast(`${accName(h)} toegevoegd aan je vermogen.`); }); });
   // money you send to an investment platform belongs in your net worth: offer to add it as an investment
   if (!isSample) investSuggestions().forEach(s => suggest("beleg", `${s.name} (belegging)`, s.total, `Je zette er ${fmt(s.total)} heen, gemiddeld ${fmt(s.monthly)} per maand.`,
     () => { assets.push({ id: Date.now().toString(36), name: s.name, type: "beleg", value: Math.round(s.total), rate: 0, monthly: Math.round(s.monthly) }); save(); render(); showToast(`${s.name} toegevoegd als belegging. Pas de waarde aan naar wat het nu waard is.`); }));
@@ -6116,6 +6321,7 @@ const money = v => (v < 0 ? "−" : "") + fmt(Math.abs(v));
 // ================= cards you rarely need fold to one line; open them with a button =================
 // folded by default while they are empty; what you choose is remembered on this device
 const FOLD_CARDS = {
+  "debt-card": () => { const n = assets.filter(a => a.type === "schuld" && +a.value > 0).length; return n ? `${n} ${n === 1 ? "schuld" : "schulden"} · ${eur0.format(worthNow().schuld)}` : "Wanneer ben je schuldenvrij?"; },
   "as-card": () => assets.length ? `Nu ${(worthNow().vermogen < 0 ? "−" : "") + eur0.format(Math.abs(worthNow().vermogen))}` : "Spaargeld, beleggingen, schulden",
   "buy-card": () => "Reken uit of een aankoop past",
   "pl-h": () => plans.length ? `${plans.length} ${plans.length === 1 ? "post" : "posten"} gepland` : "Nog niets gepland",
@@ -6123,11 +6329,11 @@ const FOLD_CARDS = {
   "ai-h2": () => altIncome.length ? `${altIncome.length} ${altIncome.length === 1 ? "bron" : "bronnen"} ingevuld` : "Nog niets ingevuld",
   "subs-card": () => { try { const n = subscriptions().filter(x => !x.stopped).length; return n ? `${n} terugkerende ${n === 1 ? "betaling" : "betalingen"}` : "Terugkerende betalingen"; } catch (e) { return "Terugkerende betalingen"; } },
 };
-const FOLD_USED = { "as-card": () => assets.length > 0, "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
+const FOLD_USED = { "debt-card": () => plans.some(p => p.debt), "as-card": () => assets.length > 0, "ai-h2": () => altIncome.length > 0, "pl-h": () => plans.length > 0, "goal-h": () => goals.length > 0 };
 var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-folds") || "{}") || {}; } catch (e) { return {}; } })();
 function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
 // the extras sit as buttons under Maand voor maand; tap one and its card opens right below
-const FOLD_ICON = { "as-card": ["🏦", "Je vermogen"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "ai-h2": ["💸", "Andere inkomsten"], "subs-card": ["🔁", "Vaste lasten"] };
+const FOLD_ICON = { "debt-card": ["💳", "Schulden aflossen"], "as-card": ["🏦", "Je vermogen"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "ai-h2": ["💸", "Andere inkomsten"], "subs-card": ["🔁", "Vaste lasten"] };
 // Vaste lasten opens from its row in Maand voor maand, so it needs no button of its own (in Handmatig it keeps one)
 const noBar = k => k === "subs-card" && aiMode !== "manual";
 function openSubs() {
@@ -6583,11 +6789,11 @@ $("big-x").onclick = () => $("big-dlg").close();
 $("big-dlg").addEventListener("close", () => { const t = bigTool; bigTool = null; bigSave(); const b = t && document.querySelector(`.bigx[data-big="${t}"]`); if (b) b.focus({ preventScroll: true }); });
 function renderPlanning() {
   applyFolds();
-  renderAssets(); renderAlts();
+  renderAssets(); renderAlts(); try { renderDebts(); } catch (e) { console.error(e); }
   if (!txs.length) {
     $("yp-sub").textContent = say("Voeg eerst een afschrift toe. De planning rekent met wat er normaal binnenkomt en uitgaat.");
-    ["yp-chart", "wi-table", "vm-table", "yp-kpis"].forEach(id => $(id).replaceChildren()); $("yp-summary").textContent = "";
-    renderPlans(ymNow()); renderOutcome();
+    ["yp-chart", "wi-table", "vm-table", "yp-kpis"].forEach(id => $(id).replaceChildren()); $("yp-summary").textContent = ""; $("yp-back").hidden = true;
+    renderPlans(ymNow());
     if ($("sp-body")) { const b = $("sp-body"); b.replaceChildren(el("p", { className: "muted", style: "margin:0", textContent: aiMode === "manual" ? "Vul eerst in wat er elke maand binnenkomt en uitgaat. Dan zie je hier je bedragen en kun je ze aanpassen." : "Voeg eerst een afschrift toe. Dan zie je hier je bedragen per maand en kun je ze aanpassen." }));
       if (aiMode === "manual") { const g = el("button", { type: "button", className: "primary", style: "margin-top:10px", textContent: "Inkomsten en vaste lasten invullen" }); g.onclick = () => openManualStart(); b.append(g); } }
     return;
@@ -6607,6 +6813,7 @@ function renderPlanning() {
     el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Vermogen nu" }), assets.length ? el("b", { textContent: money(now.vermogen) }) : (() => { const b = el("button", { type: "button", className: "yp-fill", textContent: "Invullen ›", "aria-label": "Vul je vermogen in" }); b.onclick = openWorth; return b; })()),
     el("span", { className: "yp-arrow", "aria-hidden": "true", textContent: "→" }),
     el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Over 12 maanden" }), el("b", { textContent: money(end[11].vermogen) }), el("small", { className: d >= 0 ? "in" : "out", textContent: signed(d) })));
+  try { renderPlanBack(); } catch (e) { console.error(e); }
   // ---- one month at a time: the coming month, or any month you step to (or click in the chart) ----
   nmIdx = Math.max(0, Math.min(end.length - 1, nmIdx));
   renderPlans(horizon[0]);
@@ -6617,7 +6824,6 @@ function renderPlanning() {
   renderSimplePlan(model, scnParts(model, normScenario()), end);
   applyPlanView();
   recordPlanSnaps(end, scnParts(model, active ? scenario : normScenario()));
-  renderOutcome();
   const worst = end.reduce((a, x) => x.net < a.net ? x : a, end[0]);
   const parts = active ? ["Met je wat-als-keuzes."] : [];
   if (worst.net < 0) parts.push(`Krapste maand: ${monthLabel(worst.m)} (${signed(worst.net)})${worst.items.length ? `, door ${worst.items.filter(i => i.amt < 0).map(i => i.name).join(" en ") || "lagere inkomsten"}` : ""}.`);
@@ -6662,43 +6868,6 @@ function recordPlanSnaps(rows, parts) {
   Object.keys(planSnaps).forEach(m => { if (m < cut) { delete planSnaps[m]; changed = true; } });
   if (changed) save();
 }
-let ocMonth = null;
-function renderOutcome() {
-  const body = $("oc-body"), sel = $("oc-month"); body.replaceChildren();
-  const have = new Set(txs.map(t => monthKey(t.date)));
-  const months = Object.keys(planSnaps).filter(m => have.has(m)).sort().reverse();
-  if (!months.length) {
-    const next = Object.keys(planSnaps).sort()[0];
-    sel.hidden = true; $("oc-sub").textContent = "Wat je planning verwachtte, naast wat er echt gebeurde";
-    body.append(el("p", { className: "muted", style: "margin:0", textContent: isSample ? say("Met je eigen afschriften zie je hier later hoe elke maand uitpakte tegenover je planning.")
-      : next ? say(`Je planning onthoudt wat ze voor elke komende maand verwacht. Zodra je het afschrift van ${monthLabel(next)} invoert, zie je hier hoe ${MONTHS[+next.slice(5) - 1]} uitpakte tegenover die verwachting.`) : say("Zodra je planning een verwachting heeft gemaakt en je daarna het afschrift van die maand invoert, zie je hier hoe het uitpakte.") }));
-    return;
-  }
-  if (!months.includes(ocMonth)) ocMonth = months[0];
-  sel.hidden = months.length < 2;
-  sel.replaceChildren(...months.map(m => el("option", { value: m, textContent: monthLabel(m) }))); sel.value = ocMonth;
-  const m = ocMonth, p = planSnaps[m], s = stats(txs.filter(t => monthKey(t.date) === m)), running = m === ymNow();
-  $("oc-sub").textContent = `${monthLabel(m)}${running ? " (loopt nog)" : ""} · verwachting van ${new Date(p.at).toLocaleDateString("nl-NL", { day: "numeric", month: "long" })}`;
-  const d = s.net - p.net, good = d >= 0;
-  body.append(el("div", { className: "oc-head " + (good ? "in" : "out") },
-    el("strong", { textContent: good ? (Math.abs(d) < 5 ? "Precies zoals gepland" : `${fmt(d)} beter dan gepland`) : `${fmt(-d)} minder dan gepland` }),
-    el("span", { textContent: `Je hield ${signed(s.net)} over; verwacht was ${signed(p.net)}.` + (running ? " De maand loopt nog, dus dit kan nog veranderen." : "") })));
-  const row = (label, exp, act, more) => { const diff = act - exp, better = more ? diff >= 0 : diff <= 0;
-    return el("tr", {}, el("td", { textContent: label }), el("td", { className: "num", textContent: fmt(exp) }), el("td", { className: "num", textContent: fmt(act) }),
-      el("td", { className: "num " + (Math.abs(diff) < 1 ? "" : better ? "in" : "out"), textContent: Math.abs(diff) < 1 ? "–" : (diff > 0 ? "+" : "−") + fmt(Math.abs(diff)) })); };
-  body.append(el("div", { className: "tbl-wrap", style: "max-height:none" }, el("table", { className: "oc-table" },
-    el("thead", {}, el("tr", {}, el("th", { textContent: "" }), el("th", { className: "num", textContent: "Verwacht" }), el("th", { className: "num", textContent: "Werkelijk" }), el("th", { className: "num", textContent: "Verschil" }))),
-    el("tbody", {}, row("Inkomsten", p.inc, s.inc, true), row("Uitgaven", p.out, s.exp, false), el("tr", { className: "tot" }, ...row("Over", p.net, s.net, true).children)))));
-  // where it differed most, per category
-  const cats = new Set([...Object.keys(p.cats || {}), ...Object.keys(s.cm)]);
-  const diffs = [...cats].map(c => ({ c, e: (p.cats || {})[c] || 0, a: s.cm[c] || 0 })).map(o => ({ ...o, d: o.a - o.e })).filter(o => Math.abs(o.d) >= 10).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 6);
-  if (diffs.length) {
-    const ul = el("ul", { className: "ilist oc-diffs" });
-    diffs.forEach(o => ul.append(el("li", {}, el("span", {}, `${CAT_ICON[o.c] || "•"} ${o.c}`, el("span", { className: "d", textContent: `verwacht ${fmt(o.e)}, werkelijk ${fmt(o.a)}` })), el("span", { className: "a " + (o.d > 0 ? "out" : "in"), textContent: (o.d > 0 ? "+" : "−") + fmt(Math.abs(o.d)) }))));
-    body.append(el("h3", { className: "oc-h3", textContent: "Waar het verschil zat" }), ul);
-  }
-}
-$("oc-month").onchange = e => { ocMonth = e.target.value; renderOutcome(); };
 // ---------- Vorige maand: per post what you expected, what it really was, and the difference ----------
 function lastMonthKey() {
   const prev = addMonths(ymNow(), -1), have = [...new Set(txs.map(t => monthKey(t.date)))].filter(m => m < ymNow()).sort();
@@ -7237,6 +7406,37 @@ function monthEndBalance(m) {
   if (!balanceAnchor(m + "-01", end)) return null;
   return balanceOn(end);
 }
+// ---- Terugblik → Planning: amounts you set yourself in Planning that the last three months keep proving wrong ----
+function planLessons() {
+  if (isSample || !txs.length) return null;
+  const done = [...new Set(txs.map(t => monthKey(t.date)))].filter(m => m < ymNow()).sort().slice(-3);
+  if (done.length < 3) return null;
+  const base = planEdits["*"] || {}, ss = done.map(m => stats(txs.filter(t => monthKey(t.date) === m)));
+  const avgCat = c => ss.reduce((a, x) => a + (x.cm[c] || 0), 0) / 3, avgInc = ss.reduce((a, x) => a + x.inc, 0) / 3;
+  const rows = [];
+  const check = (key, label, real) => { if (base[key] == null) return; const set = +base[key], d = real - set; if (Math.abs(d) < Math.max(25, set * 0.15)) return;
+    const to = Math.round(real), b = el("button", { type: "button", className: "small", textContent: `Zet op ${eur0.format(to)}` });
+    b.onclick = () => { const was = base[key]; (planEdits["*"] = planEdits["*"] || {})[key] = to; save(); render(); showToast(`${label} rekent nu met ${eur0.format(to)} per maand.`, () => { planEdits["*"][key] = was; save(); render(); }); };
+    rows.push(el("div", { className: "row-l" }, el("span", {}, el("b", { textContent: label }), ` · je planning rekent ${eur0.format(set)}, de laatste 3 maanden was het gemiddeld ${eur0.format(to)}`), b)); };
+  check("inc", "💼 Inkomen", avgInc);
+  Object.keys(base).filter(k => k.startsWith("cat:")).forEach(k => check(k, `${CAT_ICON[k.slice(4)] || "•"} ${k.slice(4)}`, avgCat(k.slice(4))));
+  if (!rows.length) return null;
+  return el("div", { className: "tm-learn" }, el("h3", { textContent: "Lessen voor je planning" }),
+    el("p", { className: "small muted", style: "margin:0 0 4px", textContent: "Bedragen die je in Planning zelf hebt ingevuld, maar die al drie maanden anders uitpakken." }), ...rows);
+}
+// ---- Planning → Terugblik: how last month went, one line above the months ahead ----
+function renderPlanBack() {
+  const box = $("yp-back"); if (!box) return;
+  const m = typeof lastMonthKey === "function" ? lastMonthKey() : null;
+  if (isSample || !m) { box.hidden = true; return; }
+  const s = stats(txs.filter(t => monthKey(t.date) === m)), ps = planSnaps[m], mn = MONTHS[+m.slice(5) - 1];
+  const kids = [el("span", { textContent: `${mn.replace(/^./, c => c.toUpperCase())}: je hield ` }), el("b", { className: s.net >= 0 ? "in" : "out", textContent: signed(s.net) }), el("span", { textContent: " over" })];
+  if (ps && typeof ps.net === "number") { const d = s.net - ps.net; kids.push(el("span", { textContent: Math.abs(d) < 5 ? ", precies zoals gepland" : `, ${eur0.format(Math.abs(d))} ${d > 0 ? "beter" : "minder"} dan gepland` })); }
+  const lessons = planLessons();
+  if (lessons) kids.push(el("span", { textContent: ` · ${lessons.querySelectorAll(".row-l").length === 1 ? "1 bedrag" : lessons.querySelectorAll(".row-l").length + " bedragen"} om bij te stellen` }));
+  const b = el("button", { type: "button", textContent: "Terugkijken ›" }); b.onclick = () => { tmMonth = m; go("terugblik"); setTimeout(() => { const c = $("tm-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 150); };
+  box.replaceChildren(...kids, b); box.hidden = false;
+}
 // ---- one month, looked back on: what came in and went out, next to how it usually goes ----
 var tmMonth = null;
 function tmAllMonths() { return [...new Set(txs.map(t => monthKey(t.date)))].filter(m => m <= ymNow()).sort(); }
@@ -7277,7 +7477,14 @@ function renderTbMonth() {
   if (rest >= 1) catRows.push(el("p", { className: "small muted", style: "margin:6px 0 0", textContent: `+ ${fmt(rest)} overig (${cats.length - 10})` }));
   parts.push(el("div", { className: "tm-cols one" },
     el("div", {}, el("h3", { textContent: "Waar het naartoe ging" }), el("div", { className: "tm-catgrid" }, ...(catRows.length ? catRows : [el("p", { className: "muted small", textContent: "Geen uitgaven in deze maand." })])))));
-  const toOv = el("button", { type: "button", className: "small", textContent: "Open in Overzicht" }); toOv.onclick = () => { currentMonth = m; go("overzicht"); render(); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); };
+  // where this month differed from what the planning expected beforehand
+  if (m !== ymNow() && ps && ps.cats) {
+    const diffs = [...new Set([...Object.keys(ps.cats), ...Object.keys(s.cm)])].filter(c => c !== "Sparen & beleggen")
+      .map(c => ({ c, d: (s.cm[c] || 0) - (ps.cats[c] || 0), e: ps.cats[c] || 0 })).filter(o => Math.abs(o.d) >= Math.max(15, o.e * 0.1)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3);
+    if (diffs.length) parts.push(el("div", { className: "tm-diffs" }, ...diffs.map(o => el("span", {}, el("span", { textContent: `${CAT_ICON[o.c] || "•"} ${o.c}` }), el("span", { className: o.d > 0 ? "up" : "down", textContent: `${o.d > 0 ? "+" : "−"}${eur0.format(Math.abs(o.d))} t.o.v. je planning` })))));
+  }
+  const learn = planLessons(); if (learn) parts.push(learn);
+  const toOv = el("button", { type: "button", className: "small", textContent: "Naar je planning ›" }); toOv.onclick = () => { go("planning"); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); };
   const toTx = el("button", { type: "button", className: "quiet small", textContent: "Transacties" }); toTx.onclick = () => { currentMonth = m; go("transacties"); render(); };
   parts.push(el("div", { className: "tm-acts" }, toOv, toTx));
   body.replaceChildren(...parts);
@@ -7493,20 +7700,119 @@ $("xl-go").onclick = async () => {
   } finally { btn.disabled = false; }
 };
 
+// ================= your accounts =================
+// an account number in one form: NL91ABNA0417164300 and an ABN AMRO statement's 41.71.64.300 are the same account.
+// The bank code stays part of it: the same digits at another bank are another account.
+function acctKey(x) {
+  const s = String(x || "").replace(/[\s.\-\/]/g, "").toUpperCase(), m = s.match(/^[A-Z]{2}\d{2}([A-Z]{4})(\d{6,})$/);
+  return m ? m[1] + ":" + m[2].replace(/^0+/, "") : /^\d{6,12}$/.test(s) ? s.replace(/^0+/, "") : s;
+}
+const acctDigits = x => acctKey(x).replace(/^[A-Z]{4}:/, "");
+// only a fingerprint is kept, never the number itself; the last four digits stay on this device to tell accounts apart
+const acctHash = x => "a" + hashStr(acctKey(x));
+const BANK_CODES = { ABNA: "ABN AMRO", INGB: "ING", RABO: "Rabobank", SNSB: "SNS", ASNB: "ASN Bank", RBRB: "RegioBank", TRIO: "Triodos", BUNQ: "bunq", KNAB: "Knab", REVO: "Revolut", NTSB: "N26", HAND: "Handelsbanken", FVLB: "Van Lanschot", BITS: "Bitsafe", MOYO: "Moneyou" };
+function bankOf(acct, text) {
+  const m = String(acct || "").replace(/\s/g, "").toUpperCase().match(/^[A-Z]{2}\d{2}([A-Z]{4})/);
+  if (m && BANK_CODES[m[1]]) return BANK_CODES[m[1]];
+  const t = String(text || "").slice(0, 3000), b = t.match(/ABN[ -]?AMRO|\bING\b|Rabobank|\bSNS\b|ASN Bank|RegioBank|Triodos|\bbunq\b|\bKnab\b|Revolut|\bN26\b/i);
+  return b ? Object.values(BANK_CODES).find(v => v.toLowerCase().replace(/\s/g, "") === b[0].toLowerCase().replace(/[\s-]/g, "")) || b[0] : "";
+}
+// the statement's own account: MT940 :25:, CAMT <Acct><Id><IBAN>, or a labelled number at the head of a PDF ("Privérekening 41.71.64.300")
+function readAcct(text) {
+  const t = String(text || ""); let m;
+  if ((m = t.match(/:25:\s*(?:[A-Z]{4,11}\/)?([A-Z]{2}\d{2}[A-Z0-9]{10,30}|\d[\d.]{6,14})/))) return m[1];
+  if ((m = t.match(/<(?:\w+:)?Acct>\s*<(?:\w+:)?Id>\s*<(?:\w+:)?IBAN>\s*([A-Z0-9]{12,34})/))) return m[1];
+  const head = t.slice(0, 2500);
+  if ((m = head.match(/(?:rekening(?:nummer)?|rekening ?nr\.?|iban|account(?: number)?|tegoed op)\s*:?\s+([A-Z]{2}\d{2}\s?[A-Z]{4}(?:\s?\d{2,4}){2,4}|\d{2,3}[.\s]\d{2}[.\s]\d{2}[.\s]\d{3}|\d{9,10})\b/i))) return m[1];
+  return "";
+}
+var accSeen = {}; // fingerprint -> last four digits, gathered while reading; kept on this device only
+const ACC4 = STORE + "-acc4";
+const acc4 = () => { try { return JSON.parse(localStorage.getItem(ACC4) || "{}") || {}; } catch (e) { return {}; } };
+function tagAcct(list, text) {
+  let own = readAcct(text);
+  if (own && /^[\d.\s]+$/.test(own)) { const bank = bankOf("", text), code = Object.keys(BANK_CODES).find(k => BANK_CODES[k] === bank); if (code) own = "NL00" + code + own.replace(/\D/g, "").padStart(10, "0"); }
+  if (own) (list || []).forEach(t => { if (!t._own) t._own = own; });
+  const h = own ? acctHash(own) : null;
+  pendingBalances.forEach(b => { if (b.acc === undefined) b.acc = h; });
+  if (h) accSeen[h] = { last: acctDigits(own).slice(-4), bank: bankOf(own, text) };
+}
+const accs = () => extra.accs || {};
+const accList = () => Object.keys(accs()).sort((a, b) => (accs()[a].order || 0) - (accs()[b].order || 0));
+const multiAcc = () => accList().length > 1;
+function accName(h) {
+  const a = accs()[h]; if (!a) return "";
+  if (a.name) return a.name;
+  const four = acc4()[h], same = accList().filter(k => (accs()[k].bank || "") === (a.bank || ""));
+  return (a.bank || "Rekening") + (four ? " ··" + four : same.length > 1 ? " " + (same.indexOf(h) + 1) : "");
+}
+// remember the accounts this import came from; the first one you ever read is your main account (its statement balances drive the balance line)
+function noteAccounts(list) {
+  extra.accs = extra.accs || {};
+  const local = acc4();
+  list.forEach(t => {
+    if (!t._own) return;
+    const h = acctHash(t._own); t.acc = h;
+    if (!extra.accs[h]) extra.accs[h] = { bank: (accSeen[h] || {}).bank || bankOf(t._own, ""), order: Object.keys(extra.accs).length };
+    if (!local[h]) local[h] = acctDigits(t._own).slice(-4);
+  });
+  if (!extra.mainAcc && accList().length) extra.mainAcc = accList()[0];
+  try { localStorage.setItem(ACC4, JSON.stringify(local)); } catch (e) {}
+}
+// rows that count for the statement balances: your main account, or rows read before accounts were known
+const onMain = t => !t.acc || !extra.mainAcc || t.acc === extra.mainAcc;
+function accBalance(h) {
+  const src = h === extra.mainAcc ? balances : (extra.accBal || {})[h] || {}, k = Object.keys(src).sort().pop();
+  return k ? { date: k, v: src[k] } : null;
+}
+function renderAccs() {
+  const box = $("accs-body"); if (!box) return;
+  const list = accList(), out = [];
+  if (!list.length) {
+    out.push(el("p", { className: "small", textContent: aiMode === "manual" ? "In de handmatige modus lees je geen afschriften in, dus er zijn nog geen rekeningen." : "Nog geen rekeningen herkend. Lees een afschrift in (PDF, CSV, MT940 of CAMT): Geldkompas leest het rekeningnummer en bewaart alleen een onherkenbare vingerafdruk ervan." }));
+    if (aiMode !== "manual") { const b = el("button", { type: "button", className: "primary small", textContent: "Afschrift inlezen ›" }); b.onclick = () => go("overzicht"); out.push(b); }
+    box.replaceChildren(...out); return;
+  }
+  const tbl = el("div", { className: "acc-list" });
+  list.forEach(h => {
+    const a = accs()[h], rows = txs.filter(t => t.acc === h), ds = rows.map(t => t.date).sort(), bal = accBalance(h);
+    const xf = rows.filter(t => t.cat === TRANSFER).length, four = acc4()[h];
+    const inp = el("input", { type: "text", value: a.name || "", placeholder: accName(h), maxLength: 30, "aria-label": "Naam voor " + accName(h) });
+    inp.onchange = () => { const v = inp.value.trim().slice(0, 30); if (v) a.name = v; else delete a.name; save(); render(); renderAccs(); };
+    const quick = el("div", { className: "acc-quick" }, ...["Betaalrekening", "Spaarrekening", "Gezamenlijk"].map(n => { const b = el("button", { type: "button", className: "quiet small", textContent: n }); b.onclick = () => { a.name = n; save(); render(); renderAccs(); }; return b; }));
+    tbl.append(el("div", { className: "acc-row" },
+      el("div", { className: "acc-id" }, el("strong", { textContent: accName(h) }), el("span", { className: "small muted", textContent: [a.name ? [a.bank, four ? "··" + four : ""].filter(Boolean).join(" ") : "", h === extra.mainAcc ? "hoofdrekening, hier volgt de saldolijn" : ""].filter(Boolean).join(" · ") })),
+      el("label", { className: "acc-name" }, el("span", { className: "small muted", textContent: "Naam" }), inp), quick,
+      el("div", { className: "acc-facts small" },
+        el("span", { textContent: rows.length ? `${rows.length} ${rows.length === 1 ? "regel" : "regels"} · ${fmtDate(ds[0])} t/m ${fmtDate(ds[ds.length - 1])}` : "Nog geen regels" }),
+        bal ? el("span", { textContent: `Saldo ${fmtDate(bal.date)}: ${money(bal.v)}` }) : null,
+        xf ? el("span", { className: "muted", textContent: `${xf} eigen ${xf === 1 ? "overboeking" : "overboekingen"} (tellen niet mee)` }) : null)));
+  });
+  out.push(tbl);
+  const loose = txs.filter(t => !t.acc && !t.manual).length;
+  if (loose) out.push(el("p", { className: "small muted", textContent: `${loose} ${loose === 1 ? "regel is" : "regels zijn"} ingelezen voordat Geldkompas rekeningen herkende. Lees dat afschrift gerust nog eens in: er komt niets dubbel bij, en de regels krijgen hun rekening.` }));
+  if (list.length > 1) out.push(el("p", { className: "small muted", textContent: "Bij Transacties kun je filteren op rekening. Het saldo van je andere rekeningen kun je bij Planning › Je vermogen met één klik toevoegen." }));
+  else out.push(el("p", { className: "small muted", textContent: "Heb je ook een spaarrekening of een gezamenlijke rekening? Lees dat afschrift ook in. Overboekingen tussen je rekeningen herkent Geldkompas zelf." }));
+  out.push(el("p", { className: "small muted", textContent: "Het rekeningnummer zelf wordt nergens bewaard. Alleen de laatste vier cijfers staan op dit apparaat, zodat je je rekeningen uit elkaar houdt." }));
+  box.replaceChildren(...out);
+}
+
 // ================= own transfers =================
 // 1) by account number: a counter account that is one of your own accounts (seen as "own account" in any export)
 function markTransfers(list) {
   const own = new Set(ownAccounts);
-  list.forEach(t => { if (t._own) own.add(hashStr(t._own)); });
+  noteAccounts(list);
+  // an own number without a bank code (an older statement) matches on its digits only
+  list.forEach(t => { if (t._own) { own.add(hashStr(t._own)); own.add(acctHash(t._own)); if (!/:/.test(acctKey(t._own))) own.add("d" + hashStr(acctDigits(t._own))); } });
   let n = 0;
   for (const t of list) {
-    if (t._ctr && own.has(hashStr(t._ctr))) {
+    if (t._ctr && (own.has(hashStr(t._ctr)) || own.has(acctHash(t._ctr)) || own.has("d" + hashStr(acctDigits(t._ctr))))) {
       if (!(t.amount < 0 && t.cat === "Sparen & beleggen")) { t.cat = TRANSFER; n++; }
       t.xfer = true;
     }
     delete t._own; delete t._ctr; // the account numbers themselves are never kept
   }
-  ownAccounts = [...own].slice(0, 20);
+  ownAccounts = [...own].slice(-40);
   return n;
 }
 // 2) by pairs: the same amount leaving one account and arriving in another within 3 days
@@ -7535,7 +7841,7 @@ function pairTransfers() {
 let toastTimer = null, toastUndo = null;
 // ================= hiding cards you don't need (remembered on this device) =================
 // extra cards start hidden; you switch them on via the intro or ⋯ › Kaarten
-const CARDS_OFF = ["cal-card", "trend-h", "rep-card"];
+const CARDS_OFF = ["trend-h"];
 const CARD_VIEWS = ["overzicht", "terugblik", "planning", "inkomsten", "transacties", "budget"];
 document.querySelectorAll("main.view").forEach(v => v.classList.toggle("cards-ok", CARD_VIEWS.includes(v.dataset.view)));
 let hiddenCards = (() => { try { const v = localStorage.getItem(STORE + "-hidden"); return v == null ? CARDS_OFF.slice() : JSON.parse(v) || []; } catch (e) { return CARDS_OFF.slice(); } })();
@@ -7543,8 +7849,6 @@ const cardKey = c => c.id || c.getAttribute("aria-labelledby") || "";
 const cardTitle = c => { const h = c.querySelector("h2"); return h ? h.textContent.replace(/^AI/, "").trim() : cardKey(c); };
 try { localStorage.removeItem(STORE + "-simple"); } catch (e) {}
 // once: the month trend moves out of the overview (it is in Terugblik too); Kaarten aanpassen brings it back
-try { if (!localStorage.getItem(STORE + "-rep-off")) { localStorage.setItem(STORE + "-rep-off", "1"); if (!hiddenCards.includes("rep-card")) { hiddenCards.push("rep-card"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
-try { if (!localStorage.getItem(STORE + "-cal-off")) { localStorage.setItem(STORE + "-cal-off", "1"); if (!hiddenCards.includes("cal-card")) { hiddenCards.push("cal-card"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
 try { if (!localStorage.getItem(STORE + "-trend-off")) { localStorage.setItem(STORE + "-trend-off", "1"); if (!hiddenCards.includes("trend-h")) { hiddenCards.push("trend-h"); localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } } } catch (e) {}
 function saveHidden() { try { localStorage.setItem(STORE + "-hidden", JSON.stringify(hiddenCards)); } catch (e) {} applyHidden(); }
 function applyHidden() {
@@ -8153,6 +8457,7 @@ const SET_ROWS = () => [
   ["Je gegevens",
    ["mode", "🧭", "#2f4fd1", "Modus", () => AI_MODES[aiMode]],
    ["store", "🔒", "#5b6680", "Privacy en opslag", () => privText(), () => $("set-store").click()],
+   ["accs", "🏦", "#0f766e", "Je rekeningen", () => { const n = accList().length; return n ? String(n) : ""; }],
    ["xl", "📗", "#1e8e4f", "Exporteren naar Excel"],
    ["test", "🧪", "#7a5af0", "Voorbeeld bekijken", () => testMode ? "Aan" : "Uit"]],
   ["Hulp",
@@ -8186,6 +8491,7 @@ function applySetSec() {
   sh.toggleAttribute("data-open", !!cur);
   document.querySelectorAll("#view-instellingen section[data-set]").forEach(c => c.hidden = c.dataset.set !== cur);
   if (cur === "xl") xlFill();
+  if (cur === "accs") renderAccs();
   if (cur === "layout") renderLayoutPick();
   renderSetNav();
 }
@@ -8328,48 +8634,6 @@ $("close-pop").addEventListener("click", e => { if (e.target === $("close-pop"))
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("close-pop").hidden) $("close-pop").hidden = true; });
 
 // ================= spending calendar =================
-let calMonth = null, calDay = null;
-function renderCalendar() {
-  const all = [...new Set(txs.map(t => monthKey(t.date)))].sort(), box = $("cal"), foot = $("cal-foot");
-  box.replaceChildren(); foot.replaceChildren();
-  if (!all.length) { $("cal-month").textContent = ""; return; }
-  if (!all.includes(calMonth)) { calMonth = all[all.length - 1]; calDay = null; }
-  const i = all.indexOf(calMonth); $("cal-prev").disabled = i <= 0; $("cal-next").disabled = i >= all.length - 1;
-  $("cal-month").textContent = monthLabel(calMonth);
-  const [y, mo] = calMonth.split("-").map(Number), days = new Date(y, mo, 0).getDate(), first = (new Date(y, mo - 1, 1).getDay() + 6) % 7;
-  const list = txs.filter(t => monthKey(t.date) === calMonth && t.amount < 0 && counted(t) && t.cat !== "Sparen & beleggen" && !FIXEDISH.includes(t.cat) && !t.total);
-  const totalsLeft = txs.some(t => t.total && t.amount < 0 && monthKey(t.date) === calMonth);
-  const spend = {}, byDay = {}; list.forEach(t => { const d = +t.date.slice(8); spend[d] = (spend[d] || 0) - t.amount; (byDay[d] = byDay[d] || []).push(t); });
-  // only the running month has days that have not happened yet
-  const lastData = calMonth >= ymNow() ? Math.max(...txs.filter(t => monthKey(t.date) === calMonth).map(t => +t.date.slice(8))) : days;
-  const max = Math.max(1, ...Object.values(spend));
-  ["ma", "di", "wo", "do", "vr", "za", "zo"].forEach(d => box.append(el("span", { className: "cal-wd", textContent: d })));
-  for (let k = 0; k < first; k++) box.append(el("span", { className: "cal-blank" }));
-  for (let d = 1; d <= days; d++) {
-    const v = spend[d] || 0, lvl = v ? Math.max(1, Math.ceil(Math.sqrt(v / max) * 4)) : 0, future = d > lastData;
-    const b = el("button", { className: `cal-d l${lvl}` + (future ? " future" : "") + (calDay === d ? " on" : ""), "aria-label": `${d} ${MONTHS[mo - 1]}: ${future ? "nog geen gegevens" : v ? fmt(v) + " uitgegeven" : "niets uitgegeven"}` },
-      el("span", { className: "cd-n", textContent: d }), v >= 1 ? el("span", { className: "cd-v", textContent: eur0.format(v) }) : null);
-    b.title = future ? "Nog geen gegevens" : v ? `${fmt(v)} · ${byDay[d].slice().sort((a, c) => a.amount - c.amount).slice(0, 3).map(t => payeeName(t.desc)).join(", ")}` : "Niets uitgegeven";
-    b.onclick = () => { calDay = calDay === d ? null : d; renderCalendar(); };
-    box.append(b);
-  }
-  if (calDay && !(calDay > lastData)) {
-    const l = (byDay[calDay] || []).slice().sort((a, b) => a.amount - b.amount);
-    foot.append(el("div", { className: "cal-day-h" }, el("strong", { textContent: `${calDay} ${MONTHS[mo - 1]}` }), el("span", { textContent: l.length ? fmt(spend[calDay]) : "Niets uitgegeven 🎉" })));
-    if (l.length) foot.append(el("ul", { className: "ilist cal-list" }, ...l.slice(0, 6).map(t => el("li", {}, el("span", {}, payeeName(t.desc), el("span", { className: "d", textContent: t.cat })), el("span", { className: "a out", textContent: fmt(-t.amount) })))));
-    return;
-  }
-  const seen = Math.min(days, lastData), zero = Array.from({ length: seen }, (_, k) => k + 1).filter(d => !spend[d]).length;
-  const top = Object.entries(spend).sort((a, b) => b[1] - a[1])[0];
-  let we = 0, wd = 0, nWe = 0, nWd = 0;
-  for (let d = 1; d <= seen; d++) { const dow = (first + d - 1) % 7; if (dow >= 5) { we += spend[d] || 0; nWe++; } else { wd += spend[d] || 0; nWd++; } }
-  const facts = [`${zero} ${zero === 1 ? "dag" : "dagen"} zonder uitgaven`];
-  if (top) facts.push(`duurste dag ${top[0]} ${MONTHS[mo - 1].slice(0, 3)} (${eur0.format(top[1])})`);
-  if (nWe && nWd) facts.push(`weekend gemiddeld ${eur0.format(we / nWe)} per dag, doordeweeks ${eur0.format(wd / nWd)}`);
-  foot.append(el("p", { className: "small muted", style: "margin:0", textContent: facts.join(" · ") + ". Vaste lasten en sparen tellen niet mee" + (totalsLeft ? ", maandtotalen ook niet (die horen bij geen bepaalde dag)" : "") + ". Klik op een dag voor de details." }));
-}
-$("cal-prev").onclick = () => { const all = [...new Set(txs.map(t => monthKey(t.date)))].sort(), i = all.indexOf(calMonth); if (i > 0) { calMonth = all[i - 1]; calDay = null; renderCalendar(); } };
-$("cal-next").onclick = () => { const all = [...new Set(txs.map(t => monthKey(t.date)))].sort(), i = all.indexOf(calMonth); if (i < all.length - 1) { calMonth = all[i + 1]; calDay = null; renderCalendar(); } };
 
 // ================= can I buy this? =================
 function renderBuyWhen() {
@@ -9031,7 +9295,6 @@ function applyManualUI() {
   $("qa-fab").hidden = !NOAI(aiMode);
   // fixed texts that speak of statements have a version for entering things yourself
   document.querySelectorAll("[data-manual]").forEach(e => { if (!("normal" in e.dataset)) e.dataset.normal = e.textContent; e.textContent = man ? e.dataset.manual : e.dataset.normal; });
-  ["rep-h"].forEach(id => { const c = $(id).closest("section"); if (c) c.classList.toggle("no-ai", NOAI(aiMode)); }); // AI-only cards
   if (aiMode === "local") { $("chk-h").textContent = "Indeling"; const sub = $("chk-h").nextElementSibling; if (sub) sub.textContent = "Wat nog onder Overige staat, deel je hieronder in."; }
   try { applyTabs(); showView(); renderTabsMenu(); } catch (e) { /* tabs are made further down; they read the mode then */ }
   if (man) renderManPanel();
