@@ -811,6 +811,7 @@ td.act button { padding: 3px 8px; font-size: 0.85rem }
 .tm-learn .row-l:first-of-type { border-top: 0 }
 .tm-learn .row-l button { white-space: nowrap }
 .yp-past { opacity: .78; }
+.yt-back { font-size: 12px; white-space: nowrap; padding: 2px 6px; }
 .yp-now { fill: var(--muted); font-size: 12px; }
 svg.yp-dense .yp-bar .bar-val { font-size: 9.5px; }
 .yp-back-tg[aria-pressed="true"] { color: var(--accent); }
@@ -5991,6 +5992,12 @@ function worthNow() {
   const o = { spaar: sum("spaar"), beleg: sum("beleg"), bezit: sum("bezit"), schuld: sum("schuld") };
   o.vermogen = o.spaar + o.beleg + o.bezit - o.schuld; return o;
 }
+// no savings filled in, but a recent statement balance: the planning starts from that balance instead of from zero
+function stmtCash() {
+  if (assets.some(a => a.type === "spaar")) return null;
+  const bk = Object.keys(balances).sort().pop();
+  return bk && dGap(bk, ymNow() + "-01") <= 75 ? { v: balances[bk], date: bk } : null;
+}
 // month by month: what's left goes to savings, investments grow, property changes value, debts shrink by the repayment
 function project(model, scn) {
   const parts = scnParts(model, scn);
@@ -6001,7 +6008,7 @@ function project(model, scn) {
   if (autoPct && !acc.some(a => a.type === "beleg")) acc.push({ type: "beleg", v: 0, r: 0, mo: 0, sweep: null, virtual: true });
   const autoTo = autoPct ? acc.find(a => a.type === "beleg") : null;
   const sweepTo = autoPct ? null : acc.find(a => a.sweep != null); // "keep at most € X on your account, the rest goes to this investment"
-  let pool = 0; // money that piles up on top of the savings accounts you entered
+  const sc = stmtCash(); let pool = sc ? sc.v : 0; // money that piles up on top of the savings accounts you entered (or on the balance of your statement)
   const debtOn = plans.some(p => p.debt);
   const bigV = parts.variable.filter(v => v.amt >= 25), smallV = parts.variable.filter(v => v.amt < 25);
   return planHorizon().map(m => {
@@ -6818,7 +6825,8 @@ function renderPlanning() {
     return;
   }
   const model = planModel(), base = project(model, normScenario()), scn = project(model, effScn()), horizon = base.map(r => r.m);
-  const active = whatIfOn && scnActive(scenario), end = active ? scn : base, now = worthNow();
+  const active = whatIfOn && scnActive(scenario), end = active ? scn : base, now = worthNow(), sc = stmtCash();
+  if (sc) { now.spaar += sc.v; now.vermogen += sc.v; }
   $("wi-details").hidden = true;
   // one honest subtitle instead of a separate banner
   const lbl = model.basis.length > 1 ? `${monthLabel(model.basis[0])} – ${monthLabel(model.basis[model.basis.length - 1])}` : monthLabel(model.basis[0]);
@@ -6829,7 +6837,7 @@ function renderPlanning() {
   // ---- KPIs ----
   const d = end[11].vermogen - now.vermogen;
   $("yp-kpis").replaceChildren(
-    el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Vermogen nu" }), assets.length ? el("b", { textContent: money(now.vermogen) }) : (() => { const b = el("button", { type: "button", className: "yp-fill", textContent: "Invullen ›", "aria-label": "Vul je vermogen in" }); b.onclick = openWorth; return b; })()),
+    el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Vermogen nu" }), assets.length || sc ? el("b", { textContent: money(now.vermogen), title: sc && !assets.length ? `Saldo van je afschrift op ${fmtDate(sc.date)}` : "" }) : (() => { const b = el("button", { type: "button", className: "yp-fill", textContent: "Invullen ›", "aria-label": "Vul je vermogen in" }); b.onclick = openWorth; return b; })()),
     el("span", { className: "yp-arrow", "aria-hidden": "true", textContent: "→" }),
     el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Over 12 maanden" }), el("b", { textContent: money(end[11].vermogen) }), el("small", { className: d >= 0 ? "in" : "out", textContent: signed(d) })));
   try { renderPlanBack(); } catch (e) { console.error(e); }
@@ -6920,15 +6928,22 @@ function renderYearTable(model, rows, parts) {
   const t = $("vm-table"); t.replaceChildren();
   const mon = r => { const [yy, mm] = r.m.split("-"); return MONTHS[+mm - 1].slice(0, 3) + (mm === "01" || r === rows[0] ? " '" + yy.slice(2) : ""); };
   // last month as it really went: one read-only column before the months ahead
-  const lmk = lastMonthKey(), lmS = lmk ? stats(txs.filter(t => monthKey(t.date) === lmk)) : null, LM = {};
-  if (lmS) { const fx = {}; parts.fixed.filter(f => !f.off).forEach(f => fx[f.cat] = (fx[f.cat] || 0) + f.amt);
-    const act = c => Math.max(0, (lmS.cm[c] || 0) - (fx[c] || 0));
-    LM.inc = lmS.inc; LM.out = lmS.inc - lmS.net; LM.net = lmS.net; LM.cat = {}; parts.variable.forEach(v => LM.cat[v.c] = act(v.c));
-    LM.small = parts.variable.filter(v => v.amt < 25).reduce((a, v) => a + LM.cat[v.c], 0);
-    LM.fixed = Math.max(0, LM.out - (lmS.cm["Sparen & beleggen"] || 0) - Object.values(LM.cat).reduce((a, v) => a + v, 0)); }
-  const lmTd = v => lmS ? [el("td", { className: "num lmc", textContent: v == null ? "" : Math.abs(v) < 0.5 ? "–" : money(v) })] : [];
-  const head = el("tr", {}, el("th", { textContent: "" }), el("th", { className: "num std" }, "Normaal", el("small", { className: "th-sub", textContent: "elke maand" })),
-    ...(lmS ? [el("th", { className: "num lmc", textContent: MONTHS[+lmk.slice(5) - 1].slice(0, 3) + " (echt)", title: monthLabel(lmk) + ": wat er echt gebeurde" })] : []),
+  // the months before, as they really went: read-only columns before the months ahead (the last one, or up to a year with "Eerdere maanden")
+  const lmk = lastMonthKey(), pastAll = tmAllMonths().filter(m => rows[0] && m < rows[0].m).slice(-12);
+  const pms = ytBack ? pastAll : lmk && pastAll.includes(lmk) ? [lmk] : pastAll.slice(-1);
+  const fx = {}; parts.fixed.filter(f => !f.off).forEach(f => fx[f.cat] = (fx[f.cat] || 0) + f.amt);
+  const PM = pms.map(m => { const S0 = stats(txs.filter(t => monthKey(t.date) === m)), L = { m, S: S0 };
+    const act = c => Math.max(0, (S0.cm[c] || 0) - (fx[c] || 0));
+    L.inc = S0.inc; L.out = S0.inc - S0.net; L.net = S0.net; L.cat = {}; parts.variable.forEach(v => L.cat[v.c] = act(v.c));
+    L.small = parts.variable.filter(v => v.amt < 25).reduce((a, v) => a + L.cat[v.c], 0);
+    L.fixed = Math.max(0, L.out - (S0.cm["Sparen & beleggen"] || 0) - Object.values(L.cat).reduce((a, v) => a + v, 0));
+    L.spent = L.out - (S0.cm["Sparen & beleggen"] || 0); L.bal = monthEndBalance(m); return L; });
+  const lmS = PM.length > 0, nPM = PM.length;
+  const lmTd = f => PM.map(L => { const v = f ? f(L) : null; return el("td", { className: "num lmc", textContent: v == null ? "" : Math.abs(v) < 0.5 ? "–" : money(v) }); });
+  const backB = pastAll.length > 1 ? el("button", { type: "button", className: "quiet yt-back", textContent: ytBack ? "Verberg eerdere" : "‹ Eerdere maanden", title: ytBack ? "Toon alleen de laatste maand" : "Toon ook de maanden hiervoor, zoals ze echt gingen" }) : null;
+  if (backB) backB.onclick = () => { ytBack = !ytBack; try { localStorage.setItem(STORE + "-ytback", ytBack ? "1" : "0"); } catch (e) {} renderPlanning(); };
+  const head = el("tr", {}, el("th", {}, ...(backB ? [backB] : [])), el("th", { className: "num std" }, "Normaal", el("small", { className: "th-sub", textContent: "elke maand" })),
+    ...PM.map((L, i) => { const [yy, mm] = L.m.split("-"); return el("th", { className: "num lmc", textContent: MONTHS[+mm - 1].slice(0, 3) + (i === 0 || mm === "01" ? " '" + yy.slice(2) : ""), title: monthLabel(L.m) + ": wat er echt gebeurde" }, el("small", { className: "th-sub", textContent: "echt" })); }),
     ...rows.map((r, i) => { const th = el("th", { className: "num mlink" + (i === nmIdx ? " on" : ""), textContent: mon(r), title: "Toon " + monthLabel(r.m) }); th.onclick = () => { nmIdx = i; renderPlanning(); }; return th; }),
     el("th", { className: "num", textContent: "Totaal" }));
   const fmtc = v => Math.abs(v) < 0.5 ? "–" : money(v);
@@ -6959,7 +6974,7 @@ function renderYearTable(model, rows, parts) {
       }),
       el("td", { className: "num tot", textContent: fmtc(total) }));
   };
-  const sec = (label, cls) => { if (cls === "save") inSavings = true; spec.push({ sec: label, savings: inSavings }); return el("tr", { className: "sec " + (cls || "") }, el("td", { colSpan: rows.length + 3 + (lmS ? 1 : 0) }, el("span", { className: "sec-l", textContent: label }))); };
+  const sec = (label, cls) => { if (cls === "save") inSavings = true; spec.push({ sec: label, savings: inSavings }); return el("tr", { className: "sec " + (cls || "") }, el("td", { colSpan: rows.length + 3 + nPM }, el("span", { className: "sec-l", textContent: label }))); };
   // planned items become their own rows, like "Bonus" or "Vakantie"
   // planned items and your own rows (added with "+ Rij toevoegen") each get a row of their own
   const base = planEdits["*"] || {}, pre = sign => sign > 0 ? "in:" : "out:";
@@ -6979,7 +6994,7 @@ function renderYearTable(model, rows, parts) {
     const go = () => { const n = inp.value.trim().replace(/^(in|out):/, ""); if (!n || done) return; done = true; if (itemNames(sign).includes(n)) { showToast(`"${n}" staat er al.`); return; } (planEdits["*"] = planEdits["*"] || {})[pre(sign) + n] = 0; scnChanged(); showToast(`Rij "${n}" toegevoegd.`); };
     inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
     inp.onblur = () => { if (inp.value.trim()) go(); };
-    return el("tr", { className: "add-row" }, el("td", { colSpan: rows.length + 3 + (lmS ? 1 : 0) }, inp));
+    return el("tr", { className: "add-row" }, el("td", { colSpan: rows.length + 3 + nPM }, inp));
   };
   // what you usually keep and usually invest: the same sums as the month columns, but from the "usually" amounts
   const stdOf = (k, d) => base[k] != null ? +base[k] : d;
@@ -6989,24 +7004,24 @@ function renderYearTable(model, rows, parts) {
     - parts.variable.filter(v => v.amt >= 25).reduce((a, v) => a + stdOf("cat:" + v.c, v.amt), 0) - stdOf("small", smallSum) - stdItems(-1);
   const hasBeleg = assets.some(a => a.type === "beleg"), stdInleg = stdOf("inleg", assets.filter(a => a.type === "beleg").reduce((a, x) => a + (+x.monthly || 0), 0));
   const body = [sec("Inkomsten", "in")];
-  body.push(tr("Inkomen", rows.map(r => r.inc), { std: parts.inc, key: "inc", lm: LM.inc }));
+  body.push(tr("Inkomen", rows.map(r => r.inc), { std: parts.inc, key: "inc", lm: L => L.inc }));
   if (rows.some(r => r.alt + r.interest >= 0.5 || (r.ed && r.ed.alt != null))) body.push(tr("Andere inkomsten", rows.map(r => r.alt + r.interest), { std: altMonthly() + rows[0].interest, key: "alt" }));
   else body.push(tr("Andere inkomsten", rows.map(() => 0), { key: "alt", cls: "soft" }));
   body.push(...itemRows(1));
   if (!isSample) body.push(addRow(1));
   const incTot = rows.map(r => r.inc + r.alt + r.interest + r.plannedIn);
-  body.push(tr("Totaal inkomsten", incTot, { cls: "sum", lm: LM.inc }));
+  body.push(tr("Totaal inkomsten", incTot, { cls: "sum", lm: L => L.inc }));
   body.push(sec("Uitgaven", "out"));
-  body.push(tr(`Vaste lasten (${parts.fixed.filter(f => !f.off).length})`, rows.map(r => r.fixed), { std: parts.fixedTot, key: "fixed", lm: LM.fixed }));
+  body.push(tr(`Vaste lasten (${parts.fixed.filter(f => !f.off).length})`, rows.map(r => r.fixed), { std: parts.fixedTot, key: "fixed", lm: L => L.fixed }));
   { const fx = body[body.length - 1], td = fx && fx.querySelector && fx.querySelector("td"); if (td && aiMode !== "manual") td.append(" ", subsLink()); }
   const vars = parts.variable.slice().sort((a, b) => b.amt - a.amt), big = vars.filter(v => v.amt >= 25), small = vars.filter(v => v.amt < 25);
-  big.forEach(v => body.push(tr(v.c, rows.map(r => r.ed && r.ed["cat:" + v.c] != null ? +r.ed["cat:" + v.c] : v.amt), { std: v.amt, key: "cat:" + v.c, lm: LM.cat && LM.cat[v.c] })));
-  if (small.length) { const s = small.reduce((a, v) => a + v.amt, 0); body.push(tr(`Overig (${small.length})`, rows.map(r => r.ed && r.ed.small != null ? +r.ed.small : s), { std: s, key: "small", lm: LM.small })); }
+  big.forEach(v => body.push(tr(v.c, rows.map(r => r.ed && r.ed["cat:" + v.c] != null ? +r.ed["cat:" + v.c] : v.amt), { std: v.amt, key: "cat:" + v.c, lm: L => L.cat[v.c] })));
+  if (small.length) { const s = small.reduce((a, v) => a + v.amt, 0); body.push(tr(`Overig (${small.length})`, rows.map(r => r.ed && r.ed.small != null ? +r.ed.small : s), { std: s, key: "small", lm: L => L.small })); }
   body.push(...itemRows(-1));
   if (!isSample) body.push(addRow(-1));
   const outTot = rows.map(r => r.fixed + r.vari + r.plannedOut);
-  body.push(tr("Totaal uitgaven", outTot, { cls: "sum", lm: LM.out != null ? LM.out - (lmS.cm["Sparen & beleggen"] || 0) : null }));
-  body.push(tr("Over per maand", rows.map(r => r.net), { cls: "net", std: stdNet, lm: LM.net, warn: "Je geeft meer uit dan er binnenkomt" }));
+  body.push(tr("Totaal uitgaven", outTot, { cls: "sum", lm: L => L.spent }));
+  body.push(tr("Over per maand", rows.map(r => r.net), { cls: "net", std: stdNet, lm: L => L.net, warn: "Je geeft meer uit dan er binnenkomt" }));
   body.push(sec("Vermogen", "save"));
   const autoOn = extra.autoInvest > 0;
   // automatic investing: each month this share of what is on your account goes to your investments
@@ -7021,7 +7036,7 @@ function renderYearTable(model, rows, parts) {
   body.push(tr("Inleg beleggingen", rows.map(r => autoOn ? r.inleg - r.swept : r.inleg), { std: stdInleg, key: hasBeleg ? "inleg" : null, after: autoBtn }));
   if (autoOn) body.push(tr(`Automatisch belegd (${extra.autoInvest}%)`, rows.map(r => r.swept), { cls: "soft" }));
   if (rows.some(r => r.rendement >= 0.5)) body.push(tr("Rendement (geschat)", rows.map(r => r.rendement), { cls: "soft" }));
-  body.push(tr("Op je rekening", rows.map(r => r.spaar), { last: true, warn: "Je rekening staat onder nul" }));
+  body.push(tr("Op je rekening", rows.map(r => r.spaar), { lm: L => L.bal, last: true, warn: "Je rekening staat onder nul" }));
   if (rows.some(r => r.beleg)) body.push(tr("Beleggingen (waarde)", rows.map(r => r.beleg), { last: true }));
   if (rows.some(r => r.bezit)) body.push(tr("Bezit", rows.map(r => r.bezit), { last: true }));
   if (rows.some(r => r.schuld)) body.push(tr("Schulden", rows.map(r => -r.schuld), { last: true }));
@@ -7245,16 +7260,21 @@ $("yt-reset").onclick = () => { const keep = JSON.parse(JSON.stringify(planEdits
 // one kind of mark only: a stacked bar per month (account + investments + property, debts below zero)
 const MONTH_COLS = ["#4f86e8", "#8a78ee", "#36b98a", "#25ada8", "#76bd45", "#efb02c", "#f08a34", "#ec6656", "#d8893a", "#c0623a", "#a0589c", "#3c68cc"];
 // the year chart can also look back: your net worth in the months before, worked back from where the planning starts
+var ytBack = (() => { try { return localStorage.getItem(STORE + "-ytback") === "1"; } catch (e) { return false; } })();
 var ypBack = (() => { try { return localStorage.getItem(STORE + "-ypback") === "1"; } catch (e) { return false; } })();
 function ypPastRows(future) {
   const f = future[0]; if (!f) return [];
   const months = tmAllMonths().filter(m => m < f.m).slice(-12); if (!months.length) return [];
-  const fixedPart = f.beleg + f.bezit - f.schuld;
-  let V = f.vermogen - f.net; const out = [];
+  // investments, property and debts stay as they are now; only the money on your account moves back in time
+  // with no savings filled in, the statement's own balance is the truth; otherwise work back from where the planning starts
+  const useBal = !assets.some(a => a.type === "spaar");
+  let cash = f.spaar - f.net; const out = [];
   for (let i = months.length - 1; i >= 0; i--) {
-    const m = months[i], s = stats(txs.filter(t => monthKey(t.date) === m));
-    out.unshift({ m, past: true, net: s.net, vermogen: V, spaar: V - fixedPart, beleg: f.beleg, bezit: f.bezit, schuld: f.schuld, items: [] });
-    V -= s.net;
+    const m = months[i], s = stats(txs.filter(t => monthKey(t.date) === m)), bal = useBal ? monthEndBalance(m) : null;
+    // a worked-back estimate can drop below zero when your savings were filled in low: that is not debt, so it stops at zero
+    const sp = bal != null ? bal : Math.max(0, cash), src = bal != null ? "afschrift" : "schatting";
+    out.unshift({ m, past: true, src, net: s.net, vermogen: sp + f.beleg + f.bezit - f.schuld, spaar: sp, beleg: f.beleg, bezit: f.bezit, schuld: f.schuld, items: [] });
+    cash = (bal != null ? bal : cash) - s.net;
   }
   return out;
 }
@@ -7264,7 +7284,7 @@ function renderYearChart(future) {
   const tg = $("yp-back-tg"), pastRows = ypBack ? ypPastRows(future) : [], off = pastRows.length, rows = [...pastRows, ...future];
   if (tg) { tg.hidden = !tmAllMonths().some(m => future[0] && m < future[0].m); tg.textContent = ypBack ? "Alleen vooruit" : "‹ Ook terugkijken"; tg.setAttribute("aria-pressed", String(ypBack));
     // without your net worth the chart starts at zero, and the months before would only read as "less than now"
-    tg.disabled = !assets.length && !ypBack; tg.title = tg.disabled ? "Vul eerst bij Je vermogen in wat je hebt; dan rekent de grafiek terug." : ""; }
+    tg.disabled = !assets.length && !ypBack && !Object.keys(balances).length; tg.title = tg.disabled ? "Vul eerst bij Je vermogen in wat je hebt; dan rekent de grafiek terug." : ""; }
   // which month is lit: in Simpel the month you have open in Maand voor maand (none for "Elke maand"), in Complex the month of the table
   const hiIdx = planViewTable() ? nmIdx + off : (spMonth === "*" ? -1 : rows.findIndex(x => x.m === (spMonth.startsWith("tb:") ? spMonth.slice(3) : spMonth)));
   const W = 1080, H = 250, L = 70, R = 16, T = 26, B = 30;
@@ -7306,7 +7326,7 @@ function renderYearChart(future) {
     svg.append(S("line", { x1: L, x2: W - R, y1: y_(v), y2: y_(v), stroke: "var(--line)", "stroke-dasharray": Math.abs(v) < 1e-9 ? "" : "2 4" }));
     svg.append(S("text", { x: L - 10, y: y_(v) + 4, "text-anchor": "end" }, eur0.format(v || 0)));
   }
-  $("yp-leg-bez").hidden = !rows.some(r => r.bezit); $("yp-leg-sch").hidden = !rows.some(r => r.schuld || r.spaar < 0);
+  $("yp-leg-bez").hidden = !rows.some(r => r.bezit); $("yp-leg-sch").hidden = !rows.some(r => r.schuld || r.spaar < 0); $("yp-leg-sch").lastChild.textContent = rows.some(r => r.schuld) ? "Schulden" : "Rood op je rekening";
   const feas = goalFeasibility();
   rows.forEach((r, i) => {
     const g = S("g", { class: "yp-bar" + (r.past ? " yp-past" : "") });
@@ -7368,7 +7388,7 @@ function renderYearChart(future) {
       nmIdx = i - off; spMonth = m; renderPlanning();
       { const c = $("sp-card"); if (c) { c.classList.remove("sp-flash"); void c.offsetWidth; c.classList.add("sp-flash"); const rr = c.getBoundingClientRect(); if (rr.top > innerHeight * 0.6 || rr.top < 0) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); } }
     });
-    g.append(S("title", {}, `${monthLabel(r.m)}${r.past ? " (geschat uit wat je overhield)" : ""}\nOp je rekening: ${money(r.spaar)}` + (r.beleg ? `\nBeleggingen: ${money(r.beleg)}` : "") + (r.bezit ? `\nBezit: ${money(r.bezit)}` : "") + (r.schuld ? `\nSchulden: −${fmt(r.schuld)}` : "") + `\nVermogen: ${money(r.vermogen)}\nOver die maand: ${signed(r.net)}`));
+    g.append(S("title", {}, `${monthLabel(r.m)}${r.past ? (r.src === "afschrift" ? " (saldo van je afschrift)" : " (geschat uit wat je overhield)") : ""}\nOp je rekening: ${money(r.spaar)}` + (r.beleg ? `\nBeleggingen: ${money(r.beleg)}` : "") + (r.bezit ? `\nBezit: ${money(r.bezit)}` : "") + (r.schuld ? `\nSchulden: −${fmt(r.schuld)}` : "") + `\nVermogen: ${money(r.vermogen)}\nOver die maand: ${signed(r.net)}`));
     svg.append(g);
   });
   if (off) svg.classList.add("yp-dense");
