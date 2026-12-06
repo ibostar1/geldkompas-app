@@ -2218,13 +2218,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <p class="small muted xtip" style="margin:8px 0 0">Klik op een maand om hem bij Maand voor maand terug te kijken.</p>
     </section>
 
-    <div class="grid">
-      <section class="card span-12" aria-labelledby="tbr-h">
-        <div class="card-head"><div><h2 id="tbr-h">Wat er veranderde</h2><p class="small muted xtip" id="tbc-sub" hidden></p></div></div>
-        <ul class="ilist chg-list" id="tb-changes"></ul>
-        <p class="small muted tb-rec" id="tb-records"></p>
-      </section>
-    </div>
 
 
 
@@ -6965,8 +6958,9 @@ function renderSimplePlan(model, parts, rows) {
   }
   box.append(el("div", { className: "sp-tot" }, el("span", { textContent: one ? `Over in ${mName}` : "Over per maand" }), el("b", { className: net >= 0 ? "in" : "out", textContent: signed(net) })));
   if (one) box.append(el("div", { className: "sp-tot sp-tot2" }, el("span", { textContent: "Op je rekening aan het eind" }), el("b", { className: R.spaar >= 0 ? "" : "out", textContent: fmt(R.spaar) })));
-  if (!one && tradingOn() && extra.trading) { const tt = tradingSum(), n = Object.keys(extra.trading).length;
-    box.append(el("p", { className: "small muted tr-sum" }, `📊 Trading tot nu toe: `, el("b", { className: tt >= 0 ? "in" : "out", textContent: signed(tt) }), ` (${n} ${n === 1 ? "maand" : "maanden"}). Kies een maand om het in te vullen.`)); }
+  if (!one && tradingOn()) { const tt = tradingSum(), n = Object.keys(extra.trading || {}).length;
+    box.append(el("div", { className: "tr-box" }, tradingRow(ymNow(), () => refresh()),
+      el("p", { className: "small muted tr-sum" }, n ? el("span", {}, "Tot nu toe ", el("b", { className: tt >= 0 ? "in" : "out", textContent: signed(tt) }), ` (${n} ${n === 1 ? "maand" : "maanden"}). `) : "", "Andere maand? Tik hem aan in de balk."))); }
   // what if…: a life event in one tap; it fills in the amounts above, which you can still change or set back with ↺
   if (!one && !manual && model.income > 0) {
     const sal = model.salary > 0 ? model.salary : model.income, subsMo = model.fixedList.filter(f => f.cat === "Abonnementen").reduce((a, f) => a + f.amt, 0);
@@ -7421,7 +7415,7 @@ function renderTerugblik() {
   if (!opts.some(o => o[0] === tbRange)) tbRange = "12m";
   sel.value = tbRange;
   const ms = tbMonths();
-  const empty = msg => { ["tb-kpis", "tb-chart", "tb-records", "tb-changes"].forEach(id => $(id).replaceChildren()); $("tb-sub").textContent = msg; };
+  const empty = msg => { ["tb-kpis", "tb-chart"].forEach(id => { const b = $(id); if (b) b.replaceChildren(); }); $("tb-sub").textContent = msg; };
   if (!ms.length) { empty(say("Voeg een afschrift toe, dan zie je hier hoe het ging.")); return; }
   const rows = ms.map(m => { const list = txs.filter(t => monthKey(t.date) === m); return { m, list, s: stats(list) }; });
   const T = rows.reduce((a, r) => ({ inc: a.inc + r.s.inc, exp: a.exp + r.s.exp, saved: a.saved + r.s.saved, net: a.net + r.s.net }), { inc: 0, exp: 0, saved: 0, net: 0 });
@@ -7483,26 +7477,11 @@ function renderTerugblik() {
   const payees = {}; pool.filter(t => t.amount < 0 && t.cat !== "Sparen & beleggen").forEach(t => { const k = payeeKey(t.desc); if (!k) return; payees[k] = payees[k] || { name: payeeName(t.desc), n: 0 }; payees[k].n++; });
   const often = Object.values(payees).sort((a, b) => b.n - a.n)[0];
   if (often && often.n > 2) rec.push(`Vaakst betaald: ${often.name} (${often.n}×)`);
-  $("tb-records").textContent = ""; $("tb-records").hidden = true; // short: only the changes themselves
   // a small line per change: how it went month by month
   const spark = vals => { const W = 72, H = 22, mx = Math.max(...vals), mn = Math.min(...vals, 0), sp = mx - mn || 1, ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "chg-sp"); svg.setAttribute("aria-hidden", "true");
     const pl = document.createElementNS(ns, "polyline"); pl.setAttribute("points", vals.map((v, i) => `${(i / Math.max(1, vals.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 2 - (v - mn) / sp * (H - 4)).toFixed(1)}`).join(" "));
     svg.append(pl); return svg; };
-  // ---- what changed: first half against second half ----
-  const ch = $("tb-changes"); ch.replaceChildren();
-  if (n < 2) { $("tbc-sub").textContent = "Met twee of meer maanden zie je hier wat er veranderde."; }
-  else {
-    const h = Math.floor(n / 2), A = rows.slice(0, h), Bh = rows.slice(n - h);
-    $("tbc-sub").textContent = `${A.length === 1 ? monthLabel(A[0].m) : `${monthLabel(A[0].m)} – ${monthLabel(A[A.length - 1].m)}`} tegenover ${Bh.length === 1 ? monthLabel(Bh[0].m) : `${monthLabel(Bh[0].m)} – ${monthLabel(Bh[Bh.length - 1].m)}`}, gemiddeld per maand`;
-    const avg = (set, f) => set.reduce((a, r) => a + f(r.s), 0) / set.length;
-    const items = [];
-    const di = avg(Bh, s => s.inc) - avg(A, s => s.inc); if (Math.abs(di) >= 20) items.push({ t: `Inkomsten ${di > 0 ? "omhoog" : "omlaag"}`, d: `${eur0.format(avg(A, s => s.inc))} → ${eur0.format(avg(Bh, s => s.inc))}`, v: di, good: di > 0, w: Math.abs(di), f: s => s.inc });
-    const ds = avg(Bh, s => s.net) - avg(A, s => s.net); if (Math.abs(ds) >= 20) items.push({ t: `Je hield ${ds > 0 ? "meer" : "minder"} over`, d: [avg(A, s => s.net), avg(Bh, s => s.net)].map(v => (v < 0 ? "−" : "+") + eur0.format(Math.abs(v))).join(" → "), v: ds, good: ds > 0, w: Math.abs(ds) + 1, f: s => s.net });
-    Object.keys(catTot).forEach(c => { const a = avg(A, s => s.cm[c] || 0), b = avg(Bh, s => s.cm[c] || 0), d = b - a; if (Math.abs(d) >= 20) items.push({ t: `${CAT_ICON[c] || "•"} ${c} ${d > 0 ? "steeg" : "daalde"}`, d: `${eur0.format(a)} → ${eur0.format(b)} per maand`, v: d, good: d < 0, w: Math.abs(d), f: s => s.cm[c] || 0 }); });
-    items.sort((a, b) => b.w - a.w).slice(0, 3).forEach(o => { const sp = spark(rows.map(r => o.f(r.s))); sp.classList.add(o.good ? "in" : "out"); ch.append(li(o.t, null, (o.v > 0 ? "+" : "−") + eur0.format(Math.abs(o.v)), o.good ? "in" : "out", sp)); });
-    if (!ch.children.length) ch.append(el("li", { className: "txt muted", textContent: "Weinig veranderd." }));
-  }
 }
 $("tb-range").onchange = e => { tbRange = e.target.value; animNext(); renderTerugblik(); if (animateNow) settleSoon(); animateNow = false; };
 
@@ -9542,7 +9521,7 @@ function tipsOn() { try { return localStorage.getItem("geldkompas-v2-tips") === 
 function applyTips() { document.documentElement.toggleAttribute("data-tips", tipsOn()); }
 function setTips(v) { try { localStorage.setItem("geldkompas-v2-tips", v ? "1" : "0"); } catch (e) {} applyTips(); showToast(v ? "Uitleg staat aan" : "Uitleg staat uit"); }
 applyTips();
-var FOLDABLE = ["tm-h", "tbr-h"];
+var FOLDABLE = ["tm-h"];
 function foldState() { try { return JSON.parse(localStorage.getItem("geldkompas-v2-cardfolds") || "{}") || {}; } catch (e) { return {}; } }
 function applyFoldable() {
   const st = foldState(), ph = layoutNow() === "phone";
