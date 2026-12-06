@@ -1254,7 +1254,6 @@ table.subs tr.cxl.done td:first-child { text-decoration-color: var(--in) }
 .plans li.calc { border-style: dashed }
 .plans input.inl { width: 7.5em; padding: 3px 6px; font: inherit; text-align: right; font-variant-numeric: tabular-nums; border: 1px solid transparent; background: transparent; color: inherit; border-radius: 6px }
 .plans input.inl:hover, .plans input.inl:focus { border-color: var(--line); background: var(--surface) }
-.nm-big { display: grid; gap: 2px; margin-bottom: 12px }
 .fc-rows .sub { padding-left: 14px; border-top: 0; padding-top: 0; color: var(--muted); font-size: 0.82rem }
 .fc-rows .tot { font-weight: 700; border-top: 1px solid var(--line-strong) }
 .plan-form { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px }
@@ -1361,6 +1360,10 @@ details.privacy-box > summary { cursor: pointer; list-style-position: inside }
 .worth-line b.out { color: var(--out) }
 .worth-line b.empty { color: var(--accent); font-family: inherit; font-size: 0.9rem; font-weight: 600 }
 .worth-line .wl-go { color: var(--muted); font-size: 1.15rem; line-height: 1 }
+.yp-fill { display: block; border: 0; background: none; padding: 0; color: var(--accent); font-weight: 650; font-size: 1.05rem; text-align: left }
+.yp-fill:hover { background: none; text-decoration: underline }
+.sp-link { border: 0; background: none; padding: 0; margin-left: 4px; color: var(--accent); font-size: inherit; font-weight: 600 }
+.sp-link:hover { background: none; text-decoration: underline }
 /* the worth: a chip top right on a wide screen, a line under the numbers on a smaller one */
 .hero > div:first-child { position: relative }
 .worth-chip { position: absolute; top: 0; right: 0; display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px 6px 10px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font-size: 0.8rem; font-weight: 500; white-space: nowrap }
@@ -1989,11 +1992,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </section>
     </div>
 
-    <section class="card" id="ms-card" aria-labelledby="ms-h">
-      <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted xtip">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
-      <div class="streak" id="streak"></div>
-      <div class="badges" id="badges"></div>
-    </section>
 
     <section class="card" id="rep-card" aria-labelledby="rep-h">
       <div class="card-head">
@@ -2086,7 +2084,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     </section>
 
     <section class="card" id="buy-card" aria-labelledby="buy-h">
-      <div class="card-head"><div><h2 id="buy-h">Kan ik dit kopen?</h2><p class="small muted xtip">Vul een bedrag in en zie meteen wat het doet met je saldo, je planning en je doelen.</p></div></div>
+      <div class="card-head"><div><h2 id="buy-h">Kan ik dit kopen?</h2><p class="small muted xtip">Vul een bedrag in en zie meteen wat het doet met je saldo, je planning en je doelen. Vanaf € 1.000 zie je ook wat sparen, lenen of gespreid betalen doet.</p></div></div>
       <form class="buy-form" id="buy-form">
         <input type="text" id="buy-name" placeholder="Wat, bv. Nieuwe laptop" maxlength="50" aria-label="Wat wil je kopen">
         <input type="number" id="buy-amt" min="1" step="1" placeholder="Bedrag (€)" required inputmode="decimal" aria-label="Bedrag in euro">
@@ -2156,11 +2154,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <ul class="assets-list" id="assets"></ul>
     </section>
 
-    <section class="card" id="nm-card" aria-labelledby="nm-h" hidden>
-      <div class="card-head"><div><h2 id="nm-h">Komende maand</h2><p class="small muted" id="nm-sub"></p></div><div class="row nm-nav"><button class="quiet small" id="nm-prev" aria-label="Vorige maand in de planning">‹</button><button class="quiet small" id="nm-next" aria-label="Volgende maand in de planning">›</button></div></div>
-      <div class="nm-big"><span class="label">Verwacht over</span><span class="fc-big" id="nm-net">–</span></div>
-      <div class="fc-rows" id="nm-rows"></div>
-    </section>
   </main>
 
   <!-- ================= TERUGBLIK ================= -->
@@ -2208,6 +2201,11 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="cal" id="cal"></div>
         <div class="cal-scale" aria-hidden="true">Weinig <i class="cal-d l1" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l2" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l3" style="aspect-ratio:auto;min-height:0;padding:0"></i><i class="cal-d l4" style="aspect-ratio:auto;min-height:0;padding:0"></i> Veel uitgegeven</div>
         <div class="cal-foot" id="cal-foot"></div>
+      </section>
+      <section class="card span-12" id="ms-card" aria-labelledby="ms-h">
+        <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted xtip">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
+        <div class="streak" id="streak"></div>
+        <div class="badges" id="badges"></div>
       </section>
     </div>
   </main>
@@ -3778,7 +3776,7 @@ const isOv = t => t.cat === "Overige uitgaven" || t.cat === "Overige inkomsten";
 function localSort(fresh) {
   // what did you file this payee under before? your own checked choices count double
   const byKey = {}, byWord = {}, dir = t => t.amount >= 0 ? "|in" : "|out";
-  const firstWord = k => { const w = String(k).split("|")[0].trim().split(" ")[0]; return w && w.length >= 4 && !/^persoon$/.test(w) ? w + "|" : null; };
+  const firstWord = k => { const w = String(k).split("|")[0].trim().split(" ")[0]; return w && w.length >= 4 && !/^(persoon|payment|transfer|betaling|overboeking|sepa|ideal|incasso|online|card)$/.test(w) ? w + "|" : null; };
   txs.forEach(t => {
     if (isOv(t) || t.cat === TRANSFER || !ALL_CATS.includes(t.cat)) return;
     const k = ruleKey(t); if (!k) return; const w = (t.checked ? 2 : 1) + (t.ruled ? 1 : 0);
@@ -3795,7 +3793,28 @@ function localSort(fresh) {
     if (!c || (t.amount >= 0) !== INCOME_CATS.includes(c) && c !== "Sparen & beleggen") return;
     t.cat = c; t.learned = true; learned++;
   });
+  learned += salaryByRhythm();
   return { learned, left: fresh.filter(isOv).length };
+}
+// salary without the word "salaris": the same sender, about the same amount, around the same day, three months or more
+// → Salaris, marked to check (a partner or a person is never taken for an employer)
+function salaryByRhythm() {
+  const g = {};
+  txs.forEach(t => { if (t.cat !== "Overige inkomsten" || t.checked || t.ruled || !(t.amount >= 400)) return;
+    const k = ruleKey(t); if (!k || /^persoon\b/.test(k)) return; (g[k] = g[k] || []).push(t); });
+  let n = 0;
+  Object.values(g).forEach(list => {
+    if (list.length < 3) return;
+    const am = list.map(t => t.amount).sort((a, b) => a - b), med = am[am.length >> 1];
+    const day = t => +String(t.date).slice(8, 10), ds = list.map(day).sort((a, b) => a - b), dm = ds[ds.length >> 1];
+    const near = t => { const d = Math.abs(day(t) - dm); return Math.min(d, 31 - d) <= 6; };
+    const core = list.filter(t => Math.abs(t.amount - med) <= med * 0.25 && near(t)); // a holiday allowance or a bonus stays where it is
+    const ms = [...new Set(core.map(t => monthKey(t.date)))].sort();
+    if (ms.length < 3 || core.length > ms.length * 1.5) return;
+    for (let i = 1; i < ms.length; i++) if (addMonths(ms[i - 1], 2) < ms[i]) return; // no gaps longer than a month
+    core.forEach(t => { t.cat = "Salaris"; t.unsure = true; t.learned = true; n++; });
+  });
+  return n;
 }
 // what is still under "Overige": one choice per payee, remembered for next time
 var sortAll = false;
@@ -4018,7 +4037,9 @@ const PAYEE_CACHE = new Map();
 const payeeKey = d => { d = String(d); let k = PAYEE_CACHE.get(d); if (k !== undefined) return k;
   const p = personOf(d.replace(/·.*$/, "")) || personOf(d); k = p ? "persoon " + p.split(" ")[1] : payeeKeyRaw(d);
   if (PAYEE_CACHE.size > 20000) PAYEE_CACHE.clear(); PAYEE_CACHE.set(d, k); return k; };
-const payeeKeyRaw = d => d.toLowerCase().replace(/[·].*$/, "").replace(/\b(bv|b\.v\.|nv|se|ab|gmbh|ltd)\b/g, "").replace(/[^a-zà-ÿ& ]+/g, " ").replace(/\b(rotterdam|amsterdam|utrecht|den haag|eindhoven|groningen|antwerpen|gent|brussel|leuven|centrum|centraal|nl|be)\b/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 3).join(" ");
+// bank words in front of the name ("Payment from", "Betaling aan") are not the payee
+const PAYEE_PRE = /^\s*(payment (?:from|to)|transfer (?:from|to)|money added from|betaling (?:aan|van)|overboeking (?:van|naar)|geld ontvangen van|ontvangen van)\s+/;
+const payeeKeyRaw = d => d.toLowerCase().replace(PAYEE_PRE, "").replace(/[·].*$/, "").replace(/\b(bv|b\.v\.|nv|se|ab|gmbh|ltd)\b/g, "").replace(/[^a-zà-ÿ& ]+/g, " ").replace(/\b(rotterdam|amsterdam|utrecht|den haag|eindhoven|groningen|antwerpen|gent|brussel|leuven|centrum|centraal|nl|be)\b/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 3).join(" ");
 const payeeName = d => { const p = personOf(d.replace(/·.*$/, "")); if (p) return p; const k = d.replace(/\s*·.*$/, "").replace(/\s+\d[\d\s]*.*$/, "").replace(/\s+(rotterdam|amsterdam|utrecht|den haag|antwerpen|gent|brussel|centrum|centraal).*$/i, "").trim(); return k || d; };
 function fixedCosts(list) {
   const months = new Set(txs.map(t => monthKey(t.date)));
@@ -6107,6 +6128,15 @@ var folds = (() => { try { return JSON.parse(localStorage.getItem(STORE + "-fold
 function isFolded(k) { return typeof folds[k] === "boolean" ? folds[k] : !(FOLD_USED[k] && FOLD_USED[k]()); }
 // the extras sit as buttons under Maand voor maand; tap one and its card opens right below
 const FOLD_ICON = { "as-card": ["🏦", "Je vermogen"], "buy-card": ["🛍️", "Kan ik dit kopen?"], "pl-h": ["📅", "Geplande posten"], "goal-h": ["🎯", "Spaardoelen"], "ai-h2": ["💸", "Andere inkomsten"], "subs-card": ["🔁", "Vaste lasten"] };
+// Vaste lasten opens from its row in Maand voor maand, so it needs no button of its own (in Handmatig it keeps one)
+const noBar = k => k === "subs-card" && aiMode !== "manual";
+function openSubs() {
+  setFold("subs-card", false); applyFolds();
+  const c = $("subs-card"), box = $("sp-extra-cards"); if (!c) return; if (box && c.parentElement === box) box.prepend(c);
+  c.classList.add("unfolding"); setTimeout(() => c.classList.remove("unfolding"), 450);
+  c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+}
+const subsLink = () => { const b = el("button", { type: "button", className: "sp-link", textContent: "bekijk ›", "aria-label": "Bekijk je vaste lasten en abonnementen" }); b.onclick = e => { e.stopPropagation(); openSubs(); }; return b; };
 const foldCard = k => document.querySelector(`section.card#${k}`) || document.querySelector(`section.card[aria-labelledby="${k}"]`);
 function setFold(k, folded) { folds[k] = folded; try { localStorage.setItem(STORE + "-folds", JSON.stringify(folds)); } catch (e) {} }
 // Andere inkomsten: on the Inkomsten page when you use that page, otherwise under Planning › Meer functies (never twice)
@@ -6141,7 +6171,7 @@ function applyFolds() {
     b.dataset.k = k;
     b.onclick = () => { const open = isFolded(k); setFold(k, !open); applyFolds();
       if (open) { box.prepend(c); c.classList.add("unfolding"); setTimeout(() => c.classList.remove("unfolding"), 450); c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" }); } };
-    bar.append(b);
+    if (!noBar(k)) bar.append(b);
     // the card: hidden while folded; open, it gets its emoji and a close button
     c.classList.toggle("folded", f); c.classList.remove("user-hidden");
     if (h2 && !h2.querySelector(".fold-ic")) h2.prepend(el("span", { className: "fold-ic", "aria-hidden": "true", textContent: ic + " " }));
@@ -6165,6 +6195,7 @@ function renderBigTiles() {
   const box = $("big-tiles"); if (!box) return; box.replaceChildren();
   Object.keys(BIG_TOOLS).forEach(t => {
     const [ic, name, sub] = BIG_TOOLS[t], on = plans.some(p => p.big === t) || goals.some(g => g.big === t);
+    if (t === "uit" && !on) return; // a big purchase starts at "Kan ik dit kopen?"; the tile only stays while one is in your planning
     const b = el("button", { type: "button", className: "bigx", "aria-haspopup": "dialog" }, el("i", { "aria-hidden": "true", textContent: ic }),
       el("span", {}, name, el("small", { className: on ? "on" : "", textContent: on ? "✓ Staat in je planning" : sub })), el("span", { className: "arr", "aria-hidden": "true", textContent: "›" }));
     b.dataset.big = t; b.onclick = () => openBig(t); box.append(b);
@@ -6205,10 +6236,11 @@ function bigSeg(t, k, opts, def, label) {
     b.onclick = () => { st[k] = v; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); bigCalc(); bigSave(); }; box.append(b); });
   return box;
 }
-function bigMonth(t, k, label, ahead = 1) {
+function bigMonth(t, k, label, ahead = 1, span = 61) {
   const st = bigIn(t), now = ymNow(); if (!st[k] || st[k] < now) st[k] = addMonths(now, ahead);
+  if (st[k] > addMonths(now, span - 1)) st[k] = addMonths(now, span - 1);
   const sel = el("select", { "aria-label": label });
-  for (let i = 0; i < 61; i++) { const m = addMonths(now, i); sel.append(el("option", { value: m, textContent: monthLabel(m) })); }
+  for (let i = 0; i < span; i++) { const m = addMonths(now, i); sel.append(el("option", { value: m, textContent: monthLabel(m) })); }
   sel.value = st[k]; sel.onchange = () => { st[k] = sel.value; bigCalc(); bigSave(); };
   return el("label", { className: "big-f" }, el("span", { textContent: label }), sel);
 }
@@ -6365,7 +6397,7 @@ var BIG_FORM = {
   uit: () => [
     bigText("uit", "naam", "Wat is het?", "Verbouwing"),
     bigNum("uit", "bedrag", "Hoeveel kost het?", 15000, { pre: "€" }),
-    bigMonth("uit", "maand", "Wanneer?", 6),
+    bigMonth("uit", "maand", "Wanneer?", 6, 25),
     bigNum("uit", "gespaard", "Al apart gezet", 0, { pre: "€" }),
     bigMore([
       bigNum("uit", "rente", "Lenen: rente", 7.5, { suf: "%", max: 30 }),
@@ -6502,25 +6534,25 @@ var BIG_CALC = {
     return out;
   },
   uit: () => {
-    const s = bigIn("uit"), now = ymNow(), need = Math.max(0, s.bedrag - s.gespaard), nSave = Math.max(1, monthsBetween(now, s.maand)), nL = Math.max(1, Math.round(s.jaar * 12)), nT = Math.max(1, Math.round(s.term));
+    const s = bigIn("uit"), now = ymNow(), need = Math.max(0, s.bedrag - s.gespaard), nSave = Math.max(1, monthsBetween(now, s.maand)), canSave = monthsBetween(now, s.maand) >= 2, mnd = n => `${n} ${n === 1 ? "maand" : "maanden"}`, nL = Math.max(1, Math.round(s.jaar * 12)), nT = Math.max(1, Math.round(s.term));
     const lm = annuity(need, s.rente, nL), name = s.naam || "Grote uitgave";
     const F = {
-      save: { name: "Eerst sparen", pm: need / nSave, extra: 0, small: `${nSave} maanden, geen rente` },
+      save: { name: "Eerst sparen", pm: need / nSave, extra: 0, small: `${mnd(nSave)}, geen rente` },
       now: { name: "Ineens betalen", pm: 0, extra: 0, small: `in ${monthLabel(s.maand)}` },
-      split: { name: "Gespreid", pm: need / nT, extra: 0, small: `${nT} maanden achteraf` },
-      loan: { name: "Lenen", pm: lm, extra: lm * nL - need, small: `${nL} maanden, ${e0(lm * nL - need)} rente` }
-    }, keys = ["save", "now", "split", "loan"];
-    const st = bigIn("uit"); if (!keys.includes(st.keuze)) st.keuze = "save";
+      split: { name: "Gespreid", pm: need / nT, extra: 0, small: `${mnd(nT)} achteraf` },
+      loan: { name: "Lenen", pm: lm, extra: lm * nL - need, small: `${mnd(nL)}, ${e0(lm * nL - need)} rente` }
+    }, keys = canSave ? ["save", "now", "split", "loan"] : ["now", "split", "loan"], best = canSave ? "save" : "now";
+    const st = bigIn("uit"); if (!keys.includes(st.keuze)) st.keuze = best;
     const c = F[st.keuze];
     const out = [el("p", { className: "big-q", textContent: "Hoe wil je het betalen?" }),
-      bigChoice("uit", "keuze", keys.map(k => ({ k, name: F[k].name, big: k === "now" ? e0(need) : e0(F[k].pm) + " p/m", small: F[k].small, best: k === "save" ? "Goedkoopst" : "" })), "save")];
+      bigChoice("uit", "keuze", keys.map(k => ({ k, name: F[k].name, big: k === "now" ? e0(need) : e0(F[k].pm) + " p/m", small: F[k].small, best: k === best ? "Goedkoopst" : "" })), best)];
     if (st.keuze === "now") {
       try { if (txs.length) { const keepP = plans.slice(); plans = plans.filter(p => p.big !== "uit"); let rows; try { rows = project(planModel(), normScenario()); } finally { plans = keepP; }
         const r = rows.find(x => x.m === s.maand); if (r) out.push(el("p", { className: r.spaar - need < 0 ? "big-warn" : "big-say", textContent: r.spaar - need < 0 ? `In ${monthLabel(s.maand)} heb je naar verwachting ${e0(r.spaar)}. Je komt ${e0(need - r.spaar)} tekort.` : `✓ In ${monthLabel(s.maand)} heb je naar verwachting ${e0(r.spaar)}; daarna nog ${e0(r.spaar - need)}.` })); } } catch (e) { }
     } else {
-      out.push(el("p", { className: "big-say", textContent: st.keuze === "save" ? `Zet ${nSave} maanden lang ${e0(c.pm)} opzij, dan heb je in ${monthLabel(s.maand)} genoeg. Je krijgt er een spaardoel voor.`
-        : st.keuze === "loan" ? `Je betaalt ${nL} maanden ${e0(c.pm)}. In totaal ${e0(need + c.extra)}: ${e0(c.extra)} meer dan de prijs.`
-        : `Je betaalt ${nT} maanden ${e0(c.pm)}, zonder rente. Betaal op tijd: te laat kost vaak extra.` }));
+      out.push(el("p", { className: "big-say", textContent: st.keuze === "save" ? `Zet ${mnd(nSave)} lang ${e0(c.pm)} opzij, dan heb je in ${monthLabel(s.maand)} genoeg. Je krijgt er een spaardoel voor.`
+        : st.keuze === "loan" ? `Je betaalt ${mnd(nL)} ${e0(c.pm)}. In totaal ${e0(need + c.extra)}: ${e0(c.extra)} meer dan de prijs.`
+        : `Je betaalt ${mnd(nT)} ${e0(c.pm)}, zonder rente. Betaal op tijd: te laat kost vaak extra.` }));
       out.push(...[].concat(bigEffect("uit", c.pm)));
     }
     out.push(bigActions("uit", () => {
@@ -6554,7 +6586,7 @@ function renderPlanning() {
   renderAssets(); renderAlts();
   if (!txs.length) {
     $("yp-sub").textContent = say("Voeg eerst een afschrift toe. De planning rekent met wat er normaal binnenkomt en uitgaat.");
-    ["nm-rows", "yp-chart", "wi-table", "vm-table", "yp-kpis"].forEach(id => $(id).replaceChildren()); $("yp-summary").textContent = ""; $("nm-sub").textContent = "";
+    ["yp-chart", "wi-table", "vm-table", "yp-kpis"].forEach(id => $(id).replaceChildren()); $("yp-summary").textContent = "";
     renderPlans(ymNow()); renderOutcome();
     if ($("sp-body")) { const b = $("sp-body"); b.replaceChildren(el("p", { className: "muted", style: "margin:0", textContent: aiMode === "manual" ? "Vul eerst in wat er elke maand binnenkomt en uitgaat. Dan zie je hier je bedragen en kun je ze aanpassen." : "Voeg eerst een afschrift toe. Dan zie je hier je bedragen per maand en kun je ze aanpassen." }));
       if (aiMode === "manual") { const g = el("button", { type: "button", className: "primary", style: "margin-top:10px", textContent: "Inkomsten en vaste lasten invullen" }); g.onclick = () => openManualStart(); b.append(g); } }
@@ -6572,16 +6604,11 @@ function renderPlanning() {
   // ---- KPIs ----
   const d = end[11].vermogen - now.vermogen;
   $("yp-kpis").replaceChildren(
-    el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Vermogen nu" }), el("b", { textContent: money(now.vermogen) })),
+    el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Vermogen nu" }), assets.length ? el("b", { textContent: money(now.vermogen) }) : (() => { const b = el("button", { type: "button", className: "yp-fill", textContent: "Invullen ›", "aria-label": "Vul je vermogen in" }); b.onclick = openWorth; return b; })()),
     el("span", { className: "yp-arrow", "aria-hidden": "true", textContent: "→" }),
     el("div", { className: "yp-kpi" }, el("span", { className: "label", textContent: "Over 12 maanden" }), el("b", { textContent: money(end[11].vermogen) }), el("small", { className: d >= 0 ? "in" : "out", textContent: signed(d) })));
   // ---- one month at a time: the coming month, or any month you step to (or click in the chart) ----
   nmIdx = Math.max(0, Math.min(end.length - 1, nmIdx));
-  const r = end[nmIdx];
-  $("nm-h").textContent = nmIdx === 0 ? "Komende maand" : monthLabel(r.m);
-  $("nm-sub").textContent = `${monthLabel(r.m)}${r.m === ymNow() ? " (loopt nu)" : ""} · ${active ? "met je wat-als-keuzes" : "als het gaat zoals gewoonlijk"}`;
-  $("nm-prev").disabled = nmIdx === 0; $("nm-next").disabled = nmIdx >= end.length - 1;
-  countTo($("nm-net"), r.net, signed); $("nm-net").className = "fc-big " + (r.net >= 0 ? "in" : "out");
   renderPlans(horizon[0]);
   // ---- year chart, table & summary ----
   renderYearChart(end);
@@ -6589,19 +6616,6 @@ function renderPlanning() {
   renderYearTable(model, end, scnParts(model, active ? scenario : normScenario()));
   renderSimplePlan(model, scnParts(model, normScenario()), end);
   applyPlanView();
-  // the month card is one column of the year table: same rows, same amounts
-  const row = (a, b, cls = "") => el("div", { className: cls }, el("span", { textContent: a }), el("span", { textContent: b }));
-  const rows = [];
-  ytSpec.forEach(sp => {
-    if (sp.sec) { if (!sp.savings) rows.push(el("div", { className: "nm-sec", textContent: sp.sec })); return; }
-    if (sp.savings) return;
-    const v = sp.v[nmIdx], strong = /sum|net/.test(sp.cls || "");
-    if (Math.abs(v) < 0.5 && !strong) return;
-    rows.push(row(sp.label, sp.cls === "net" ? signed(v) : money(v), sp.cls === "net" ? "tot" : sp.cls === "sum" ? "sumrow" : ""));
-  });
-  goals.filter(g => g.month === r.m).forEach(g => rows.push(row(`Spaardoel: ${g.name}`, fmt(g.amount), "sub")));
-  rows.push(row("Op je rekening (eind maand)", money(r.spaar), "sub"));
-  $("nm-rows").replaceChildren(...rows);
   recordPlanSnaps(end, scnParts(model, active ? scenario : normScenario()));
   renderOutcome();
   const worst = end.reduce((a, x) => x.net < a.net ? x : a, end[0]);
@@ -6799,6 +6813,7 @@ function renderYearTable(model, rows, parts) {
   body.push(tr("Totaal inkomsten", incTot, { cls: "sum", lm: LM.inc }));
   body.push(sec("Uitgaven", "out"));
   body.push(tr(`Vaste lasten (${parts.fixed.filter(f => !f.off).length})`, rows.map(r => r.fixed), { std: parts.fixedTot, key: "fixed", lm: LM.fixed }));
+  { const fx = body[body.length - 1], td = fx && fx.querySelector && fx.querySelector("td"); if (td && aiMode !== "manual") td.append(" ", subsLink()); }
   const vars = parts.variable.slice().sort((a, b) => b.amt - a.amt), big = vars.filter(v => v.amt >= 25), small = vars.filter(v => v.amt < 25);
   big.forEach(v => body.push(tr(v.c, rows.map(r => r.ed && r.ed["cat:" + v.c] != null ? +r.ed["cat:" + v.c] : v.amt), { std: v.amt, key: "cat:" + v.c, lm: LM.cat && LM.cat[v.c] })));
   if (small.length) { const s = small.reduce((a, v) => a + v.amt, 0); body.push(tr(`Overig (${small.length})`, rows.map(r => r.ed && r.ed.small != null ? +r.ed.small : s), { std: s, key: "small", lm: LM.small })); }
@@ -6945,7 +6960,8 @@ function renderSimplePlan(model, parts, rows) {
   itemList(1).forEach(([n, k, e]) => box.append(row("➕", n, k, e, { del: e == null || base[k] != null || mine[k] != null })));
   box.append(el("div", { className: "sp-sec", textContent: "Uit" }));
   if (manual && !one) box.append(row("🏠", "Vaste lasten", "fixed", parts.fixedTot, { fixed: true, sub: `${nFix} vaste ${nFix === 1 ? "post" : "posten"}`, btn: editBtn("Wijzig je vaste lasten") }));
-  else box.append(row("🏠", "Vaste lasten", "fixed", one ? (mine.fixed == null ? R.fixed : bv("fixed", parts.fixedTot)) : parts.fixedTot, { sub: `${nFix} vaste ${nFix === 1 ? "post" : "posten"}` }));
+  else { const fr = row("🏠", "Vaste lasten", "fixed", one ? (mine.fixed == null ? R.fixed : bv("fixed", parts.fixedTot)) : parts.fixedTot, { sub: `${nFix} vaste ${nFix === 1 ? "post" : "posten"}` });
+    const sm = fr.querySelector(".sp-l small"); if (sm) sm.append(" · ", subsLink()); box.append(fr); }
   big.forEach(v => box.append(row(CAT_ICON[v.c] || "•", v.c, "cat:" + v.c, est("cat:" + v.c, v.amt))));
   if (small.length) box.append(row("🧺", "Overig", "small", est("small", smallSum), { sub: small.map(v => v.c).join(", ") }));
   itemList(-1).forEach(([n, k, e]) => box.append(row("➖", n, k, e, { del: e == null || base[k] != null || mine[k] != null })));
@@ -7135,8 +7151,6 @@ const numOrZero = v => { const n = parseFloat(String(v).replace(",", ".")); retu
 $("wi-cut").addEventListener("change", e => { scenario.cut = Math.max(-500, Math.min(100, numOrZero(e.target.value))); scnChanged(); });
 $("wi-inc").addEventListener("change", e => { scenario.inc = Math.max(-100, Math.min(1000, numOrZero(e.target.value))); scnChanged(); });
 let nmIdx = 0, ytSpec = [];
-$("nm-prev").onclick = () => { nmIdx = Math.max(0, nmIdx - 1); renderPlanning(); };
-$("nm-next").onclick = () => { nmIdx = Math.min(planHorizon().length - 1, nmIdx + 1); renderPlanning(); };
 // the editable what-if table: income, every fixed cost (on/off and amount) and every daily category
 function renderWhatIf(model) {
   const box = $("wi-table"); box.replaceChildren();
@@ -7826,7 +7840,7 @@ function renderGoals() {
   const box = $("goals"); box.replaceChildren();
   if (!$("g-date").value) { const d = new Date(); d.setMonth(d.getMonth() + 6); $("g-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
   const cap = saveCapacity(), feas = goalFeasibility();
-  $("goal-sub").textContent = txs.length && !isSample ? `Je houdt gemiddeld ${fmt(cap)} per maand over (sparen plus wat er overblijft). Daarmee rekent Geldkompas of je doelen haalbaar zijn.` : "Zet een doel en zie per maand of je op koers ligt. De AI maakt een plan op basis van je echte uitgaven.";
+  $("goal-sub").textContent = txs.length && !isSample ? `Je houdt gemiddeld ${fmt(cap)} per maand over (sparen plus wat er overblijft). Daarmee rekent Geldkompas of je doelen haalbaar zijn.` : "Zet een doel en zie per maand of je op koers ligt. Geldkompas rekent uit hoeveel je daarvoor per maand opzij zet.";
   if (!goals.length) { box.append(el("p", { className: "muted", textContent: "Nog geen doelen. Voeg hierboven je eerste spaardoel toe, bijvoorbeeld een vakantie of een buffer van drie maanden vaste lasten." })); return; }
   const totalNeed = goals.reduce((a, g) => { const left = Math.max(0, g.amount - g.saved), n = Math.max(1, monthsBetween(ymNow(), g.month) + 1); return a + (left > 0 ? left / n : 0); }, 0);
   for (const g of goals) {
@@ -8391,7 +8405,13 @@ function buyCheck(amt, m, name) {
   const askBtn = el("button", { className: "quiet small ai-btn", textContent: "Vraag de AI" }); askBtn.disabled = !sample;
   askBtn.onclick = () => { go("assistent"); ask(`Kan ik ${name ? `"${name}" ` : "iets "}van ${fmt(amt)} kopen in ${monthLabel(r.m)}? Kijk naar mijn saldo, vaste lasten, planning en spaardoelen.`); };
   out.append(el("div", { className: "buy-res " + cls }, el("strong", { className: "buy-v", textContent: verdict }), el("ul", {}, ...pts.map(p => el("li", { textContent: p }))),
-    el("div", { className: "row" }, addBtn, askBtn)));
+    el("div", { className: "row" }, addBtn, askBtn, amt >= 1000 ? optBtn(amt, r.m, name) : null)));
+}
+// a big amount: the same purchase in the calculator for paying at once, saving first, a loan or spread payments
+function optBtn(amt, m, name) {
+  const b = el("button", { type: "button", className: "quiet small", textContent: "Bekijk betaalopties ›", title: "Ineens, eerst sparen, lenen of gespreid betalen", "aria-haspopup": "dialog" });
+  b.onclick = () => { const st = bigIn("uit"); st.naam = name || "Aankoop"; st.bedrag = Math.round(amt); st.maand = m; openBig("uit"); };
+  return b;
 }
 $("buy-form").addEventListener("submit", e => { e.preventDefault(); const a = parseFloat(String($("buy-amt").value).replace(",", ".")); if (!(a > 0)) return; buyCheck(a, $("buy-when").value, $("buy-name").value.trim()); });
 // ================= income tab: everything about what comes in =================
