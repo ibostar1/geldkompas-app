@@ -810,6 +810,27 @@ td.act button { padding: 3px 8px; font-size: 0.85rem }
 .tm-learn .row-l { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 0.88rem }
 .tm-learn .row-l:first-of-type { border-top: 0 }
 .tm-learn .row-l button { white-space: nowrap }
+.ms-wrap { margin: 2px 0 12px; }
+.ms-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 4px; }
+.ms-run { font-weight: 600; }
+.ms-strip { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: thin; }
+.ms-m { flex: 0 0 auto; width: 44px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 3px; border: 1px solid transparent; border-radius: 10px; background: none; cursor: pointer; color: var(--muted); font: inherit; }
+.ms-m:hover { background: var(--surface-2); }
+.ms-m.on { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); }
+.ms-tip { height: 16px; font-size: 13px; line-height: 16px; }
+.ms-bar { height: 32px; width: 16px; display: flex; align-items: flex-end; }
+.ms-bar i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: var(--in); }
+.ms-m.neg .ms-bar i { background: var(--out); }
+.ms-m.ahead .ms-bar i { background: transparent; border: 2px dashed var(--in); box-sizing: border-box; }
+.ms-m.ahead.neg .ms-bar i { border-color: var(--out); }
+.ms-m.now .ms-lab { font-weight: 700; color: var(--fg); }
+.ms-lab { font-size: 11px; white-space: nowrap; }
+.ms-div { flex: 0 0 auto; align-self: stretch; width: 0; border-left: 2px dotted var(--line-strong); margin: 0 4px; position: relative; }
+.ms-div span { position: absolute; top: 0; left: 4px; font-size: 10px; color: var(--muted); }
+.yp-past { opacity: .5; }
+.yp-now { fill: var(--muted); font-size: 12px; }
+svg.yp-dense .yp-bar .bar-val { font-size: 9.5px; }
+.yp-back-tg[aria-pressed="true"] { color: var(--accent); }
 .chk-score { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 12px; }
 .chk-dots { display: flex; gap: 4px; }
 .chk-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
@@ -2000,11 +2021,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </div>
     </section>
 
-    <div class="grid" id="hcm-row">
-      <section class="card span-12 hc-mini" id="hcm-card" aria-labelledby="hcm-h" hidden>
-        <div class="hcm-in"><span class="hcm-ic" aria-hidden="true">🩺</span><div><h2 id="hcm-h">Financiële check-up</h2><div class="chk-score" id="hcm-score"></div></div><button type="button" class="small" id="hcm-go">Bekijk ›</button></div>
-      </section>
-    </div>
     <div class="grid" id="sig-row">
       <section class="card span-12" id="sig-card" aria-labelledby="sig-h">
         <div class="card-head"><div><h2 id="sig-h">Signalen</h2><p class="small muted xtip" id="sig-sub">Wat afwijkt van je gewone patroon</p></div></div>
@@ -2051,6 +2067,11 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 
 
 
+    <div class="grid" id="hcm-row">
+      <section class="card span-12 hc-mini" id="hcm-card" aria-labelledby="hcm-h" hidden>
+        <div class="hcm-in"><span class="hcm-ic" aria-hidden="true">🩺</span><div><h2 id="hcm-h">Financiële check-up</h2><div class="chk-score" id="hcm-score"></div></div><button type="button" class="small" id="hcm-go">Bekijk ›</button></div>
+      </section>
+    </div>
   </main>
 
   <!-- ================= TRANSACTIES ================= -->
@@ -2097,7 +2118,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <section class="card" aria-labelledby="yp-h">
       <div class="card-head">
         <div><h2 id="yp-h">Jaarplanning</h2><p class="small muted" id="yp-sub"></p></div>
-        <div class="row yp-right"><div class="yp-kpis" id="yp-kpis"></div></div>
+        <div class="row yp-right"><button type="button" class="quiet small yp-back-tg" id="yp-back-tg" aria-pressed="false" hidden>‹ Ook terugkijken</button><div class="yp-kpis" id="yp-kpis"></div></div>
       </div>
       <div class="chart" id="yp-chart"></div>
       <div class="legend"><span><i class="sq" style="background:linear-gradient(135deg,#4f86e8,#36b98a 35%,#efb02c 60%,#ec6656 80%,#a0589c)"></i>Op je rekening</span><span><i class="sq" style="background:linear-gradient(var(--wealth-2a),var(--wealth-2b))"></i>Beleggingen</span><span id="yp-leg-bez" hidden><i class="sq" style="background:linear-gradient(var(--wealth-3a),var(--wealth-3b))"></i>Bezit</span><span id="yp-leg-sch" hidden><i class="sq" style="background:var(--out)"></i>Schulden</span><span><i class="sq" style="background:var(--dawn); transform:rotate(45deg)"></i>Spaardoel</span><span id="yp-leg-scn" hidden class="muted">met je wat-als-keuzes</span></div>
@@ -2140,7 +2161,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     </section>
 
 
-    <section class="card" id="tb-card" aria-labelledby="tb-h">
+    <section class="card" id="tb-card" aria-labelledby="tb-h" hidden>
       <div class="card-head">
         <div><h2 id="tb-h">Terugblik</h2><p class="small muted" id="tb-sub">Hoe het ging, maand voor maand.</p></div>
         <select id="tb-range" class="range-select" aria-label="Periode voor de terugblik"></select>
@@ -2153,7 +2174,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
 
     <div class="grid">
       <section class="card span-12" aria-labelledby="tbr-h">
-        <div class="card-head"><div><h2 id="tbr-h">Wat er veranderde</h2><p class="small muted xtip" id="tbc-sub"></p></div></div>
+        <div class="card-head"><div><h2 id="tbr-h">Wat er veranderde</h2><p class="small muted xtip" id="tbc-sub" hidden></p></div></div>
         <ul class="ilist chg-list" id="tb-changes"></ul>
         <p class="small muted tb-rec" id="tb-records"></p>
       </section>
@@ -2237,13 +2258,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div id="debt-body"></div>
     </section>
 
-    <div class="grid">
-      <section class="card span-12" id="ms-card" aria-labelledby="ms-h">
-        <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted xtip">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
-        <div class="streak" id="streak"></div>
-        <div class="badges" id="badges"></div>
-      </section>
-    </div>
   </main>
 
   <!-- ================= CHECK-UP ================= -->
@@ -2254,7 +2268,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="chk-score" id="hc-score"></div>
         <ul class="chk-list" id="hc-list"></ul>
         <div class="hc-more" id="hc-more" hidden></div>
-        <p class="small muted chk-note">Gemeten met gangbare vuistregels, op je laatste volle maanden. Ze zijn een richting, geen oordeel: jouw situatie kan anders zijn.</p>
       </section>
     </div>
     <div class="grid">
@@ -6847,16 +6860,13 @@ function renderPlanning() {
   renderSimplePlan(model, scnParts(model, normScenario()), end);
   applyPlanView();
   recordPlanSnaps(end, scnParts(model, active ? scenario : normScenario()));
-  const worst = end.reduce((a, x) => x.net < a.net ? x : a, end[0]);
   const parts = active ? ["Met je wat-als-keuzes."] : [];
-  if (worst.net < 0) parts.push(`Krapste maand: ${monthLabel(worst.m)} (${signed(worst.net)})${worst.items.length ? `, door ${worst.items.filter(i => i.amt < 0).map(i => i.name).join(" en ") || "lagere inkomsten"}` : ""}.`);
-  else parts.push(`Krapste maand: ${monthLabel(worst.m)} (${signed(worst.net)}).`);
   const feas = goalFeasibility();
   goals.slice().sort((a, b) => a.month.localeCompare(b.month)).forEach(g => {
     const f = feas.get(g); if (!f) return;
     parts.push(`${g.name} (${fmt(g.amount)} in ${monthLabel(g.month)}): ${f.short <= 0 ? "haalbaar." : `nog ${fmt(f.short)} te kort${f.need > Math.max(0, g.amount - g.saved) ? " als ook je eerdere doelen gehaald worden" : ""}.`}`);
   });
-  $("yp-summary").textContent = parts.join(" ");
+  $("yp-summary").textContent = parts.join(" "); $("yp-summary").hidden = !parts.length;
   // ---- what if: every amount is yours to set ----
   if (document.activeElement !== $("wi-cut")) $("wi-cut").value = scenario.cut || "";
   if (document.activeElement !== $("wi-inc")) $("wi-inc").value = scenario.inc || "";
@@ -7041,6 +7051,36 @@ function renderYearTable(model, rows, parts) {
 }
 // your amounts as one list you can type into: for every month ("*"), or for one month only
 var spMonth = "*", spFlash = null;
+// one line of months from the past into the future: what you kept (past, solid) and what the planning expects (ahead, open).
+// A tap opens the month below; the best month gets a trophy, a run of good months a flame.
+function monthStrip(rows, past, M, spGo) {
+  const pts = [...past.map(m => { const s = stats(txs.filter(t => monthKey(t.date) === m)); return { m, net: s.net, past: true, key: "tb:" + m }; }),
+    ...rows.map(r => ({ m: r.m, net: r.net, past: false, key: r.m }))];
+  if (pts.length < 2) return el("span");
+  // one very big month should not flatten the others: scale to the 80th percentile
+  const absS = pts.map(p => Math.abs(p.net)).sort((a, b) => a - b), max = Math.max(1, absS[Math.floor(absS.length * 0.8)] || 1);
+  const pastPts = pts.filter(p => p.past), best = pastPts.length > 1 ? pastPts.reduce((a, p) => p.net > a.net ? p : a) : null;
+  let run = 0; for (let i = pastPts.length - 1; i >= 0 && pastPts[i].net > 0; i--) run++;
+  const strip = el("div", { className: "ms-strip", role: "group", "aria-label": "Maanden, van terug naar vooruit" });
+  pts.forEach((p, i) => {
+    const h = Math.round(5 + Math.min(1, Math.sqrt(Math.abs(p.net) / max)) * 27), on = p.key === M;
+    const b = el("button", { type: "button", className: "ms-m" + (p.past ? " past" : " ahead") + (p.net < 0 ? " neg" : "") + (on ? " on" : "") + (p.m === ymNow() ? " now" : ""), "aria-pressed": String(on),
+      "aria-label": `${monthLabel(p.m)}: ${signed(p.net)} ${p.past ? "over" : "verwacht"}` },
+      el("span", { className: "ms-tip", textContent: best && p === best ? "🏆" : p.past && p.net < 0 ? "😬" : "" }),
+      el("span", { className: "ms-bar" }, el("i", { style: `height:${h}px` })),
+      el("span", { className: "ms-lab", textContent: MONTHS[+p.m.slice(5) - 1].slice(0, 3) + (p.m.slice(5) === "01" || i === 0 ? " '" + p.m.slice(2, 4) : "") }));
+    b.title = `${monthLabel(p.m)}\n${p.past ? "Over" : "Verwacht over"}: ${signed(p.net)}`;
+    b.onclick = () => spGo(p.key === M ? "*" : p.key);
+    strip.append(b);
+    if (p.past && pts[i + 1] && !pts[i + 1].past) strip.append(el("span", { className: "ms-div", "aria-hidden": "true" }, el("span", { textContent: "nu" })));
+  });
+  const head = el("div", { className: "ms-head small" }, el("span", { className: "muted", textContent: past.length ? "← terugkijken · vooruit plannen →" : "Vooruit plannen →" }),
+    run >= 2 ? el("span", { className: "ms-run", textContent: `🔥 ${run} maanden op rij geld over` }) : null);
+  const wrap = el("div", { className: "ms-wrap" }, head, strip);
+  // start with the lit month (or now) in view
+  setTimeout(() => { const t = strip.querySelector(".ms-m.on") || strip.querySelector(".ms-m.now") || strip.querySelector(".ms-m.ahead"); if (t && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, t.offsetLeft - strip.clientWidth / 2 + t.offsetWidth / 2); }, 0);
+  return wrap;
+}
 // look back at a month that is over: in Maand voor maand (Simpel), or in its own card under the year table (Complex)
 function openReview(m) {
   if (m) tmMonth = m;
@@ -7090,6 +7130,7 @@ function renderSimplePlan(model, parts, rows) {
   const prev = el("button", { type: "button", className: "quiet small", textContent: "‹", "aria-label": "Vorige maand" }), next = el("button", { type: "button", className: "quiet small", textContent: "›", "aria-label": "Volgende maand" });
   prev.disabled = at <= 0; next.disabled = at >= keys.length - 1; prev.onclick = () => step(-1); next.onclick = () => step(1);
   sel.onchange = () => spGo(sel.value);
+  box.append(monthStrip(rows, past, M, spGo));
   box.append(el("div", { className: "sp-nav" }, prev, sel, next));
   // a month that is over: what happened, next to the usual and to what the planning expected
   if (back) {
@@ -7251,10 +7292,29 @@ function editCell(td, m, key, cur, label) {
 $("yt-reset").onclick = () => { const keep = JSON.parse(JSON.stringify(planEdits)); planEdits = {}; scnChanged(); showToast("Je aanpassingen in de tabel zijn gewist.", () => { planEdits = keep; scnChanged(); }); };
 // one kind of mark only: a stacked bar per month (account + investments + property, debts below zero)
 const MONTH_COLS = ["#4f86e8", "#8a78ee", "#36b98a", "#25ada8", "#76bd45", "#efb02c", "#f08a34", "#ec6656", "#d8893a", "#c0623a", "#a0589c", "#3c68cc"];
-function renderYearChart(rows) {
+// the year chart can also look back: your net worth in the months before, worked back from where the planning starts
+var ypBack = (() => { try { return localStorage.getItem(STORE + "-ypback") === "1"; } catch (e) { return false; } })();
+function ypPastRows(future) {
+  const f = future[0]; if (!f) return [];
+  const months = tmAllMonths().filter(m => m < f.m).slice(-12); if (!months.length) return [];
+  const fixedPart = f.beleg + f.bezit - f.schuld;
+  let V = f.vermogen - f.net; const out = [];
+  for (let i = months.length - 1; i >= 0; i--) {
+    const m = months[i], s = stats(txs.filter(t => monthKey(t.date) === m));
+    out.unshift({ m, past: true, net: s.net, vermogen: V, spaar: V - fixedPart, beleg: f.beleg, bezit: f.bezit, schuld: f.schuld, items: [] });
+    V -= s.net;
+  }
+  return out;
+}
+$("yp-back-tg").onclick = () => { ypBack = !ypBack; try { localStorage.setItem(STORE + "-ypback", ypBack ? "1" : "0"); } catch (e) {} animNext(); renderPlanning(); };
+function renderYearChart(future) {
   const box = $("yp-chart"); box.replaceChildren();
+  const tg = $("yp-back-tg"), pastRows = ypBack ? ypPastRows(future) : [], off = pastRows.length, rows = [...pastRows, ...future];
+  if (tg) { tg.hidden = !tmAllMonths().some(m => future[0] && m < future[0].m); tg.textContent = ypBack ? "Alleen vooruit" : "‹ Ook terugkijken"; tg.setAttribute("aria-pressed", String(ypBack));
+    // without your net worth the chart starts at zero, and the months before would only read as "less than now"
+    tg.disabled = !assets.length && !ypBack; tg.title = tg.disabled ? "Vul eerst bij Je vermogen in wat je hebt; dan rekent de grafiek terug." : ""; }
   // which month is lit: in Simpel the month you have open in Maand voor maand (none for "Elke maand"), in Complex the month of the table
-  const hiIdx = planViewTable() ? nmIdx : (spMonth === "*" ? -1 : rows.findIndex(x => x.m === spMonth));
+  const hiIdx = planViewTable() ? nmIdx + off : (spMonth === "*" ? -1 : rows.findIndex(x => x.m === (spMonth.startsWith("tb:") ? spMonth.slice(3) : spMonth)));
   const W = 1080, H = 250, L = 70, R = 16, T = 26, B = 30;
   const pos = r => Math.max(0, r.spaar) + r.beleg + r.bezit, neg = r => r.schuld + Math.max(0, -r.spaar);
   let hi = Math.max(1, ...rows.map(pos)), lo = -Math.max(0, ...rows.map(neg));
@@ -7295,18 +7355,19 @@ function renderYearChart(rows) {
   $("yp-leg-bez").hidden = !rows.some(r => r.bezit); $("yp-leg-sch").hidden = !rows.some(r => r.schuld || r.spaar < 0);
   const feas = goalFeasibility();
   rows.forEach((r, i) => {
-    const g = S("g", { class: "yp-bar" });
+    const g = S("g", { class: "yp-bar" + (r.past ? " yp-past" : "") });
+    if (r.past && rows[i + 1] && !rows[i + 1].past) { svg.append(S("line", { x1: cx(i) + slot / 2, x2: cx(i) + slot / 2, y1: 8, y2: H - B, stroke: "var(--line-strong)", "stroke-dasharray": "3 4" }), S("text", { x: cx(i) + slot / 2, y: 14, "text-anchor": "middle", class: "yp-now" }, "nu")); }
     if (i === hiIdx) g.append(S("rect", { x: cx(i) - slot / 2 + 4, y: 6, width: slot - 8, height: H - 12, rx: 12, fill: "var(--accent)", "fill-opacity": 0.07, stroke: "var(--accent)", "stroke-opacity": 0.25 }));
     const parts = [[Math.max(0, r.spaar), `url(#${gid}m${r.m.slice(5)})`], [r.beleg, `url(#${gid}1)`], [r.bezit, `url(#${gid}2)`]];
     const lvl = pos(r) / maxPos, x0 = cx(i) - bw / 2, topY = y_(pos(r)), botY = y_(0), hBar = Math.max(0, botY - topY);
     // a golden glow behind the tallest bars
-    if (lvl >= 0.75 && hBar > 4) { const gw = S("rect", { x: x0 - 3, y: topY - 4, width: bw + 6, height: hBar + 4, rx: 9, fill: mcol(r.m), "fill-opacity": 0.3 + (lvl - 0.75) * 1.6, filter: `url(#${gid}gl)`, class: "yp-glow" + (lvl >= 0.9 ? " yp-pulse" : "") + (animateNow ? " fadein" : "") });
+    if (lvl >= 0.75 && hBar > 4 && !r.past) { const gw = S("rect", { x: x0 - 3, y: topY - 4, width: bw + 6, height: hBar + 4, rx: 9, fill: mcol(r.m), "fill-opacity": 0.3 + (lvl - 0.75) * 1.6, filter: `url(#${gid}gl)`, class: "yp-glow" + (lvl >= 0.9 ? " yp-pulse" : "") + (animateNow ? " fadein" : "") });
       if (animateNow) gw.style.animationDelay = (0.5 + i * 0.04) + "s"; g.append(gw); }
     let base = 0;
     parts.forEach(([v, c], j) => { if (v <= 0) return; const rect = S("rect", { x: cx(i) - bw / 2, y: y_(base + v), width: bw, height: Math.max(1, y_(base) - y_(base + v)), fill: c, rx: j === parts.length - 1 || !parts.slice(j + 1).some(p => p[0] > 0) ? 6 : 1 });
       if (animateNow) { rect.setAttribute("class", "grow"); rect.style.animationDelay = (0.1 + i * 0.04) + "s"; rect.style.transformOrigin = "50% 100%"; } g.append(rect); base += v; });
     const down = neg(r); if (down > 0) g.append(S("rect", { x: cx(i) - bw / 2, y: y_(0), width: bw, height: Math.max(1, y_(-down) - y_(0)), fill: "var(--out)", "fill-opacity": 0.75, rx: 4 }));
-    if (hBar > 6) {
+    if (hBar > 6 && !r.past) {
       const fx = S("g", { class: animateNow ? "yp-fx fadein" : "yp-fx" }); if (animateNow) fx.style.animationDelay = (0.55 + i * 0.04) + "s";
       // colour deepens with height: a tint of the accent that grows, warming towards gold at the very top
       // glass: a sheen down the left side from half the highest bar
@@ -7337,24 +7398,28 @@ function renderYearChart(rows) {
       g.append(fx);
     }
     const isBest = i === best && lvl >= 0.999 && rows.length > 1;
-    g.append(S("text", { x: cx(i), y: y_(Math.max(0, base)) - 7, "text-anchor": "middle", class: "bar-val" + (lvl >= 0.75 ? " yp-hi" : "") + (isBest ? " yp-best" : "") }, (isBest ? "★ " : "") + eur0.format(r.vermogen)));
+    if (!r.past) g.append(S("text", { x: cx(i), y: y_(Math.max(0, base)) - 7, "text-anchor": "middle", class: "bar-val" + (lvl >= 0.75 ? " yp-hi" : "") + (isBest ? " yp-best" : "") }, (isBest ? "★ " : "") + eur0.format(r.vermogen)));
     const [yy, mm] = r.m.split("-");
     g.append(S("text", { x: cx(i), y: H - 8, "text-anchor": "middle", "font-weight": i === hiIdx ? "700" : "400" }, MONTHS[+mm - 1].slice(0, 3) + (mm === "01" || i === 0 ? " '" + yy.slice(2) : "")));
-    goals.filter(gl => gl.month === r.m).forEach(gl => { const f = feas.get(gl), ok = f && f.short <= 0, x = cx(i) + bw / 2 + 6, y = y_(Math.max(0, base)) + 8;
+    if (!r.past) goals.filter(gl => gl.month === r.m).forEach(gl => { const f = feas.get(gl), ok = f && f.short <= 0, x = cx(i) + bw / 2 + 6, y = y_(Math.max(0, base)) + 8;
       const dm = S("path", { d: `M${x},${y - 7}L${x + 7},${y}L${x},${y + 7}L${x - 7},${y}Z`, fill: "var(--dawn)", stroke: ok ? "var(--in)" : "var(--out)", "stroke-width": 2 });
       dm.append(S("title", {}, `${gl.name}: ${fmt(gl.amount)} — ${ok ? "haalbaar" : `nog ${fmt(f ? f.short : gl.amount)} te kort`}`)); g.append(dm); });
     g.append(S("rect", { x: cx(i) - slot / 2, y: 0, width: slot, height: H, fill: "transparent" }));
     g.style.cursor = "pointer";
     g.addEventListener("click", () => {
       const m = r.m;
+      if (r.past) { openReview(m); return; }
       if (!planViewTable() && spMonth === m) { spMonth = "*"; renderPlanning(); return; } // tap the lit month again: back to every month
-      nmIdx = i; spMonth = m; renderPlanning();
+      nmIdx = i - off; spMonth = m; renderPlanning();
       { const c = $("sp-card"); if (c) { c.classList.remove("sp-flash"); void c.offsetWidth; c.classList.add("sp-flash"); const rr = c.getBoundingClientRect(); if (rr.top > innerHeight * 0.6 || rr.top < 0) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); } }
     });
-    g.append(S("title", {}, `${monthLabel(r.m)}\nOp je rekening: ${money(r.spaar)}` + (r.beleg ? `\nBeleggingen: ${money(r.beleg)}` : "") + (r.bezit ? `\nBezit: ${money(r.bezit)}` : "") + (r.schuld ? `\nSchulden: −${fmt(r.schuld)}` : "") + `\nVermogen: ${money(r.vermogen)}\nOver die maand: ${signed(r.net)}`));
+    g.append(S("title", {}, `${monthLabel(r.m)}${r.past ? " (geschat uit wat je overhield)" : ""}\nOp je rekening: ${money(r.spaar)}` + (r.beleg ? `\nBeleggingen: ${money(r.beleg)}` : "") + (r.bezit ? `\nBezit: ${money(r.bezit)}` : "") + (r.schuld ? `\nSchulden: −${fmt(r.schuld)}` : "") + `\nVermogen: ${money(r.vermogen)}\nOver die maand: ${signed(r.net)}`));
     svg.append(g);
   });
-  const wrap = el("div", { style: "overflow-x:auto" }); svg.style.minWidth = "640px"; svg.style.overflow = "visible"; wrap.append(svg); box.append(wrap);
+  if (off) svg.classList.add("yp-dense");
+  const wrap = el("div", { style: "overflow-x:auto" }); svg.style.minWidth = off ? "1100px" : "640px"; svg.style.overflow = "visible"; wrap.append(svg); box.append(wrap);
+  // start with "now" in view; scroll left to look back
+  if (off) requestAnimationFrame(() => { if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, (L + slot * off) / W * wrap.scrollWidth - wrap.clientWidth * 0.4); });
 }// planning inputs
 let scnTimer = null;
 function scnChanged() { renderPlanning(); clearTimeout(scnTimer); scnTimer = setTimeout(() => { if (!isSample) save(); }, 600); }
@@ -7604,7 +7669,7 @@ function renderTerugblik() {
   const payees = {}; pool.filter(t => t.amount < 0 && t.cat !== "Sparen & beleggen").forEach(t => { const k = payeeKey(t.desc); if (!k) return; payees[k] = payees[k] || { name: payeeName(t.desc), n: 0 }; payees[k].n++; });
   const often = Object.values(payees).sort((a, b) => b.n - a.n)[0];
   if (often && often.n > 2) rec.push(`Vaakst betaald: ${often.name} (${often.n}×)`);
-  $("tb-records").textContent = rec.join(" · "); $("tb-records").hidden = !rec.length;
+  $("tb-records").textContent = ""; $("tb-records").hidden = true; // short: only the changes themselves
   // a small line per change: how it went month by month
   const spark = vals => { const W = 72, H = 22, mx = Math.max(...vals), mn = Math.min(...vals, 0), sp = mx - mn || 1, ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "chg-sp"); svg.setAttribute("aria-hidden", "true");
@@ -7621,8 +7686,8 @@ function renderTerugblik() {
     const di = avg(Bh, s => s.inc) - avg(A, s => s.inc); if (Math.abs(di) >= 20) items.push({ t: `Inkomsten ${di > 0 ? "omhoog" : "omlaag"}`, d: `${eur0.format(avg(A, s => s.inc))} → ${eur0.format(avg(Bh, s => s.inc))}`, v: di, good: di > 0, w: Math.abs(di), f: s => s.inc });
     const ds = avg(Bh, s => s.net) - avg(A, s => s.net); if (Math.abs(ds) >= 20) items.push({ t: `Je hield ${ds > 0 ? "meer" : "minder"} over`, d: [avg(A, s => s.net), avg(Bh, s => s.net)].map(v => (v < 0 ? "−" : "+") + eur0.format(Math.abs(v))).join(" → "), v: ds, good: ds > 0, w: Math.abs(ds) + 1, f: s => s.net });
     Object.keys(catTot).forEach(c => { const a = avg(A, s => s.cm[c] || 0), b = avg(Bh, s => s.cm[c] || 0), d = b - a; if (Math.abs(d) >= 20) items.push({ t: `${CAT_ICON[c] || "•"} ${c} ${d > 0 ? "steeg" : "daalde"}`, d: `${eur0.format(a)} → ${eur0.format(b)} per maand`, v: d, good: d < 0, w: Math.abs(d), f: s => s.cm[c] || 0 }); });
-    items.sort((a, b) => b.w - a.w).slice(0, 5).forEach(o => { const sp = spark(rows.map(r => o.f(r.s))); sp.classList.add(o.good ? "in" : "out"); ch.append(li(o.t, o.d, (o.v > 0 ? "+" : "−") + eur0.format(Math.abs(o.v)), o.good ? "in" : "out", sp)); });
-    if (!ch.children.length) ch.append(el("li", { className: "txt muted", textContent: "Weinig veranderd: je inkomsten en uitgaven zijn stabiel gebleven." }));
+    items.sort((a, b) => b.w - a.w).slice(0, 3).forEach(o => { const sp = spark(rows.map(r => o.f(r.s))); sp.classList.add(o.good ? "in" : "out"); ch.append(li(o.t, null, (o.v > 0 ? "+" : "−") + eur0.format(Math.abs(o.v)), o.good ? "in" : "out", sp)); });
+    if (!ch.children.length) ch.append(el("li", { className: "txt muted", textContent: "Weinig veranderd." }));
   }
 }
 $("tb-range").onchange = e => { tbRange = e.target.value; animNext(); renderTerugblik(); if (animateNow) settleSoon(); animateNow = false; };
@@ -8623,6 +8688,7 @@ function badgeList() {
   return { list, streak, best };
 }
 function renderBadges() {
+  if (!$("badges")) return; // Mijlpalen is no longer in the app
   const { list, streak, best } = badgeList();
   let changed = false;
   if (!isSample) list.forEach(b => { if (b.got && !extra.earned[b.id]) { extra.earned[b.id] = new Date().toISOString().slice(0, 10); newBadges.push(b); changed = true; } });
@@ -9697,7 +9763,7 @@ function tipsOn() { try { return localStorage.getItem("geldkompas-v2-tips") === 
 function applyTips() { document.documentElement.toggleAttribute("data-tips", tipsOn()); }
 function setTips(v) { try { localStorage.setItem("geldkompas-v2-tips", v ? "1" : "0"); } catch (e) {} applyTips(); showToast(v ? "Uitleg staat aan" : "Uitleg staat uit"); }
 applyTips();
-var FOLDABLE = ["tm-h", "tbr-h", "tb-h"];
+var FOLDABLE = ["tm-h", "tbr-h"];
 function foldState() { try { return JSON.parse(localStorage.getItem("geldkompas-v2-cardfolds") || "{}") || {}; } catch (e) { return {}; } }
 function applyFoldable() {
   const st = foldState(), ph = layoutNow() === "phone";
