@@ -369,13 +369,32 @@ a { color: var(--accent) }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; text-decoration: none; color: inherit }
 .brand svg { flex: none; filter: drop-shadow(0 3px 8px rgb(40 90 60 / 0.16)) }
 /* the spaarplant in the corner: it grows up when the app opens and sways when you tap it */
-.gk-logo .gk-sway { transform-box: fill-box; transform-origin: 50% 100% }
+.gk-logo .gk-sway, .gk-plant .gk-sway { transform-box: fill-box; transform-origin: 50% 100% }
+.gk-spark { transform-box: fill-box; transform-origin: center; animation: yptwinkle 2.4s ease-in-out infinite both }
+.garden { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: flex-end; padding: 10px 12px 6px; margin-bottom: 12px; border-radius: var(--r); background: linear-gradient(180deg, color-mix(in srgb, #d9f2e3 55%, transparent), color-mix(in srgb, #fff7ec 60%, transparent)); border-bottom: 3px solid color-mix(in srgb, #8a6a45 35%, transparent) }
+.gd-plant { display: grid; justify-items: center; gap: 1px; width: 84px; text-align: center }
+.gd-plant svg .gk-sway { animation: gk-grow 1s cubic-bezier(.3, 1.5, .5, 1) both }
+.gd-plant.done svg .gk-sway { animation: gk-grow 1s cubic-bezier(.3, 1.5, .5, 1) both, gk-sway 3.2s ease-in-out 1s infinite }
+.gd-name { font-size: 12px; font-weight: 600; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.gd-pct { font-size: 11px; color: var(--muted) }
+.gd-plant.done .gd-pct { color: var(--in); font-weight: 600 }
+.run-plant { display: inline-flex; width: 44px; height: 44px }
+.rp-grow .gk-sway { animation: gk-grow .7s cubic-bezier(.3, 1.5, .5, 1) both }
+.seed-note { display: flex; align-items: center; gap: 10px }
+.seed-note p { margin: 0 }
+.seed-note svg { flex: none }
+.hc-plant { flex: none; margin-right: 6px }
+#hc-score { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px }
+.yp-flower .gk-sway { animation: gk-sway 4s ease-in-out infinite }
+.petal-burst { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden }
+.petal { position: absolute; top: -24px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; animation: petalfall 2.8s cubic-bezier(.25, .6, .4, 1) forwards; opacity: .95 }
+@keyframes petalfall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: .2 } }
 .gk-logo.grow .gk-sway { animation: gk-grow 1.1s cubic-bezier(.3, 1.5, .5, 1) both }
 .gk-logo.sway .gk-sway { animation: gk-sway 1.3s ease-in-out both }
 .brand:hover .gk-logo .gk-sway { animation: gk-sway 1.3s ease-in-out }
 @keyframes gk-grow { 0% { transform: scale(.2, 0) } 60% { transform: scale(1.04, 1.08) } 100% { transform: none } }
 @keyframes gk-sway { 0%, 100% { transform: none } 20% { transform: rotate(-9deg) } 45% { transform: rotate(7deg) } 70% { transform: rotate(-3deg) } 85% { transform: rotate(1.5deg) } }
-@media (prefers-reduced-motion: reduce) { .gk-logo .gk-sway, .brand:hover .gk-logo .gk-sway { animation: none !important } }
+@media (prefers-reduced-motion: reduce) { .gk-logo .gk-sway, .brand:hover .gk-logo .gk-sway, .gk-plant .gk-sway, .gk-spark { animation: none !important } }
 .brand h1 { font-size: 1.5rem; font-weight: 750; line-height: 1.1 }
 .brand p { color: var(--muted); font-size: 0.82rem }
 .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
@@ -2360,7 +2379,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
           <h2 id="run-title">Zo werkt Geldkompas</h2>
           <p class="small muted" id="run-sub">Voeg een afschrift toe. Daarna gaan alle vier de stappen vanzelf.</p>
         </div>
-        <div class="row"><span class="run-pct" id="run-pct" aria-hidden="true"></span><button class="primary" id="run-done" hidden>Bekijk je overzicht</button></div>
+        <div class="row"><span class="run-plant" id="run-plant" aria-hidden="true"></span><span class="run-pct" id="run-pct" aria-hidden="true"></span><button class="primary" id="run-done" hidden>Bekijk je overzicht</button></div>
       </div>
       <div class="pbar" role="progressbar" aria-label="Voortgang van de verwerking" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><span id="pbar-fill"></span></div>
       <ol class="steps" id="steps">
@@ -3744,6 +3763,9 @@ function setP(p) {
   $("pbar-fill").style.width = shownPct + "%";
   $("pbar").setAttribute("aria-valuenow", String(Math.round(shownPct)));
   $("run-pct").textContent = Math.round(shownPct) + "%";
+  // a seed that grows into the plant while your statement is read
+  const st = shownPct >= 100 ? 4 : shownPct >= 75 ? 3 : shownPct >= 50 ? 2 : shownPct >= 20 ? 1 : 0, rp = $("run-plant");
+  if (rp && rp.dataset.st !== String(st)) { rp.dataset.st = String(st); rp.replaceChildren(plantEl({ stage: st, w: 44, sw: 3, glow: st >= 3, cls: "gk-plant rp-grow" })); }
 }
 function creep(to) { const iv = setInterval(() => setP(shownPct + (to - shownPct) * 0.05), 350); return () => clearInterval(iv); }
 function step(n, state, text) {
@@ -3974,7 +3996,7 @@ function renderRunIdle() {
   step(3, checked === txs.length ? "done" : "idle", checked === txs.length ? "Alles gecontroleerd door AI" : `${txs.length - checked} regels nog niet gecontroleerd`);
   step(4, Object.keys(reports).length ? "done" : "idle", Object.keys(reports).length ? `${Object.keys(reports).length} maandverslag(en) bewaard` : "Gebruik de AI-knoppen bij Overzicht en Budget");
   $("run-title").textContent = "Je gegevens"; $("run-sub").textContent = "Voeg een nieuw afschrift toe; het wordt aan je historie toegevoegd.";
-  $("pbar-fill").style.width = "100%"; $("run-pct").textContent = "";
+  $("pbar-fill").style.width = "100%"; $("run-pct").textContent = ""; { const rp = $("run-plant"); if (rp) { rp.dataset.st = ""; rp.replaceChildren(); } }
 }
 
 // ================= import / edit =================
@@ -4250,12 +4272,103 @@ function renderPlantSet() {
 }
 $("pl-range").oninput = plantPreview;
 
-// the spaarplant in the corner grows up when the app opens; tap it and it sways
-(() => { const svg = document.querySelector(".brand .gk-logo"); if (!svg) return; svg.classList.add("grow");
-  svg.addEventListener("animationend", () => svg.classList.remove("grow", "sway"));
-  document.querySelector(".brand").addEventListener("click", () => { svg.classList.remove("grow", "sway"); void svg.getBoundingClientRect(); svg.classList.add("sway"); }); })();
+// an empty spot: a seed with a short invitation
+const seedNote = text => el("div", { className: "seed-note" }, plantEl({ stage: 0, w: 52, sw: 3, glow: false }), el("p", { className: "muted", textContent: text }));
+// mosaic petals that drift down: when a month closes with money left, or a goal is reached
+function petalBurst(box) {
+  if (reduceMotion()) return;
+  const host = box || document.body.appendChild(el("div", { className: "petal-burst", "aria-hidden": "true" })), cols = [["#ff8f7e", "#e2493f"], ["#ffc4d8", "#ec5f8f"], ["#ffd66b", "#d9a12a"], ["#7fd88f", "#2f9a52"]];
+  for (let i = 0; i < 40; i++) { const c = cols[i % 4], p = el("i", { className: "petal" }); p.style.left = Math.random() * 100 + "%"; p.style.background = `linear-gradient(90deg, ${c[0]} 50%, ${c[1]} 50%)`;
+    p.style.animationDelay = (Math.random() * 0.7) + "s"; p.style.animationDuration = (2.2 + Math.random() * 1.4) + "s"; p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); p.style.setProperty("--rot", (Math.random() * 900 - 450) + "deg");
+    const sz = 9 + Math.random() * 8; p.style.width = sz + "px"; p.style.height = sz * 1.5 + "px"; host.append(p); }
+  if (!box) setTimeout(() => host.remove(), 4200);
+}
+// ---------- the spaarplant as a drawing: one mosaic plant for the logo, goals, loading, empty screens, the check-up and the chart ----------
+// stage 0 seed · 1 sprout · 2 bud · 3 flower · 4 full bloom (sparkles); wilt: it hangs; leaves: "g" green, "au" gold (savings), "y" yellow (needs care)
+let plantUid = 0;
+function plantSVG(o = {}) {
+  const stage = o.stage == null ? 3 : o.stage, wilt = !!o.wilt, sw = o.sw || 2.6, pre = "pl" + (++plantUid), seam = o.seam || "#ffffff";
+  const R = n => Math.round(n * 10) / 10, P = pts => pts.map(p => R(p[0]) + "," + R(p[1])).join(" "), pol = (cx, cy, r, a) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  const out = [], tri = (pts, fill) => out.push(`<polygon points="${P(pts)}" fill="${fill}" stroke="${seam}" stroke-opacity=".95" stroke-width="${sw}" stroke-linejoin="round"/>`);
+  const CX = 256, FY = 188, LEAF = { g: ["#7fd88f", "#2f9a52"], au: ["#ffd66b", "#d9a12a"], y: ["#f3dc7a", "#c9a83a"], w: ["#cfe0a8", "#93a86a"] };
+  const petal = wilt ? ["#f0a596", "#c96a5f"] : ["#ff8f7e", "#e2493f"], inner = wilt ? ["#f3cbd8", "#cf8aa4"] : ["#ffc4d8", "#ec5f8f"];
+  // how tall the stem is per stage, and where it ends
+  const topY = [430, 300, FY + 70, FY + 50, FY + 50][stage];
+  const S0 = [CX - 6, 500], S1 = [CX - 34, 420 + (topY - 238) * 0.3], S2 = [CX + 26, 330 + (topY - 238) * 0.6], S3 = [CX, topY];
+  const bz = t => [0, 1].map(k => (1 - t) ** 3 * S0[k] + 3 * (1 - t) ** 2 * t * S1[k] + 3 * (1 - t) * t * t * S2[k] + t ** 3 * S3[k]);
+  const leaf = (bx, by, sd, L, kind) => { const [li, dk] = LEAF[kind] || LEAF.g, base = [bx + sd * 3, by], up = [bx + sd * L * 0.5, by - L * (wilt ? 0.25 : 0.55)], tip = [bx + sd * L, by - L * (wilt ? -0.12 : 0.22)], low = [bx + sd * L * 0.55, by + L * 0.16];
+    tri([base, up, tip], li); tri([base, tip, low], dk); };
+  const glow = o.glow !== false && stage >= 3 && !wilt;
+  if (glow) out.push(`<circle cx="${CX}" cy="${FY}" r="${stage >= 4 ? 205 : 185}" fill="url(#${pre}glow)"/>`);
+  out.push(`<g class="gk-sway"${wilt ? ` transform="rotate(6 ${CX - 6} 500)"` : ""}>`);
+  if (stage === 0) {
+    // a seed in the ground with a first little sprout
+    out.push(`<ellipse cx="${CX}" cy="470" rx="150" ry="20" fill="#8a6a45" fill-opacity=".18"/>`);
+    tri([[CX - 34, 462], [CX, 430], [CX + 34, 462], [CX, 486]], "#b07a45"); tri([[CX - 34, 462], [CX, 486], [CX, 430]], "#d79a5c");
+    out.push(`<path d="M${CX} 436 C${CX - 4} 410 ${CX + 6} 392 ${CX} 372" stroke="#2f8a4a" stroke-width="${Math.max(9, sw * 4)}" fill="none" stroke-linecap="round"/>`);
+    leaf(CX, 380, -1, 70, "g"); leaf(CX, 372, 1, 76, "g");
+  } else {
+    out.push(`<path d="M${S0[0]} ${S0[1]} C${R(S1[0])} ${R(S1[1])} ${R(S2[0])} ${R(S2[1])} ${S3[0]} ${S3[1]}" stroke="url(#${pre}stem)" stroke-width="${Math.max(10, sw * 4)}" fill="none" stroke-linecap="round"/>`);
+    let kinds = o.leaves || [[], ["g", "g"], ["g", "g", "g"], ["au", "g", "g"], ["au", "g", "au", "g"]][stage];
+    const n = kinds.length, hi = stage === 1 ? 0.92 : 0.66;
+    kinds.forEach((k, i) => { const t = n === 1 ? 0.4 : 0.16 + (hi - 0.16) * i / (n - 1), [x, y] = bz(t), L = (stage === 1 ? 118 : 122 - i * (40 / Math.max(1, n - 1))) * (n > 5 ? 0.82 : 1);
+      leaf(x, y, i % 2 ? 1 : -1, L, wilt && k === "g" ? "w" : k); });
+    const fx = S3[0], fy = stage === 2 ? topY - 40 : FY, hd = wilt ? ` transform="rotate(24 ${fx} ${topY}) translate(-16 6) scale(.9)"` : "";
+    out.push(`<g${hd}>`);
+    if (stage === 2) {
+      // a closed bud: three coral petals around a green cup
+      for (const [a, w] of [[-0.42, 1], [0.42, 1], [0, 1.15]]) { const ang = -Math.PI / 2 + a, c = [fx, fy + 44], t = pol(fx, fy + 44, 128 * w, ang), l = pol(fx, fy + 44, 68, ang - 0.38), r = pol(fx, fy + 44, 68, ang + 0.38);
+        tri([c, l, t], petal[0]); tri([c, t, r], petal[1]); }
+      tri([[fx - 44, fy + 26], [fx, fy + 76], [fx + 44, fy + 26], [fx, fy + 50]], "#2f9a52");
+    } else if (stage >= 3) {
+      const ring = (n, rin, rout, d, off, [light, dark]) => { for (let i = 0; i < n; i++) { const a = off + i * 2 * Math.PI / n,
+        c = pol(fx, fy, rin, a), l = pol(fx, fy, rout * 0.55, a - d), r = pol(fx, fy, rout * 0.55, a + d), l2 = pol(fx, fy, rout * 0.88, a - d * 0.62), r2 = pol(fx, fy, rout * 0.88, a + d * 0.62), t = pol(fx, fy, rout, a);
+        tri([c, l, l2, t], light); tri([c, t, r2, r], dark); } };
+      const big = stage >= 4 ? 1.08 : 1;
+      ring(6, 20, 134 * big, 0.42, -Math.PI / 2 + Math.PI / 6, petal);
+      ring(6, 16, 92 * big, 0.44, -Math.PI / 2, inner);
+      for (let i = 0; i < 6; i++) { const a1 = i * Math.PI / 3 - Math.PI / 2, a2 = a1 + Math.PI / 3; tri([[fx, fy], pol(fx, fy, 38, a1), pol(fx, fy, 38, a2)], i % 2 ? "#ffe08a" : "#f0b23a"); }
+      out.push(`<circle cx="${fx}" cy="${fy}" r="10" fill="#7a4b10"/>`);
+    }
+    out.push("</g>");
+  }
+  out.push("</g>");
+  if (o.sparkle || stage >= 4) [[84, 92, 20, "#f2b53a"], [440, 66, 14, "#ffffff"], [446, 300, 12, "#f2b53a"], [70, 300, 10, "#ffffff"]].forEach(([x, y, s, c], i) =>
+    out.push(`<path class="gk-spark" style="animation-delay:${i * 0.45}s" d="M${x} ${y - s} Q${R(x + s * .18)} ${R(y - s * .18)} ${x + s} ${y} Q${R(x + s * .18)} ${R(y + s * .18)} ${x} ${y + s} Q${R(x - s * .18)} ${R(y + s * .18)} ${x - s} ${y} Q${R(x - s * .18)} ${R(y - s * .18)} ${x} ${y - s} Z" fill="${c}"/>`));
+  const defs = `<radialGradient id="${pre}glow"><stop offset="0" stop-color="#fff3c9" stop-opacity=".9"/><stop offset=".6" stop-color="#fff3c9" stop-opacity=".25"/><stop offset="1" stop-color="#fff3c9" stop-opacity="0"/></radialGradient>`
+    + `<linearGradient id="${pre}stem" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${wilt ? "#6f8a4e" : "#2a7d43"}"/><stop offset="1" stop-color="${wilt ? "#93a86a" : "#46a862"}"/></linearGradient>`
+    + `<linearGradient id="${pre}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7ec"/><stop offset="1" stop-color="#d9f2e3"/></linearGradient>`;
+  const sc = o.scale || 0.92, body = `<g transform="translate(256 262) scale(${sc}) translate(-256 -262)">${out.join("")}</g>`;
+  const tile = o.tile ? `<clipPath id="${pre}clip"><rect x="10" y="10" width="492" height="492" rx="140"/></clipPath><rect x="10" y="10" width="492" height="492" rx="140" fill="url(#${pre}bg)" stroke="#000" stroke-opacity=".06" stroke-width="6"/><g clip-path="url(#${pre}clip)">${body}</g>` : body;
+  return `<svg viewBox="0 0 512 512"${o.w ? ` width="${o.w}" height="${o.w}"` : ""} class="${o.cls || "gk-plant"}" aria-hidden="true"><defs>${defs}</defs>${tile}</svg>`;
+}
+const plantEl = o => { const t = document.createElement("template"); t.innerHTML = plantSVG(o).trim(); return t.content.firstChild; };
+
+// the spaarplant in the corner shows how last month went: a sprout, a bud, a flower, full bloom, or hanging when more went out than came in.
+// It grows up when the app opens; tap it and it sways
+let logoKey = "";
+function plantStage(s) {
+  if (!s || !(s.inc || s.exp)) return { stage: 3, wilt: false, f: null };
+  const PC = plantCfg(), [T1, T2] = PC.t, inc = s.inc || 0, saved = Math.max(0, s.saved || 0), kept = Math.max(0, s.net || 0);
+  const f = inc ? (PC.measure === "saved" ? saved / inc : kept / inc) : 0;
+  if (s.net < 0) return { stage: 3, wilt: true, f };
+  return { stage: f < T1 / 2 ? 1 : f < T1 ? 2 : f < T2 ? 3 : 4, wilt: false, f };
+}
+function updateLogo() {
+  const a = document.querySelector(".brand"), old = a && a.querySelector(".gk-logo"); if (!old) return;
+  const m = lastMonthKey(), s = m && txs.length ? stats(txs.filter(t => monthKey(t.date) === m)) : null, st = plantStage(s), key = st.stage + "|" + st.wilt;
+  const what = ["", "een spruitje", "een knop", "in bloei", "in volle bloei"][st.stage];
+  a.title = !s || st.f == null ? "Geldkompas" : st.wilt ? `Je spaarplant hangt: in ${monthLabel(m)} ging er ${fmt(-s.net)} meer uit dan erin` : `Je spaarplant is ${what}: in ${monthLabel(m)} hield je ${Math.round(st.f * 100)}% van je inkomen over`;
+  if (key === logoKey) return; const first = !logoKey; logoKey = key;
+  const svg = plantEl({ stage: st.stage, wilt: st.wilt, tile: true, w: 42, cls: "gk-logo" + (first ? "" : " grow"), sw: 2.2, glow: st.stage >= 3 });
+  old.replaceWith(svg);
+}
+(() => { const a = document.querySelector(".brand"), svg0 = a && a.querySelector(".gk-logo"); if (!a) return; if (svg0) svg0.classList.add("grow");
+  a.addEventListener("animationend", e => { const v = e.target.closest && e.target.closest(".gk-logo"); if (v) v.classList.remove("grow", "sway"); });
+  a.addEventListener("click", () => { const v = a.querySelector(".gk-logo"); if (!v) return; v.classList.remove("grow", "sway"); void v.getBoundingClientRect(); v.classList.add("sway"); }); })();
 function render() {
   try { renderPlantSet(); } catch (e) { console.error(e); }
+  try { updateLogo(); } catch (e) { console.error(e); }
   if (aiMode === "manual" && !isSample) {
     const sk = recSkipped, newest = () => txs.reduce((a, t) => t.date > a ? t.date : a, ""), was = monthKey(newest() || "0000-00");
     if (bookRecurring() || recSkipped !== sk) { save(); if (currentMonth === was) currentMonth = monthKey(newest()); }
@@ -4867,7 +4980,7 @@ function squarify(items, x, y, w, h) {
 }
 function renderDonut(s) {
   const box = $("donut"), cats = $("cats"); box.replaceChildren(); cats.replaceChildren(); cats.hidden = true; { const d = $("cat-det"); if (d) d.hidden = true; }
-  if (!s.cats.length) { box.append(el("p", { className: "muted", textContent: "Nog geen uitgaven in deze periode." })); return; }
+  if (!s.cats.length) { box.append(seedNote("Nog geen uitgaven in deze periode.")); return; }
   box.append(el("div", { className: "cat-sum" }, el("strong", { textContent: fmt(s.exp) })));
   // very small categories together, so no tile becomes a sliver
   const big = s.cats.filter(([, v]) => v / s.exp >= 0.025), small = s.cats.filter(([, v]) => v / s.exp < 0.025);
@@ -5120,7 +5233,7 @@ function renderChart(list, days) {
   $("flow-leg").replaceChildren(...(mode === "spend"
     ? [el("span", {}, el("i", { style: "background:var(--accent)" }), "Deze maand"), ...(typ ? [el("span", {}, el("i", { style: "background:var(--muted)" }), "Gewone maand")] : []), el("span", {}, el("i", { style: "background:var(--out)" }), "Grootste uitgaven")]
     : [el("span", {}, el("i", { style: "background:var(--in)" }), "Grootste bijschrijvingen"), el("span", {}, el("i", { style: "background:var(--out)" }), "Grootste afschrijvingen")]));
-  if (!pts.length) { box.append(el("p", { className: "muted", textContent: "Nog geen uitgaven deze maand." })); return; }  // the chart keeps a height that suits the screen: about a third of it, whatever the card's width
+  if (!pts.length) { box.append(seedNote("Nog geen uitgaven deze maand.")); return; }  // the chart keeps a height that suits the screen: about a third of it, whatever the card's width
   const bw = box.clientWidth || 400, hpx = Math.max(170, Math.min(280, (window.innerHeight || 800) * 0.3));
   // on a phone the chart is drawn at its real width, so the text stays readable and nothing needs side-scrolling
   const W = Math.max(300, Math.min(500, bw)), H = Math.round(Math.max(170, Math.min(360, W * hpx / Math.max(bw, 300)))), L = 60, R = 12, T = 16, B = 30;
@@ -6189,6 +6302,10 @@ function renderCheckup() {
   const score = () => [el("div", { className: "chk-dots", "aria-hidden": "true" }, ...r.items.map(i => el("i", { className: "lv-" + i.level, title: i.label }))),
     el("strong", { textContent: word }), el("span", { className: "small muted", textContent: ` · ${good} van ${scored} op groen` })];
   $("hc-score").replaceChildren(...score());
+  { const lv = r.items.filter(i => i.level !== "none"), leaves = lv.map(i => i.level === "ok" ? "g" : i.level === "mid" ? "y" : "w");
+    const pl = plantEl({ stage: bad === 0 && good === scored ? 4 : bad >= 3 ? 2 : 3, wilt: bad > scored / 2, leaves, w: 92, sw: 3, cls: "gk-plant hc-plant" });
+    pl.setAttribute("role", "img"); pl.removeAttribute("aria-hidden"); pl.setAttribute("aria-label", `Je check-up als plant: ${good} groene blaadjes, ${scored - good} om aan te werken`);
+    $("hc-score").prepend(pl); }
   if (mini) { $("hcm-score").replaceChildren(...score()); $("hcm-go").onclick = () => go("checkup"); }
   const order = { bad: 0, mid: 1, none: 2, ok: 3 }, sorted = r.items.slice().sort((a, b) => order[a.level] - order[b.level]);
   const li = i => {
@@ -7314,7 +7431,7 @@ function renderYearChart(future) {
     tg.disabled = !canBack; tg.title = tg.disabled ? "Vul eerst bij Je vermogen in wat je hebt; dan rekent de grafiek terug." : ""; }
   // which month is lit: in Simpel the month you have open in Maand voor maand (none for "Elke maand"), in Complex the month of the table
   const hiIdx = planViewTable() ? (tblPast ? rows.findIndex(x => x.m === tblPast) : nmIdx + off) : (spMonth === "*" ? -1 : rows.findIndex(x => x.m === (spMonth.startsWith("tb:") ? spMonth.slice(3) : spMonth)));
-  const W = 1080, H = 250, L = 70, R = 16, T = 26, B = 30;
+  const W = 1080, H = 256, L = 70, R = 16, T = 40, B = 30;
   const pos = r => Math.max(0, r.spaar) + r.beleg + r.bezit, neg = r => r.schuld + Math.max(0, -r.spaar);
   let hi = Math.max(1, ...rows.map(pos)), lo = -Math.max(0, ...rows.map(neg));
   const stepV = niceStep((hi - lo) / 4 || 100); hi = Math.ceil(hi / stepV) * stepV; lo = Math.floor(lo / stepV) * stepV;
@@ -7405,7 +7522,10 @@ function renderYearChart(future) {
       g.append(fx);
     }
     const isBest = i === best && lvl >= 0.999 && rows.length > 1;
-    if (!r.past) g.append(S("text", { x: cx(i), y: y_(Math.max(0, base)) - 7, "text-anchor": "middle", class: "bar-val" + (lvl >= 0.75 ? " yp-hi" : "") + (isBest ? " yp-best" : "") }, (isBest ? "★ " : "") + eur0.format(r.vermogen)));
+    // the best month: a little flower of the spaarplant just before its amount
+    const fb = isBest && !r.past, fsz = 24, vTxt = eur0.format(r.vermogen), vY = y_(Math.max(0, base)) - 7 - (fb ? fsz - 4 : 0);
+    if (!r.past) g.append(S("text", { x: cx(i), y: vY, "text-anchor": "middle", class: "bar-val" + (lvl >= 0.75 ? " yp-hi" : "") + (isBest ? " yp-best" : "") }, vTxt));
+    if (isBest && !r.past) { const fl = plantEl({ stage: 3, glow: false, sw: 6 }); fl.setAttribute("viewBox", "130 68 252 252"); fl.setAttribute("x", cx(i) - fsz / 2); fl.setAttribute("y", y_(Math.max(0, base)) - fsz + 2); fl.setAttribute("width", fsz); fl.setAttribute("height", fsz); fl.setAttribute("class", "yp-flower"); g.append(fl); }
     const [yy, mm] = r.m.split("-");
     g.append(S("text", { x: cx(i), y: H - 8, "text-anchor": "middle", "font-weight": i === hiIdx ? "700" : "400" }, MONTHS[+mm - 1].slice(0, 3) + (mm === "01" || i === 0 ? " '" + yy.slice(2) : "")));
     if (!r.past) goals.filter(gl => gl.month === r.m).forEach(gl => { const f = feas.get(gl), ok = f && f.short <= 0, x = cx(i) + bw / 2 + 6, y = y_(Math.max(0, base)) + 8;
@@ -8270,7 +8390,12 @@ function renderGoals() {
   if (!$("g-date").value) { const d = new Date(); d.setMonth(d.getMonth() + 6); $("g-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
   const cap = saveCapacity(), feas = goalFeasibility();
   $("goal-sub").textContent = txs.length && !isSample ? `Je houdt gemiddeld ${fmt(cap)} per maand over (sparen plus wat er overblijft). Daarmee rekent Geldkompas of je doelen haalbaar zijn.` : "Zet een doel en zie per maand of je op koers ligt. Geldkompas rekent uit hoeveel je daarvoor per maand opzij zet.";
-  if (!goals.length) { box.append(el("p", { className: "muted", textContent: "Nog geen doelen. Voeg hierboven je eerste spaardoel toe, bijvoorbeeld een vakantie of een buffer van drie maanden vaste lasten." })); return; }
+  if (!goals.length) { box.append(seedNote("Nog geen doelen. Plant je eerste: voeg hierboven een spaardoel toe, bijvoorbeeld een vakantie of een buffer van drie maanden vaste lasten.")); return; }
+  // your goals as a little garden: each one a plant that grows with what you saved, in bloom once it is reached
+  const garden = el("div", { className: "garden", role: "list", "aria-label": "Je spaardoelen als tuintje" });
+  goals.forEach(g => { const p = g.amount > 0 ? g.saved / g.amount : 0, st = p >= 1 ? 4 : p >= 0.67 ? 3 : p >= 0.34 ? 2 : p > 0 ? 1 : 0;
+    garden.append(el("div", { className: "gd-plant" + (p >= 1 ? " done" : ""), role: "listitem", title: `${g.name}: ${Math.round(Math.min(1, p) * 100)}%` }, plantEl({ stage: st, w: 74, sw: 3, glow: st >= 3 }), el("span", { className: "gd-name", textContent: g.name }), el("span", { className: "gd-pct", textContent: p >= 1 ? "in bloei" : Math.round(p * 100) + "%" }))); });
+  box.append(garden);
   const totalNeed = goals.reduce((a, g) => { const left = Math.max(0, g.amount - g.saved), n = Math.max(1, monthsBetween(ymNow(), g.month) + 1); return a + (left > 0 ? left / n : 0); }, 0);
   for (const g of goals) {
     const left = Math.max(0, g.amount - g.saved), n = Math.max(1, monthsBetween(ymNow(), g.month) + 1), need = left / n;
@@ -8283,7 +8408,7 @@ function renderGoals() {
       : share >= need ? ["Op koers", "badge-ok"] : share >= need * 0.7 ? ["Krap", "badge-stop"] : ["Lastig", "badge-up"];
     const bar = el("div", { className: "gbar" }), fill = el("span"); fill.style.width = Math.min(100, g.saved / g.amount * 100) + "%"; bar.append(fill);
     const inp = el("input", { type: "number", min: "0", step: "1", value: String(g.saved), "aria-label": "Al gespaard voor " + g.name });
-    inp.onchange = () => { g.saved = Math.max(0, Math.round(+inp.value || 0)); save(); renderGoals(); renderPlanning(); };
+    inp.onchange = () => { const was = g.saved >= g.amount; g.saved = Math.max(0, Math.round(+inp.value || 0)); save(); renderGoals(); renderPlanning(); if (!was && g.saved >= g.amount) { petalBurst(); showToast(`🌸 "${g.name}" staat in bloei: je doel is bereikt!`); } };
     const del = el("button", { className: "quiet", textContent: "Verwijderen" });
     del.onclick = () => { const i = goals.indexOf(g); goals.splice(i, 1); save(); renderGoals(); renderPlanning(); showToast(`Doel "${g.name}" verwijderd.`, () => { goals.splice(i, 0, g); save(); renderGoals(); renderPlanning(); }); };
     box.append(el("div", { className: "goal" },
@@ -8751,7 +8876,8 @@ function showMonthClose(m) {
   newBadges.forEach(b => items.push([b.ic, `Nieuwe mijlpaal: ${b.name}`])); newBadges = [];
   $("cp-list").replaceChildren(...items.map(([ic, tx]) => el("li", {}, el("span", { "aria-hidden": "true", textContent: ic }), el("span", { textContent: tx }))));
   const conf = $("confetti"); conf.replaceChildren();
-  if (win && !reduceMotion()) for (let i = 0; i < 46; i++) { const c = el("i"); c.style.left = Math.random() * 100 + "%"; c.style.background = ["var(--accent)", "var(--dawn)", "var(--in)", "var(--save)", "#f5c542"][i % 5]; c.style.animationDelay = (Math.random() * 0.6) + "s"; c.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); c.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg"); conf.append(c); }
+  if (win) petalBurst(conf);
+  if (false) for (let i = 0; i < 46; i++) { const c = el("i"); c.style.left = Math.random() * 100 + "%"; c.style.background = ["var(--accent)", "var(--dawn)", "var(--in)", "var(--save)", "#f5c542"][i % 5]; c.style.animationDelay = (Math.random() * 0.6) + "s"; c.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); c.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg"); conf.append(c); }
   $("close-pop").hidden = false; $("cp-go").focus();
 }
 $("cp-close").onclick = () => { $("close-pop").hidden = true; };
