@@ -492,6 +492,7 @@ textarea { width: 100%; min-height: 140px; font-family: ui-monospace, Consolas, 
 .sp-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 4px }
 .sp-nav select { flex: 0 1 auto; min-width: 0; font-weight: 650 }
 .sp-note { margin: 4px 0 12px }
+.tr-box { margin: 10px 0 4px } .tr-row input { text-align: right } .tr-sum { margin: 8px 0 0 }
 .sp-tot2 { font-weight: 500; padding-top: 2px; color: var(--muted) }
 .sp-tot.sp-tot2 b { font-size: 1rem }
 .sp-sec { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin: 14px 0 4px }
@@ -2287,7 +2288,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <form class="asset-form" id="asset-form" hidden>
         <input type="text" id="a-name" placeholder="Naam, bv. Spaarrekening" required maxlength="50" aria-label="Naam">
         <select id="a-type" aria-label="Soort">
-          <option value="spaar">Spaargeld</option><option value="beleg">Beleggingen</option><option value="bezit">Bezit (huis, auto)</option><option value="schuld">Schuld of lening</option>
+          <option value="spaar">Spaargeld</option><option value="beleg">Beleggingen, crypto of trading</option><option value="bezit">Bezit (huis, auto)</option><option value="schuld">Schuld of lening</option>
         </select>
         <input type="number" id="a-value" min="0" step="50" placeholder="Waarde (€)" required aria-label="Waarde in euro">
         <input type="number" id="a-rate" step="0.1" placeholder="Rente %/jaar" aria-label="Rente of rendement in procent per jaar">
@@ -4451,6 +4452,7 @@ function mergeState(s, name) {
   reports = { ...(s.reports || {}), ...reports }; rules = { ...(s.rules || {}), ...rules }; balances = { ...(s.balances || {}), ...balances };
   budgets = { ...(s.budgets || {}), ...budgets }; budgetWhy = { ...(s.budgetWhy || {}), ...budgetWhy };
   if (!yearPlan && s.yearPlan) yearPlan = { ...s.yearPlan };
+  if (s.extra && s.extra.trading) { extra.trading = { ...s.extra.trading, ...(extra.trading || {}) }; }
   if (Array.isArray(s.aliases)) s.aliases.forEach(([k, v]) => { if (!aliases.has(k)) aliases.set(k, v); });
   imports.unshift({ at: new Date().toISOString(), name: "Back-up " + name, count: n, skipped: s.txs.length - n, months: [] });
   uid = txs.reduce((m, t) => Math.max(m, t.id), 0) + 1;
@@ -5595,7 +5597,9 @@ function project(model, scn) {
   const sc = stmtCash(); let pool = sc ? sc.v : 0; // money that piles up on top of the savings accounts you entered (or on the balance of your statement)
   const debtOn = plans.some(p => p.debt);
   const bigV = parts.variable.filter(v => v.amt >= 25), smallV = parts.variable.filter(v => v.amt < 25);
-  return planHorizon().map(m => {
+  const hz = planHorizon(), trBefore = hz.length ? tradingSum(addMonths(hz[0], -1)) : 0; let trCum = trBefore;
+  return hz.map(m => {
+    const trading = tradingOf(m) || 0; trCum += trading;
     // your own numbers for this month (typed into the year table) win over the expectation
     // "*" holds what you set in the "Gewoonlijk p/m" column: it counts for every month, a single month can still differ
     const ed = { ...(planEdits["*"] || {}), ...(planEdits[m] || {}) }, ov = (k, v) => ed[k] != null ? +ed[k] : v;
@@ -5622,7 +5626,7 @@ function project(model, scn) {
     if (autoTo) { const left = net - inleg, cash = sum("spaar") + pool; // never from your savings, never below zero
       if (left > 0 && cash > 0) { swept = Math.round(Math.min(left * autoPct, cash) * 100) / 100; pool -= swept; autoTo.v += swept; } }
     const spaar = sum("spaar") + pool, beleg = sum("beleg"), bezit = sum("bezit"), schuld = sum("schuld");
-    return { m, inc, alt: altM, interest, fixed, vari, items, ed, plannedIn, plannedOut, net, inleg: inleg + swept, swept, rendement, spaar, beleg, bezit, schuld, vermogen: spaar + beleg + bezit - schuld, cum: spaar };
+    return { m, inc, alt: altM, interest, fixed, vari, items, ed, plannedIn, plannedOut, net, inleg: inleg + swept, swept, rendement, spaar, beleg, bezit, schuld, trading, trCum, vermogen: spaar + beleg + bezit - schuld + trCum, cum: spaar };
   });
 }
 // goals share the same money: a goal is reachable when your savings up to its month cover it plus every earlier goal
@@ -6156,6 +6160,11 @@ function woonquote(inc, rente) {
   return Math.max(12, Math.min(36, q + 2.0 * (rente - 4))) / 100;
 }
 var LABEL_EXTRA = { none: 0, ab: 10000, ap: 20000, app: 30000 };
+// a car on private lease, found in your recurring payments: the whole monthly amount counts for a mortgage
+var LEASE_RE = /private ?lease|\blease\b|leaseplan|ayvens|athlon|justlease|directlease|wagenplan|\barval\b|hiltermann|mister ?green|lyncar/i;
+function leaseGuess() {
+  try { const l = subscriptions().filter(x => !x.stopped && x.per === 1 && x.cur >= 50 && LEASE_RE.test(x.name)).sort((a, b) => b.cur - a.cur)[0]; return l ? { amt: Math.round(l.cur), name: l.name } : null; } catch (e) { return null; }
+}
 function maxLoan(s) {
   const inc = (s.ink || 0) + (s.ink2 || 0); if (inc <= 0) return null;
   const toets = s.vast === "kort" ? Math.max(5, s.rente) : s.rente, q = woonquote(inc, toets);
@@ -6231,7 +6240,7 @@ var BIG_FORM = {
     tslChips(),
     bigSeg("tsl", "wie", [["alleen", "Alleen"], ["samen", "Met partner"]], "alleen", "Woon je samen?"),
     bigNum("tsl", "ink", "Bruto jaarinkomen", 0, { pre: "€", hint: g.ink ? "Geschat uit je salaris; je jaaropgaaf is preciezer. Met partner: samen." : "Staat op je jaaropgaaf. Met partner: samen." }),
-    bigNum("tsl", "verm", "Spaargeld en beleggingen", 0, { pre: "€", hint: "Op 1 januari" }),
+    bigNum("tsl", "verm", "Spaargeld en beleggingen", 0, { pre: "€", hint: "Op 1 januari. Ook beleggingen, crypto en trading tellen mee voor de grens." }),
     ...(st.huurt === "ja" ? [bigHead("🏠 Huur"),
       bigNum("tsl", "huur", "Kale huur per maand", 0, { pre: "€", hint: "Zonder servicekosten" }),
       bigNum("tsl", "pers", "Personen in huis", 1, { max: 12 }),
@@ -6247,7 +6256,8 @@ var BIG_FORM = {
       bigSel("tsl", "ksoort", "Soort opvang", [["dag", "Dagopvang"], ["bso", "Buitenschoolse opvang"], ["gast", "Gastouder"]], "dag"),
       bigNum("tsl", "kprijs", "Uurprijs van je opvang", TSL.kot.prijs.dag, { pre: "€", max: 30 })] : [])
   ]; },
-  hypo: () => hypoMode() === "max" ? [
+  hypo: () => { const st = bigIn("hypo"), ls = leaseGuess(); if (ls && st.leaseSeen == null) { st.lening = (+st.lening || 0) + ls.amt; st.leaseSeen = ls.amt; }
+    return hypoMode() === "max" ? [
     hypoModeSeg(),
     bigNum("hypo", "ink", "Je bruto jaarinkomen", 0, { pre: "€", hint: "Met vakantiegeld en vaste extra's" }),
     bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€", hint: "Leeg laten als je alleen koopt" }),
@@ -6257,7 +6267,7 @@ var BIG_FORM = {
     bigSel("hypo", "starter", "Eerste huis en jonger dan 35?", [["ja", "Ja"], ["nee", "Nee"]], "ja", "Dan betaal je vaak geen overdrachtsbelasting"),
     bigHead("Schulden"),
     bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€", hint: "Het maandbedrag bij DUO" }),
-    bigNum("hypo", "lening", "Leningen en lease per maand", 0, { pre: "€", hint: "Persoonlijke lening, autolening, private lease" }),
+    bigNum("hypo", "lening", "Leningen en lease per maand", 0, { pre: "€", hint: ls ? `Gevonden: ${ls.name}, € ${ls.amt} per maand. Private lease telt helemaal mee.` : "Persoonlijke lening, autolening, private lease (telt helemaal mee)" }),
     bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet, ook als je hem niet gebruikt" }),
     bigMore([bigSel("hypo", "label", "Energielabel van het huis", [["none", "C of lager / weet ik niet"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none")])
   ] : hypoMode() === "betaal" ? [
@@ -6271,7 +6281,7 @@ var BIG_FORM = {
       bigNum("hypo", "rente", "Rente", 3.9, { suf: "%", max: 20 }),
       bigNum("hypo", "kk", "Kosten koper", 12000, { pre: "€" }),
       bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€" }),
-      bigNum("hypo", "lening", "Leningen en lease p/m", 0, { pre: "€" }),
+      bigNum("hypo", "lening", "Leningen en lease p/m", 0, { pre: "€", hint: ls ? `Gevonden: ${ls.name}, € ${ls.amt}` : "Private lease telt helemaal mee" }),
       bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet" }),
       bigSel("hypo", "vast", "Rente vast", [["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"]], "lang"),
       bigSel("hypo", "label", "Energielabel", [["none", "C of lager"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
@@ -6286,7 +6296,7 @@ var BIG_FORM = {
     bigMore([
       bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€" }),
       bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€" }),
-      bigNum("hypo", "lening", "Leningen en lease p/m", 0, { pre: "€" }),
+      bigNum("hypo", "lening", "Leningen en lease p/m", 0, { pre: "€", hint: ls ? `Gevonden: ${ls.name}, € ${ls.amt}` : "Private lease telt helemaal mee" }),
       bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet" }),
       bigSel("hypo", "vast", "Rente vast", [["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"]], "lang"),
       bigSel("hypo", "label", "Energielabel", [["none", "C of lager"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
@@ -6297,7 +6307,7 @@ var BIG_FORM = {
       bigMonth("hypo", "start", "Vanaf", 6),
       bigSeg("hypo", "vorm", [["ann", "Annuïteit"], ["lin", "Lineair"]], "ann", "Soort hypotheek")
     ])
-  ],
+  ]; },
   auto: () => [
     bigNum("auto", "prijs", "Wat kost de auto?", 25000, { pre: "€" }),
     bigNum("auto", "lease", "Of lease per maand", 450, { pre: "€" }),
@@ -6338,7 +6348,8 @@ function hypoMaxCalc() {
     bigStat("Huis dat je kunt kopen", e0(Math.floor(K / 5000) * 5000), { sub: `met ${e0(s.eigen)} eigen geld; ${e0(kk)} gaat op aan kosten koper` }),
     bigStat("Kost je dan per maand", e0(bruto), { sub: `bruto · netto ${e0(bruto - aftrek)} na belastingvoordeel` })));
   if (K < L - 500) out.push(el("p", { className: "big-warn", textContent: `Je eigen geld is te weinig voor de kosten koper (${e0(kk)}). Daardoor kun je maar een huis van ${e0(Math.floor(K / 5000) * 5000)} kopen.` }));
-  if (ml.debt > 0.5) out.push(el("p", { className: "big-say", textContent: `💳 Je schulden kosten je ongeveer ${e0(r1k(ml.debtCost))} leenruimte. Zonder schulden kon je ongeveer ${e0(r1k(L + ml.debtCost))} lenen.` }));
+  if (ml.debt > 0.5) { const ls = +s.leaseSeen > 0 && +s.lening >= +s.leaseSeen ? Math.min(ml.debtCost, s.leaseSeen / annuity(1, 5, 360)) : 0;
+    out.push(el("p", { className: "big-say", textContent: `💳 Je schulden kosten je ongeveer ${e0(r1k(ml.debtCost))} leenruimte${ls >= 500 ? `, waarvan ${e0(r1k(ls))} door je private lease` : ""}. Zonder schulden kon je ongeveer ${e0(r1k(L + ml.debtCost))} lenen.` })); }
   // what if: the rate a bit lower or higher, and alone
   const alt = (o) => { const m = maxLoan(Object.assign({}, s, o)); return m ? r1k(m.total) : 0; };
   const chips = el("div", { className: "big-chips" },
@@ -6502,6 +6513,9 @@ var BIG_CALC = {
     out.push(el("p", { className: "big-say", textContent: st.keuze === "cash" ? `Je betaalt ${e0(s.prijs)} in één keer, daarna ${e0(c.pm)} per maand om te rijden. Na ${s.jaar} jaar is de auto nog ongeveer ${e0(restw)} waard.`
       : st.keuze === "loan" ? `Je betaalt ${e0(aanbet)} vooraf en daarna ${e0(c.pm)} per maand (lening en rijden). De lening kost ${e0(c.extra)} rente.`
       : `Je betaalt ${e0(c.pm)} per maand (lease en brandstof). Na ${s.jaar} jaar lever je de auto in.` }));
+    // a lease or a car loan counts in full when you want a mortgage, as long as it runs
+    { const pm = st.keuze === "lease" ? s.lease : st.keuze === "loan" ? lm : 0;
+      if (pm >= 1) out.push(el("p", { className: "big-note", textContent: `🏠 Een huis kopen? ${st.keuze === "lease" ? "Private lease" : "Een autolening"} telt helemaal mee voor je hypotheek: met ${e0(pm)} per maand kun je ongeveer ${e0(Math.round(pm / annuity(1, 5, 360) / 1000) * 1000)} minder lenen, zolang het contract loopt.` })); }
     out.push(...[].concat(bigEffect("auto", c.pm)));
     out.push(bigActions("auto", () => {
       const until = addMonths(s.start, n - 1), l = [];
@@ -6795,6 +6809,7 @@ function renderYearTable(model, rows, parts) {
   if (rows.some(r => r.beleg)) body.push(tr("Beleggingen (waarde)", rows.map(r => r.beleg), { last: true }));
   if (rows.some(r => r.bezit)) body.push(tr("Bezit", rows.map(r => r.bezit), { last: true }));
   if (rows.some(r => r.schuld)) body.push(tr("Schulden", rows.map(r => -r.schuld), { last: true }));
+  if (rows.some(r => r.trCum)) { body.push(tr("Trading (resultaat)", rows.map(r => r.trading), { cls: "soft" })); body.push(tr("Trading (opgeteld)", rows.map(r => r.trCum), { last: true })); }
   body.push(tr("Totaal vermogen", rows.map(r => r.vermogen), { last: true, cls: "grand" }));
   t.append(el("thead", {}, head), el("tbody", {}, ...body));
   ytSpec = spec;
@@ -6950,6 +6965,8 @@ function renderSimplePlan(model, parts, rows) {
   }
   box.append(el("div", { className: "sp-tot" }, el("span", { textContent: one ? `Over in ${mName}` : "Over per maand" }), el("b", { className: net >= 0 ? "in" : "out", textContent: signed(net) })));
   if (one) box.append(el("div", { className: "sp-tot sp-tot2" }, el("span", { textContent: "Op je rekening aan het eind" }), el("b", { className: R.spaar >= 0 ? "" : "out", textContent: fmt(R.spaar) })));
+  if (!one && tradingOn() && extra.trading) { const tt = tradingSum(), n = Object.keys(extra.trading).length;
+    box.append(el("p", { className: "small muted tr-sum" }, `📊 Trading tot nu toe: `, el("b", { className: tt >= 0 ? "in" : "out", textContent: signed(tt) }), ` (${n} ${n === 1 ? "maand" : "maanden"}). Kies een maand om het in te vullen.`)); }
   // what if…: a life event in one tap; it fills in the amounts above, which you can still change or set back with ↺
   if (!one && !manual && model.income > 0) {
     const sal = model.salary > 0 ? model.salary : model.income, subsMo = model.fixedList.filter(f => f.cat === "Abonnementen").reduce((a, f) => a + f.amt, 0);
@@ -6968,6 +6985,7 @@ function renderSimplePlan(model, parts, rows) {
   {
     const belegs = assets.filter(a => a.type === "beleg"), hasBeleg = belegs.length > 0, stdInleg = belegs.reduce((a, x) => a + (+x.monthly || 0), 0);
     const inv = el("div", { className: "sp-adv" }, el("div", { className: "sp-sec", textContent: "Beleggen" }));
+    if (one && tradingOn()) inv.append(tradingRow(M, () => refresh()));
     if (hasBeleg) inv.append(row("📈", "Inleg beleggingen", "inleg", one ? (mine.inleg == null ? R.inleg - (R.swept || 0) : bv("inleg", stdInleg)) : stdInleg));
     const v0 = +extra.autoInvest || 0, auto = el("select", { className: "range-select yt-auto" + (v0 ? " on" : ""), "aria-label": "Automatisch beleggen" },
       ...[0, 25, 50, 75, 90, 100].map(v => el("option", { value: v, textContent: v ? `${v}% van over` : "Uit", selected: v0 === v })));
@@ -7316,6 +7334,31 @@ function renderPlanBack() {
 // ---- one month, looked back on: what came in and went out, next to how it usually goes ----
 var tmMonth = null;
 function tmAllMonths() { return [...new Set(txs.map(t => monthKey(t.date)))].filter(m => m <= ymNow()).sort(); }
+// trading: your own result per month (profit or loss), typed in by you; it adds up in your wealth, not on your bank account
+// off for most people: only who switches it on sees it (who already filled in months keeps it on)
+function tradingOn() { return extra.tradingOn === true || (extra.tradingOn == null && !!extra.trading); }
+function tradingOf(m) { const t = tradingOn() && extra.trading || {}; return t[m] != null ? +t[m] : null; }
+function tradingSum(upTo) { const t = tradingOn() && extra.trading || {}; return Object.keys(t).filter(m => !upTo || m <= upTo).reduce((a, m) => a + (+t[m] || 0), 0); }
+function tradingRow(m, done) {
+  const v = tradingOf(m), r = el("div", { className: "sp-row tr-row" + (v != null ? " own" : "") });
+  const lab = el("span", { className: "sp-l" }, "📊 Trading", el("small", { textContent: v != null ? `${m < ymNow() ? "resultaat" : "verwacht"} in ${monthLabel(m)} · telt op bij je vermogen` : "winst of verlies deze maand, bv. 250 of -80" }));
+  const inp = el("input", { type: "text", inputMode: "text", value: v == null ? "" : String(v).replace(".", ","), placeholder: "0", "aria-label": `Trading-resultaat ${monthLabel(m)}`, autocomplete: "off" });
+  inp.onfocus = () => inp.select();
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } };
+  inp.onchange = () => {
+    const raw = inp.value.trim(), neg = /^[-−]/.test(raw), n = raw === "" ? null : bnAmt(raw.replace(/^[-−+]\s*/, ""));
+    if (raw !== "" && n === null) { showToast("Dat bedrag kan ik niet lezen."); inp.value = v == null ? "" : String(v).replace(".", ","); return; }
+    const was = v; extra.trading = extra.trading || {};
+    if (n === null || n === 0) delete extra.trading[m]; else extra.trading[m] = Math.round((neg ? -n : n) * 100) / 100;
+    if (!Object.keys(extra.trading).length) delete extra.trading;
+    keepLater(say("Dit wordt bewaard zodra je je eigen afschrift hebt toegevoegd."));
+    done(); if (n) showToast(`Trading ${monthLabel(m)}: ${signed(neg ? -n : n)}.`, () => { extra.trading = extra.trading || {}; if (was == null) delete extra.trading[m]; else extra.trading[m] = was; keepLater(""); done(); });
+  };
+  const x = el("button", { type: "button", className: "quiet small sp-undo", textContent: "✕", title: "Weghalen", "aria-label": "Haal trading weg uit " + monthLabel(m), hidden: v == null });
+  x.onclick = () => { inp.value = ""; inp.onchange(); };
+  r.append(lab, el("span", { className: "sp-in" }, "€", inp), x);
+  return r;
+}
 function renderTbMonth() {
   const all = tmAllMonths(), sel = $("tm-month"), body = $("tm-body"); if (!sel || !body) return;
   if (!all.length) { sel.replaceChildren(); body.replaceChildren(el("p", { className: "muted small", style: "margin:0", textContent: say("Voeg een afschrift toe, dan kun je hier elke maand terugkijken.") })); return; }
@@ -7336,6 +7379,8 @@ function renderTbMonth() {
     kpi("Over", signed(s.net), s.net >= 0 ? "in" : "out", s.inc ? [`${pct(Math.max(0, s.net), s.inc)}% van inkomen`, ""] : [null, ""]),
     kpi("Gespaard", fmt(s.saved), "save", cmp(s.saved, avg && avg.saved, false)));
   const parts = [kpis];
+  if (tradingOn()) { const tv = tradingOf(m); parts.push(el("div", { className: "tr-box" }, tradingRow(m, () => renderPlanning()),
+      tv ? el("p", { className: "small", style: "margin:4px 0 0" }, "Met trading erbij: ", el("b", { className: s.net + tv >= 0 ? "in" : "out", textContent: signed(s.net + tv) })) : null)); }
   const ps = planSnaps[m];
   if (m === ymNow()) parts.push(el("p", { className: "tm-plan", textContent: `${monthLabel(m).replace(/^./, c => c.toUpperCase())} loopt nog: dit is wat er tot nu toe in staat.` }));
   else if (ps && typeof ps.net === "number") { const d = s.net - ps.net; parts.push(el("p", { className: "tm-plan" }, "Je planning verwachtte ", el("b", { textContent: signed(ps.net) }), " over; het werd ", el("b", { className: s.net >= 0 ? "in" : "out", textContent: signed(s.net) }), Math.abs(d) < 1 ? ", precies zoals gepland." : d > 0 ? `: ${fmt(d)} beter dan gepland.` : `: ${fmt(-d)} minder dan gepland.`)); }
@@ -8323,6 +8368,7 @@ const SET_ROWS = () => [
   ["Je gegevens",
    ["mode", "🧭", "#2f4fd1", "Modus", () => READ_MODES[readMode]],
    ["store", "🔒", "#5b6680", "Privacy en opslag", () => privText(), () => $("set-store").click()],
+   ["trading", "📊", "#7c3aed", "Trading bijhouden", null, null, { get: () => tradingOn(), set: v => setTradingOn(v), sub: "Je winst of verlies per maand, bij Maand voor maand" }],
    ["accs", "🏦", "#0f766e", "Je rekeningen", () => { const n = accList().length; return n ? String(n) : ""; }],
    ["xl", "📗", "#1e8e4f", "Exporteren naar Excel"],
    ["test", "🧪", "#7a5af0", "Voorbeeld bekijken", () => testMode ? "Aan" : "Uit"]],
@@ -9618,6 +9664,10 @@ $("budget-on").onchange = e => {
   applyBudgetOn(); setStepTitles(); render(); showView(); renderTabsMenu(); if (typeof renderSetNav === "function") try { renderSetNav(); } catch (e3) {}
   showToast(budgetOn ? "Budget staat aan: het tabblad Budget is terug." : "Budget staat uit. Je budgetten blijven bewaard; zet het weer aan bij Instellingen › Tabbladen.");
 };
+function setTradingOn(on) {
+  extra.tradingOn = on; keepLater(say("Dit wordt bewaard zodra je je eigen afschrift hebt toegevoegd.")); render();
+  showToast(extra.tradingOn ? "Trading staat aan: kies bij Planning › Maand voor maand een maand en vul je winst of verlies in." : "Trading staat uit. Wat je hebt ingevuld, blijft bewaard en telt niet mee zolang het uit staat.");
+}
 function setWhatIf(on) {
   whatIfOn = on; $("whatif-on").checked = on;
   try { localStorage.setItem(STORE + "-whatif", on ? "1" : "0"); } catch (e) {}
