@@ -2104,7 +2104,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="row yp-right"><button type="button" class="quiet small yp-back-tg" id="yp-back-tg" aria-pressed="false" hidden>‹ Ook terugkijken</button><div class="yp-kpis" id="yp-kpis"></div></div>
       </div>
       <div class="chart" id="yp-chart"></div>
-      <div class="legend"><span><i class="sq" style="background:linear-gradient(135deg,#4f86e8,#36b98a 35%,#efb02c 60%,#ec6656 80%,#a0589c)"></i>Op je rekening</span><span><i class="sq" style="background:linear-gradient(var(--wealth-2a),var(--wealth-2b))"></i>Beleggingen</span><span id="yp-leg-bez" hidden><i class="sq" style="background:linear-gradient(var(--wealth-3a),var(--wealth-3b))"></i>Bezit</span><span id="yp-leg-sch" hidden><i class="sq" style="background:var(--out)"></i>Schulden</span><span><i class="sq" style="background:var(--dawn); transform:rotate(45deg)"></i>Spaardoel</span><span id="yp-leg-scn" hidden class="muted">met je wat-als-keuzes</span></div>
+      <div class="legend"><span><i class="sq" style="background:linear-gradient(90deg,hsl(212 52% 60%),hsl(140 63% 56%),hsl(42 74% 52%))"></i>Op je rekening</span><span><i class="sq" style="background:linear-gradient(var(--wealth-2a),var(--wealth-2b))"></i>Beleggingen</span><span id="yp-leg-bez" hidden><i class="sq" style="background:linear-gradient(var(--wealth-3a),var(--wealth-3b))"></i>Bezit</span><span id="yp-leg-sch" hidden><i class="sq" style="background:var(--out)"></i>Schulden</span><span><i class="sq" style="background:var(--dawn); transform:rotate(45deg)"></i>Spaardoel</span><span id="yp-leg-scn" hidden class="muted">met je wat-als-keuzes</span></div>
       <p class="yp-summary" id="yp-summary"></p>
       <div class="yp-back" id="yp-back" hidden></div>
       <div class="pv-switch"><span class="small muted">Bedragen aanpassen</span><div class="seg" role="group" aria-label="Hoe je je bedragen aanpast" id="pv-seg">
@@ -7281,7 +7281,7 @@ function renderYearChart(future) {
   const sheen = S("linearGradient", { id: gid + "sh", x1: 0, y1: 0, x2: 1, y2: 0 });
   sheen.append(S("stop", { offset: "0%", "stop-color": "#fff", "stop-opacity": 0.5 }), S("stop", { offset: "38%", "stop-color": "#fff", "stop-opacity": 0.12 }), S("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": 0 }));
   const beam = S("linearGradient", { id: gid + "bm", x1: 0, y1: 0, x2: 0, y2: 1 });
-  beam.append(S("stop", { offset: "0%", "stop-color": "#fff", "stop-opacity": 0 }), S("stop", { offset: "50%", "stop-color": "#fff", "stop-opacity": 0.65 }), S("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": 0 }));
+  beam.append(S("stop", { offset: "0%", "stop-color": "#fff", "stop-opacity": 0 }), S("stop", { offset: "50%", "stop-color": "#fff", "stop-opacity": 0.35 }), S("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": 0 }));
   const glow = S("filter", { id: gid + "gl", x: "-60%", y: "-20%", width: "220%", height: "140%" }); glow.append(S("feGaussianBlur", { stdDeviation: 7 }));
   const gold = S("linearGradient", { id: gid + "au", x1: 0, y1: 0, x2: 1, y2: 0 });
   gold.append(S("stop", { offset: "0%", "stop-color": "#ffe39a" }), S("stop", { offset: "50%", "stop-color": "#f2c04d" }), S("stop", { offset: "100%", "stop-color": "#c98c1a" }));
@@ -7290,11 +7290,13 @@ function renderYearChart(future) {
   const violet = S("linearGradient", { id: gid + "tv", x1: 0, y1: 0, x2: 0, y2: 1 });
   violet.append(S("stop", { offset: "0%", "stop-color": "#8b5cf6", "stop-opacity": 0.6 }), S("stop", { offset: "55%", "stop-color": "var(--accent)", "stop-opacity": 0.4 }), S("stop", { offset: "100%", "stop-color": "var(--accent)", "stop-opacity": 0.15 }));
   const sweepG = S("linearGradient", { id: gid + "sw", x1: 0, y1: 0, x2: 1, y2: 0 });
-  sweepG.append(S("stop", { offset: "0%", "stop-color": "#fff", "stop-opacity": 0 }), S("stop", { offset: "50%", "stop-color": "#fff", "stop-opacity": 0.75 }), S("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": 0 }));
+  sweepG.append(S("stop", { offset: "0%", "stop-color": "#fff", "stop-opacity": 0 }), S("stop", { offset: "50%", "stop-color": "#fff", "stop-opacity": 0.4 }), S("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": 0 }));
   const rayG = S("radialGradient", { id: gid + "ry" }); rayG.append(S("stop", { offset: "0%", "stop-color": "#ffd76a", "stop-opacity": 0.75 }), S("stop", { offset: "100%", "stop-color": "#ffd76a", "stop-opacity": 0 }));
   defs.append(violet, sweepG, rayG);
   // every month its own colour, like the seasons: winter blue, spring green, summer sun, autumn rust
   const mcol = m => MONTH_COLS[+m.slice(5) - 1], madd = new Set();
+  // the colour follows the height, smoothly: low bars cool blue, then teal and green, the highest warm gold
+  const hcol = l => { l = Math.max(0, Math.min(1, l)); return `hsl(${Math.round(212 - 170 * l)} ${Math.round(52 + 22 * l)}% ${Math.round(60 - 8 * l)}%)`; };
   rows.forEach(r => { const k = r.m.slice(5); if (madd.has(k)) return; madd.add(k); const c = mcol(r.m), lg = S("linearGradient", { id: gid + "m" + k, x1: 0, y1: 0, x2: 0, y2: 1 });
     lg.append(S("stop", { offset: "0%", "stop-color": c }), S("stop", { offset: "100%", "stop-color": c, "stop-opacity": 0.55 })); defs.append(lg); });
   defs.append(sheen, beam, glow, gold, warm);
@@ -7310,10 +7312,12 @@ function renderYearChart(future) {
     const g = S("g", { class: "yp-bar" + (r.past ? " yp-past" : "") });
     if (r.past && rows[i + 1] && !rows[i + 1].past) { svg.append(S("line", { x1: cx(i) + slot / 2, x2: cx(i) + slot / 2, y1: 8, y2: H - B, stroke: "var(--line-strong)", "stroke-dasharray": "3 4" }), S("text", { x: cx(i) + slot / 2, y: 14, "text-anchor": "middle", class: "yp-now" }, "nu")); }
     if (i === hiIdx) g.append(S("rect", { x: cx(i) - slot / 2 + 4, y: 6, width: slot - 8, height: H - 12, rx: 12, fill: "var(--accent)", "fill-opacity": 0.07, stroke: "var(--accent)", "stroke-opacity": 0.25 }));
-    const parts = [[Math.max(0, r.spaar), `url(#${gid}m${r.m.slice(5)})`], [r.beleg, `url(#${gid}1)`], [r.bezit, `url(#${gid}2)`]];
+    const hg = S("linearGradient", { id: gid + "h" + i, x1: 0, y1: 0, x2: 0, y2: 1 }), hl = pos(r) / maxPos;
+    hg.append(S("stop", { offset: "0%", "stop-color": hcol(hl) }), S("stop", { offset: "100%", "stop-color": hcol(hl), "stop-opacity": 0.55 })); defs.append(hg);
+    const parts = [[Math.max(0, r.spaar), `url(#${gid}h${i})`], [r.beleg, `url(#${gid}1)`], [r.bezit, `url(#${gid}2)`]];
     const lvl = pos(r) / maxPos, x0 = cx(i) - bw / 2, topY = y_(pos(r)), botY = y_(0), hBar = Math.max(0, botY - topY);
     // a golden glow behind the tallest bars
-    if (lvl >= 0.75 && hBar > 4) { const gw = S("rect", { x: x0 - 3, y: topY - 4, width: bw + 6, height: hBar + 4, rx: 9, fill: mcol(r.m), "fill-opacity": 0.3 + (lvl - 0.75) * 1.6, filter: `url(#${gid}gl)`, class: "yp-glow" + (lvl >= 0.9 ? " yp-pulse" : "") + (animateNow ? " fadein" : "") });
+    if (lvl >= 0.75 && hBar > 4) { const gw = S("rect", { x: x0 - 3, y: topY - 4, width: bw + 6, height: hBar + 4, rx: 9, fill: hcol(lvl), "fill-opacity": 0.12 + (lvl - 0.75) * 0.7, filter: `url(#${gid}gl)`, class: "yp-glow" + (lvl >= 0.9 ? " yp-pulse" : "") + (animateNow ? " fadein" : "") });
       if (animateNow) gw.style.animationDelay = (0.5 + i * 0.04) + "s"; g.append(gw); }
     let base = 0;
     parts.forEach(([v, c], j) => { if (v <= 0) return; const rect = S("rect", { x: cx(i) - bw / 2, y: y_(base + v), width: bw, height: Math.max(1, y_(base) - y_(base + v)), fill: c, rx: j === parts.length - 1 || !parts.slice(j + 1).some(p => p[0] > 0) ? 6 : 1 });
@@ -7323,15 +7327,15 @@ function renderYearChart(future) {
       const fx = S("g", { class: animateNow ? "yp-fx fadein" : "yp-fx" }); if (animateNow) fx.style.animationDelay = (0.55 + i * 0.04) + "s";
       // colour deepens with height: a tint of the accent that grows, warming towards gold at the very top
       // glass: a sheen down the left side from half the highest bar
-      if (lvl >= 0.5) fx.append(S("rect", { x: x0 + 1.5, y: topY + 1.5, width: bw * 0.42, height: hBar - 3, rx: 4, fill: `url(#${gid}sh)`, "pointer-events": "none" }));
+      if (lvl >= 0.3) fx.append(S("rect", { x: x0 + 1.5, y: topY + 1.5, width: bw * 0.42, height: hBar - 3, rx: 4, fill: `url(#${gid}sh)`, opacity: (0.15 + (lvl - 0.3) * 0.5).toFixed(2), "pointer-events": "none" }));
       const cid = gid + "c" + i; if (lvl >= 0.5) { const cp = S("clipPath", { id: cid }); cp.append(S("rect", { x: x0, y: topY, width: bw, height: hBar, rx: 6 })); defs.append(cp);
         // a diagonal flash that sweeps across the bar now and then
         const sg = S("g", { "clip-path": `url(#${cid})`, "pointer-events": "none" }), sw = S("rect", { x: x0 - bw * 1.2, y: topY - 10, width: bw * 0.7, height: hBar + 20, fill: `url(#${gid}sw)`, class: "yp-sweep", transform: `skewX(-20)` });
-        sw.style.setProperty("--sx", (bw * 2.6 + hBar * 0.36) + "px"); sw.style.animationDelay = (0.8 + i * 0.18) % 4 + "s"; sw.style.animationDuration = (lvl >= 0.9 ? 2.6 : 4.2) + "s"; sg.append(sw); fx.append(sg); }
+        sw.style.setProperty("--sx", (bw * 2.6 + hBar * 0.36) + "px"); sw.style.animationDelay = (0.8 + i * 0.18) % 4 + "s"; sw.style.animationDuration = (lvl >= 0.9 ? 2.6 : 4.2) + "s"; if (lvl >= 0.85) { sg.append(sw); fx.append(sg); } }
       // from three quarters: a gold cap, a light that rises through the bar and sparks that float up
       if (lvl >= 0.75) {
         fx.append(S("rect", { x: x0 + 2, y: topY + 1, width: bw - 4, height: 3, rx: 1.5, fill: `url(#${gid}au)` }));
-        const nP = i === best && lvl >= 0.999 ? 10 : lvl >= 0.9 ? 6 : 3;
+        const nP = Math.max(1, Math.round((lvl - 0.75) * 14)) + (i === best && lvl >= 0.999 ? 1 : 0);
         for (let k = 0; k < nP; k++) { const px = x0 + bw * (0.15 + 0.7 * ((k * 37 + i * 13) % 10) / 10), sz = 1.4 + ((k + i) % 3) * 0.6;
           const sp = k % 2 ? S("circle", { cx: px, cy: topY - 2, r: sz, fill: k % 3 ? "#ffe39a" : "#fff" }) : S("path", { d: `M${px},${topY - 2 - sz * 1.6}L${px + sz},${topY - 2}L${px},${topY - 2 + sz * 1.6}L${px - sz},${topY - 2}Z`, fill: "#f2c04d" });
           sp.setAttribute("class", "yp-spark"); sp.style.setProperty("--dy", -(22 + (k * 7) % 18) + "px"); sp.style.setProperty("--dx", ((k % 2 ? 1 : -1) * (3 + k)) + "px");
@@ -7343,8 +7347,7 @@ function renderYearChart(future) {
       // the highest month: sparkles around the top and a star
       if (i === best && lvl >= 0.999 && rows.length > 1) {
         const star = (x, y, rr, d, fill) => { const st = S("path", { d: `M${x},${y - rr}L${x + rr * 0.28},${y - rr * 0.28}L${x + rr},${y}L${x + rr * 0.28},${y + rr * 0.28}L${x},${y + rr}L${x - rr * 0.28},${y + rr * 0.28}L${x - rr},${y}L${x - rr * 0.28},${y - rr * 0.28}Z`, fill, class: "yp-star" }); st.style.animationDelay = d + "s"; return st; };
-        fx.append(star(x0 - 6, topY + 10, 5, 0, "#f2c04d"), star(x0 + bw + 7, topY + 22, 4, 0.8, "#ffe39a"), star(x0 + bw * 0.5 + 12, topY - 26, 3.6, 1.6, "#ff9ad5"),
-          star(x0 - 9, topY + 40, 3, 1.1, "#c9b6ff"), star(x0 + bw + 10, topY - 6, 3.2, 0.4, "#f2c04d"), star(x0 + 4, topY - 18, 2.6, 2, "#fff"));
+        fx.append(star(x0 - 6, topY + 10, 5, 0, "#f2c04d"), star(x0 + bw + 7, topY + 22, 4, 0.8, "#ffe39a"), star(x0 + bw * 0.5 + 12, topY - 26, 3.6, 1.6, "#ff9ad5"));
         const t = S("title", {}, "Je hoogste vermogen in deze planning"); fx.append(t);
       }
       g.append(fx);
