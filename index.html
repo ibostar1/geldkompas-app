@@ -1388,6 +1388,9 @@ button.wf-row:hover, button.wf-row:focus-visible { background: var(--surface-2) 
 .wi-quick { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 0.9rem }
 .wi-quick label { display: inline-flex; align-items: center; gap: 8px }
 .wi-quick input { width: 5.5em; text-align: right }
+.wi-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 2px }
+.wi-presets button { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px }
+.wi-tsl { margin: 6px 0 0; color: var(--muted) }
 .wi-table { display: grid; gap: 2px; font-size: 0.9rem }
 .wi-head { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: var(--label-track); margin: 12px 0 4px }
 .wi-line { display: grid; grid-template-columns: 22px minmax(0, 1fr) 7.5em 30px; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 10px }
@@ -6123,7 +6126,7 @@ function planModel() {
   const longHistory = months.length >= 13;
   let payeeMonths = null; // payee → the months it appears in, built once per model
   return {
-    months, basis, n, income: (regInc > 0 ? regInc : Math.max(0, allInc)) + recInc, incomeNote: recInc && regInc <= 0 ? "je vaste inkomsten" : regInc > 0 ? "salaris en toeslagen" : "gemiddeld", oneOff, oneOffOut, holiday, recs,
+    months, basis, n, salary, income: (regInc > 0 ? regInc : Math.max(0, allInc)) + recInc, incomeNote: recInc && regInc <= 0 ? "je vaste inkomsten" : regInc > 0 ? "salaris en toeslagen" : "gemiddeld", oneOff, oneOffOut, holiday, recs,
     holidayFor(m) {
       if (!holiday || m.slice(5) !== holiday.mo) return [];
       if (plannedFor(m).some(i => HOLIDAY_RE.test(i.name))) return []; // you planned it yourself
@@ -6285,6 +6288,16 @@ function openDebts() {
     c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 120);
 }
 // ================= Financiële check-up =================
+// the official numbers the check-up uses, per year: zorgtoeslag income limits (alone, with a toeslagpartner) and the compulsory eigen risico.
+// Update every year from belastingdienst.nl and rijksoverheid.nl; a year without its own numbers uses the latest known year and says which.
+const NL_YEAR = { 2026: { zorgInk: [40857, 51142], eigenRisico: 385 } };
+const nlYear = () => { const y = +ymNow().slice(0, 4), ks = Object.keys(NL_YEAR).map(Number).sort((a, b) => a - b), k = ks.filter(x => x <= y).pop() || ks[0]; return { y: k, ...NL_YEAR[k] }; };
+const PROEF_URL = "https://www.belastingdienst.nl/wps/wcm/connect/nl/toeslagen/content/hulpmiddel-proefberekening-toeslagen";
+const openProef = () => { try { window.open(PROEF_URL, "_blank", "noopener"); } catch (e) {} };
+const INSURER_RE = /zilveren kruis|\bcz\b|\bvgz\b|menzis|\bdsw\b|zorg en zekerheid|ditzo|fbto|interpolis|ohra|univ[eé]|onvz|anderzorg|zekur|stad holland|salland|caresq|hollandzorg|de friesland|zorgverzeker/i;
+const mIdxOf = m => +m.slice(0, 4) * 12 + +m.slice(5, 7);
+const addGoal = (name, amount, month) => { if (!goals.some(g => g.name === name)) goals.push({ id: Date.now().toString(36), name, amount: Math.max(10, Math.round(amount / 10) * 10), month, saved: 0, created: new Date().toISOString() });
+  if (!isSample) save(); render(); go("planning"); setTimeout(() => { const h = $("goal-h"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); };
 // a few rules of thumb on your last full months: buffer, what you keep, fixed costs, housing, debts, subscriptions, eating out, the trend
 function checkup() {
   const months = [...new Set(txs.filter(counted).map(t => monthKey(t.date)))].sort();
@@ -6305,7 +6318,8 @@ function checkup() {
   if (!assets.some(a => a.type === "spaar")) item("buf", "🛟", "Buffer", "none", "onbekend", "Vul in wat er op je rekeningen staat; dan zie je hoeveel maanden je vooruit kunt.", ["Spaargeld invullen", openWorth]);
   else { const mo = exp > 0 ? spaar / exp : 9; const has = goals.some(g => /buffer/i.test(g.name));
     item("buf", "🛟", "Buffer", mo >= 3 ? "ok" : mo >= 1 ? "mid" : "bad", `${String(Math.floor(mo * 10) / 10).replace(".", ",")} ${Math.floor(mo * 10) === 10 ? "maand" : "maanden"}`,
-      mo >= 3 ? `Je kunt ${Math.floor(mo)} maanden je gewone uitgaven betalen zonder inkomen. Mooi zo.` : `Een buffer van ongeveer 3 maanden uitgaven (${eur0.format(need)}) vangt een kapotte wasmachine of een gat in je inkomen op.` + (has ? " Je bufferdoel staat in Planning." : ""),
+      (mo >= 3 ? `Je kunt ${Math.floor(mo)} maanden je gewone uitgaven betalen zonder inkomen. Mooi zo.` : `Een buffer van ongeveer 3 maanden uitgaven (${eur0.format(need)}) vangt een kapotte wasmachine of een gat in je inkomen op.` + (has ? " Je bufferdoel staat in Planning." : ""))
+        + (fixed > 0 && spaar > 0 && fixed < exp * 0.9 ? ` Valt je inkomen weg en betaal je alleen je vaste lasten (${eur0.format(fixed)} per maand), dan red je het ${String(Math.floor(spaar / fixed * 10) / 10).replace(".", ",")} maanden.` : ""),
       mo >= 3 || has ? null : ["Maak een bufferdoel", () => { goals.push({ id: Date.now().toString(36), name: "🛟 Buffer", amount: Math.max(100, need - Math.round(spaar / 100) * 100), month: addMonths(ymNow(), 12), saved: 0, created: new Date().toISOString() }); if (!isSample) save(); render(); go("planning"); setTimeout(() => { const h = $("goal-h"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); showToast("Bufferdoel gemaakt voor over een jaar. Pas het bedrag of de datum gerust aan."); }]); }
   // 2. what you keep of your income
   const keep = pct(inc - exp, inc);
@@ -6344,6 +6358,69 @@ function checkup() {
   if (last6.length >= 3) { const plus = last6.filter(m => { const s = stats(txs.filter(t => monthKey(t.date) === m)); return s.inc - s.exp >= 0; }).length, minus = last6.length - plus;
     item("trend", "📈", "Afgelopen maanden", minus <= 1 ? "ok" : minus <= Math.floor(last6.length / 2) ? "mid" : "bad", `${plus} van ${last6.length} maanden plus`,
       minus <= 1 ? "Je houdt vrijwel elke maand geld over." : "In meerdere maanden ging er meer uit dan er binnenkwam. Bij Planning › Maand voor maand kijk je per maand terug wat er anders was.", ["Kijk terug", () => openReview(lastMonthKey())]); }
+  // 9. toeslagen: what comes in, and whether your income moved away from what they were based on (that is when you pay back later)
+  const ny = nlYear();
+  const tsl = txs.filter(t => t.amount > 0 && t.cat === "Toeslagen & uitkeringen" && /toeslag|belastingdienst|kindgebonden/i.test(t.orig || t.desc));
+  const tslMo = basis.reduce((a, m) => a + tsl.filter(t => monthKey(t.date) === m).reduce((b, t) => b + t.amount, 0), 0) / n;
+  const hp = holidayPay(), salBy = {};
+  txs.filter(t => t.cat === "Salaris" && t.amount > 0 && counted(t)).forEach(t => { const m = monthKey(t.date); salBy[m] = (salBy[m] || 0) + t.amount; });
+  const salM = m => Math.max(0, (salBy[m] || 0) - (hp[m] || 0)), salFull = full.filter(m => salBy[m]);
+  const recentS = salFull.slice(-3), earlierS = salFull.slice(-15, -3), avgS = ms => ms.reduce((a, m) => a + salM(m), 0) / Math.max(1, ms.length);
+  const rise = recentS.length >= 2 && earlierS.length >= 3 && avgS(earlierS) > 0 ? avgS(recentS) / avgS(earlierS) - 1 : 0;
+  const pctTxt = r => `${r > 0 ? "+" : "−"}${Math.round(Math.abs(r) * 100)}%`;
+  if (tslMo >= 5) {
+    if (rise >= 0.08) item("tsl", "🧾", "Toeslagen", rise >= 0.15 ? "bad" : "mid", `salaris ${pctTxt(rise)}`,
+      `Je krijgt gemiddeld ${eur0.format(tslMo)} per maand aan toeslagen, en je salaris ligt ${Math.round(rise * 100)}% hoger dan eerder. Toeslagen rekenen met je jaarinkomen: geef je nieuwe inkomen door via Mijn toeslagen, anders moet je later misschien terugbetalen. Zet tot je de nieuwe beschikking hebt een deel apart, bijvoorbeeld drie maanden toeslag (${eur0.format(tslMo * 3)}).`,
+      ["Zet het apart", () => addGoal("🧾 Toeslag apart", tslMo * 3, addMonths(ymNow(), 6))]);
+    else if (rise <= -0.08) item("tsl", "🧾", "Toeslagen", "mid", `salaris ${pctTxt(rise)}`,
+      `Je salaris ligt ${Math.round(-rise * 100)}% lager dan eerder. Dan heb je misschien recht op meer toeslag: geef je nieuwe inkomen door via Mijn toeslagen, dan krijg je het meteen per maand.`, ["Proefberekening", openProef]);
+    else item("tsl", "🧾", "Toeslagen", "ok", `${eur0.format(tslMo)} per maand`,
+      "Je inkomen is stabiel, dus de kans op terugbetalen is klein. Geef veranderingen op tijd door: ander salaris, samenwonen, verhuizen of een kind erbij.", null);
+  } else if (!tsl.length && inc > 0 && inc < 2500 && salFull.length >= 2) {
+    item("tsl", "🧾", "Toeslagen", "mid", "mogelijk recht",
+      `Je ontvangt geen toeslagen. Met een bruto jaarinkomen tot ${eur0.format(ny.zorgInk[0])} (alleen) of ${eur0.format(ny.zorgInk[1])} (met partner) kun je recht hebben op zorgtoeslag (grenzen ${ny.y}); huurtoeslag hangt af van je huur en inkomen. Een proefberekening duurt een paar minuten.`, ["Proefberekening", openProef]);
+  }
+  // 10. eigen risico: what you paid this year to your health insurer (beyond the premium), the pharmacy or a hospital
+  try {
+    const yr = ymNow().slice(0, 4), subsNow = subscriptions(), subKeys = new Set(subsNow.map(x => x.key)), txt = t => t.orig || t.desc;
+    const yearTx = txs.filter(t => t.amount < 0 && t.date.startsWith(yr) && counted(t));
+    // to your insurer: only what is not the premium (an amount you pay month after month), and only when the pattern is clear
+    const ins = yearTx.filter(t => !/eigen\s*risico/i.test(txt(t)) && !subKeys.has(subKey(t.desc)) && INSURER_RE.test(txt(t)));
+    const amtMonths = {}; ins.forEach(t => { const k = Math.round(-t.amount); (amtMonths[k] = amtMonths[k] || new Set()).add(monthKey(t.date)); });
+    const insMonths = new Set(ins.map(t => monthKey(t.date))).size, insClear = ins.length <= insMonths * 2;
+    const care = yearTx.filter(t => /eigen\s*risico/i.test(txt(t)) || (!subKeys.has(subKey(t.desc)) && /apotheek|ziekenhuis|medisch centrum|\bumc\b|laborator/i.test(txt(t))))
+      .concat(insClear ? ins.filter(t => amtMonths[Math.round(-t.amount)].size < 3) : []);
+    const insured = subsNow.some(x => INSURER_RE.test(x.name) || x.cat === "Verzekeringen" && /zorg/i.test(x.name));
+    if (insured || care.length) {
+      const paid = -care.reduce((a, t) => a + t.amount, 0), er = ny.eigenRisico, late = +ymNow().slice(5) >= 10, nxt = +yr + 1;
+      item("er", "🩺", "Eigen risico", "ok", paid >= er ? "waarschijnlijk op" : `± ${eur0.format(paid)} van ${eur0.format(er)}`,
+        (paid >= er ? `Je betaalde dit jaar ongeveer ${eur0.format(paid)} aan zorgkosten: je eigen risico is waarschijnlijk op, dus zorg uit het basispakket kost je tot 1 januari niets meer.` : `Je betaalde dit jaar ongeveer ${eur0.format(paid)} aan je zorgverzekeraar (naast je premie), de apotheek of het ziekenhuis. Het verplichte eigen risico is ${eur0.format(er)}${ny.y !== +yr ? " (bedrag " + ny.y + ")" : ""}; de huisarts en kinderen tot 18 vallen er niet onder.`)
+        + (late ? ` Tot eind december kun je je verzekering voor ${nxt} aanpassen: verwacht je weinig zorg, dan scheelt een hoger vrijwillig eigen risico premie; verwacht je zorg, kies dan het laagste.` : ""), null);
+    }
+  } catch (e) {}
+  // 11. fixed costs that became more expensive lately (energy, phone, insurance): worth comparing or cancelling
+  try {
+    const since = addMonths(ymNow(), -3), ups = subscriptions().filter(x => !x.stopped && x.change > 0 && x.changedIn >= since);
+    if (ups.length) { const yrUp = ups.reduce((a, x) => a + x.change * 12 / x.per, 0);
+      item("up", "📈", "Duurder geworden", yrUp >= 100 ? "bad" : "mid", `+${eur0.format(yrUp)} per jaar`,
+        ups.slice().sort((a, b) => b.change / b.per - a.change / a.per).slice(0, 3).map(x => `${x.name} ${money(x.prev)} → ${money(x.cur)}`).join(", ") + (ups.length > 3 ? ` en ${ups.length - 3} meer` : "") + ". Vergelijk of je ergens goedkoper uit bent, of zeg op wat het niet meer waard is.",
+        ["Bekijk vaste lasten", () => { go("planning"); openSubs(); }]); }
+  } catch (e) {}
+  // 12. big bills in the next four months (yearly or per quarter): they are spread over the year in your planning, but come at once
+  try {
+    const model = planModel(), start = planStart(), end = addMonths(start, 3), peaks = [];
+    for (let i = 0; i < 4; i++) { const m = addMonths(start, i); model.yearlyFor(m).filter(x => x.amt < 0).forEach(x => peaks.push({ name: x.name.replace(/ \(vorig jaar\)$/, ""), amt: -x.amt, m })); }
+    subscriptions().filter(x => !x.stopped && x.per >= 3 && x.cur >= 100).forEach(x => { let due = addMonths(x.lastMonth, x.per); while (due < start) due = addMonths(due, x.per); if (due <= end) peaks.push({ name: x.name, amt: x.cur, m: due }); });
+    if (peaks.length) {
+      peaks.sort((a, b) => a.m.localeCompare(b.m) || b.amt - a.amt);
+      const tot = peaks.reduce((a, x) => a + x.amt, 0), last = peaks[peaks.length - 1].m, months = Math.max(1, mIdxOf(last) - mIdxOf(ymNow()));
+      const perMo = tot / months, keepMo = inc - exp, mon = m => MONTHS[+m.slice(5) - 1];
+      item("peak", "📅", "Grote posten op komst", keepMo >= perMo ? "ok" : "mid", `${eur0.format(tot)} t/m ${mon(last)}`,
+        peaks.slice(0, 3).map(x => `${x.name} ${eur0.format(x.amt)} in ${mon(x.m)}`).join(", ") + (peaks.length > 3 ? ` en ${peaks.length - 3} meer` : "") + ". "
+        + (keepMo >= perMo ? "Wat je gewoonlijk overhoudt dekt dat; laat het dan wel even op je rekening staan." : `Zet er tot dan ongeveer ${eur0.format(perMo)} per maand voor opzij.`),
+        ["Maak er een potje van", () => addGoal("📅 " + (peaks.length === 1 ? peaks[0].name : "Grote posten"), tot, last)]);
+    }
+  } catch (e) {}
   return { items: out, basis, inc, exp };
 }
 function renderCheckup() {
@@ -7389,6 +7466,20 @@ function renderSimplePlan(model, parts, rows) {
   }
   box.append(el("div", { className: "sp-tot" }, el("span", { textContent: one ? `Over in ${mName}` : "Over per maand" }), el("b", { className: net >= 0 ? "in" : "out", textContent: signed(net) })));
   if (one) box.append(el("div", { className: "sp-tot sp-tot2" }, el("span", { textContent: "Op je rekening aan het eind" }), el("b", { className: R.spaar >= 0 ? "" : "out", textContent: fmt(R.spaar) })));
+  // what if…: a life event in one tap; it fills in the amounts above, which you can still change or set back with ↺
+  if (!one && !manual && model.income > 0) {
+    const sal = model.salary > 0 ? model.salary : model.income, subsMo = model.fixedList.filter(f => f.cat === "Abonnementen").reduce((a, f) => a + f.amt, 0);
+    const pre = (label, msg, apply) => { const b = el("button", { type: "button", className: "quiet small", textContent: label });
+      b.onclick = () => { const was = JSON.parse(JSON.stringify(planEdits["*"] || {})); apply();
+        refresh(`Wat als ${msg}? Je planning rekent het meteen door.`, () => { if (Object.keys(was).length) planEdits["*"] = was; else delete planEdits["*"]; scnChanged(); }); }; return b; };
+    box.append(el("div", { className: "wi-presets", role: "group", "aria-label": "Wat als" }, el("span", { className: "small muted", textContent: "Wat als…" }),
+      pre("4 dagen werken", "je 4 dagen werkt (een vijfde minder salaris)", () => setVal("inc", model.income - sal * 0.2)),
+      pre("3 dagen werken", "je 3 dagen werkt (twee vijfde minder salaris)", () => setVal("inc", model.income - sal * 0.4)),
+      pre("Zonder salaris", "je salaris wegvalt (toeslagen en andere inkomsten blijven)", () => setVal("inc", model.income - sal)),
+      subsMo >= 1 ? pre("Zonder abonnementen", "je je abonnementen opzegt", () => setVal("fixed", parts.fixedTot - subsMo)) : null));
+    if (base.inc != null && +base.inc < model.income * 0.95) box.append(el("p", { className: "small wi-tsl" }, "Met minder inkomen heb je misschien recht op (meer) toeslag; dat zit niet in deze berekening. ",
+      el("a", { href: PROEF_URL, target: "_blank", rel: "noopener", textContent: "Doe de proefberekening ›" })));
+  }
   // investing: what goes in each month, and automatic investing (only in the extended mode)
   {
     const belegs = assets.filter(a => a.type === "beleg"), hasBeleg = belegs.length > 0, stdInleg = belegs.reduce((a, x) => a + (+x.monthly || 0), 0);
@@ -8386,13 +8477,16 @@ function subscriptions() {
     // paid only once: a fixed payment only when it is new (in your latest month) and looks like one; an older single payment was a one-off
     else if (months.length > 1 && (ms[0] !== last || (!debit && (!fixedCat || list[0].cat === "Belastingen")))) continue;
     const s = list.slice().sort((a, b) => a.date.localeCompare(b.date));
-    const lt = s[s.length - 1], pt = s.length > 1 ? s[s.length - 2] : null;
-    const cur = -lt.amount, prev = pt ? -pt.amount : null;
+    const lt = s[s.length - 1], cur = -lt.amount;
+    // a new price holds for a while: look back to the last payment at another price (within a year), so "duurder sinds oktober" stays true after the second payment
+    let at = s.length - 1; while (at > 0 && Math.abs(-s[at - 1].amount - cur) < Math.max(0.5, cur * 0.02)) at--;
+    const fresh = at > 0 && mIdx(monthKey(s[at].date)) > mIdx(last) - 12, pt = fresh ? s[at - 1] : s.length > 1 ? s[s.length - 2] : null;
+    const prev = pt ? -pt.amount : null;
     const change = prev != null && Math.abs(cur - prev) >= 0.5 && Math.abs(cur - prev) / prev >= 0.02 ? cur - prev : 0;
     const gap = mIdx(last) - mIdx(monthKey(lt.date));
     // the shortest clean name the payment went by, e.g. "Spotify" rather than "Spotify abonnement"
     const name = list.map(t => subName(t.desc)).sort((a, b) => a.length - b.length)[0];
-    out.push({ key: k, name, cat: lt.cat, cur, prev, change, changedIn: monthKey(lt.date), months: ms.length, stopped: ms.length >= 2 && gap >= per + 1, lastMonth: monthKey(lt.date), per, monthly: cur / per, year: cur * 12 / per });
+    out.push({ key: k, name, cat: lt.cat, cur, prev, change, changedIn: monthKey((fresh ? s[at] : lt).date), months: ms.length, stopped: ms.length >= 2 && gap >= per + 1, lastMonth: monthKey(lt.date), per, monthly: cur / per, year: cur * 12 / per });
   }
   return out.sort((a, b) => (a.stopped - b.stopped) || b.year - a.year);
 }
