@@ -825,8 +825,13 @@ td.act button { padding: 3px 8px; font-size: 0.85rem }
 .chk-lv { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--lv); text-transform: uppercase; letter-spacing: .04em; }
 .chk-act { padding-left: 0; }
 .chk-note { margin: 12px 0 0; }
-.hc-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--in) 8%, transparent); }
-.hc-good { flex: 1; min-width: 200px; }
+.hc-more { margin-top: 16px; }
+.hc-more h3 { margin: 0 0 8px; font-size: 14px; }
+.hc-mini .hcm-in { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hc-mini .hcm-in > div { flex: 1; min-width: 200px; }
+.hc-mini h2 { margin: 0 0 2px; font-size: 15px; }
+.hc-mini .chk-score { margin: 0; }
+.hcm-ic { font-size: 24px; }
 .acc-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 11px; background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--muted); vertical-align: 1px; white-space: nowrap; }
 .acc-list { display: grid; gap: 10px; margin-bottom: 10px; }
 .acc-row { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(160px, 1fr); gap: 6px 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; align-items: center; }
@@ -1909,7 +1914,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
     <div class="bar2">
       <nav class="tabs" aria-label="Onderdelen">
         <a href="#overzicht" data-view="overzicht"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".55"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor"/></svg>Overzicht</a>
-        <a href="#terugblik" data-view="terugblik"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 6.2A5.2 5.2 0 1 1 3 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M2.5 3v3.4h3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 5.2V8l2 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Terugblik</a>
+        <a href="#checkup" data-view="checkup"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 8.5h2.6l1.6-3.6 2.4 6.4 1.8-4.2h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Check-up</a>
         <a href="#planning" data-view="planning"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5l3.5-4 3 2.5L14 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 4H14v3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Planning</a>
         <a href="#inkomsten" data-view="inkomsten"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5V5M4.5 8.5 8 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 2.5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Inkomsten</a>
         <a href="#transacties" data-view="transacties"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Transacties<span class="badge" id="tx-badge" hidden></span></a>
@@ -1995,13 +2000,9 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </div>
     </section>
 
-    <div class="grid" id="hc-row">
-      <section class="card span-12" id="hc-card" aria-labelledby="hc-h" hidden>
-        <div class="card-head"><div><h2 id="hc-h">🩺 Financiële check-up</h2><p class="small muted" id="hc-sub"></p></div></div>
-        <div class="chk-score" id="hc-score"></div>
-        <ul class="chk-list" id="hc-list"></ul>
-        <div class="hc-more small" id="hc-more" hidden></div>
-        <p class="small muted chk-note">Gemeten met gangbare vuistregels, op je laatste volle maanden. Ze zijn een richting, geen oordeel: jouw situatie kan anders zijn.</p>
+    <div class="grid" id="hcm-row">
+      <section class="card span-12 hc-mini" id="hcm-card" aria-labelledby="hcm-h" hidden>
+        <div class="hcm-in"><span class="hcm-ic" aria-hidden="true">🩺</span><div><h2 id="hcm-h">Financiële check-up</h2><div class="chk-score" id="hcm-score"></div></div><button type="button" class="small" id="hcm-go">Bekijk ›</button></div>
       </section>
     </div>
     <div class="grid" id="sig-row">
@@ -2130,6 +2131,36 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div id="sp-body"></div>
     </section>
 
+    <section class="card" id="tm-card" hidden aria-labelledby="tm-h">
+      <div class="card-head">
+        <div><h2 id="tm-h">Maand terugkijken</h2><p class="small muted xtip" id="tm-sub"></p></div>
+        <div class="tm-nav"><button type="button" class="quiet small" id="tm-prev" aria-label="Vorige maand">‹</button><select id="tm-month" aria-label="Kies een maand om terug te kijken"></select><button type="button" class="quiet small" id="tm-next" aria-label="Volgende maand">›</button></div>
+      </div>
+      <div id="tm-body"></div>
+    </section>
+
+
+    <section class="card" id="tb-card" aria-labelledby="tb-h">
+      <div class="card-head">
+        <div><h2 id="tb-h">Terugblik</h2><p class="small muted" id="tb-sub">Hoe het ging, maand voor maand.</p></div>
+        <select id="tb-range" class="range-select" aria-label="Periode voor de terugblik"></select>
+      </div>
+      <div class="tb-kpis" id="tb-kpis"></div>
+      <div class="chart" id="tb-chart"></div>
+      <div class="legend"><span><i class="sq" style="background:var(--in)"></i>Over in die maand</span><span><i class="sq" style="background:var(--out)"></i>Tekort</span><span id="tb-leg-bal" hidden></span></div>
+      <p class="small muted xtip" style="margin:8px 0 0">Klik op een maand om hem bij Maand voor maand terug te kijken.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card span-12" aria-labelledby="tbr-h">
+        <div class="card-head"><div><h2 id="tbr-h">Wat er veranderde</h2><p class="small muted xtip" id="tbc-sub"></p></div></div>
+        <ul class="ilist chg-list" id="tb-changes"></ul>
+        <p class="small muted tb-rec" id="tb-records"></p>
+      </section>
+    </div>
+
+
+
     <section class="card" id="buy-card" aria-labelledby="buy-h">
       <div class="card-head"><div><h2 id="buy-h">Kan ik dit kopen?</h2><p class="small muted xtip">Vul een bedrag in en zie meteen wat het doet met je saldo, je planning en je doelen. Vanaf € 1.000 zie je ook wat sparen, lenen of gespreid betalen doet.</p></div></div>
       <form class="buy-form" id="buy-form">
@@ -2206,39 +2237,6 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div id="debt-body"></div>
     </section>
 
-  </main>
-
-  <!-- ================= TERUGBLIK ================= -->
-  <main class="view" id="view-terugblik" data-view="terugblik" hidden>
-    <section class="card" aria-labelledby="tb-h">
-      <div class="card-head">
-        <div><h2 id="tb-h">Terugblik</h2><p class="small muted" id="tb-sub">Hoe het ging, maand voor maand.</p></div>
-        <select id="tb-range" class="range-select" aria-label="Periode voor de terugblik"></select>
-      </div>
-      <div class="tb-kpis" id="tb-kpis"></div>
-      <div class="chart" id="tb-chart"></div>
-      <div class="legend"><span><i class="sq" style="background:var(--in)"></i>Over in die maand</span><span><i class="sq" style="background:var(--out)"></i>Tekort</span><span id="tb-leg-bal" hidden></span></div>
-      <p class="small muted xtip" style="margin:8px 0 0">Klik op een maand in de grafiek om hem hieronder te bekijken.</p>
-    </section>
-
-    <section class="card" id="tm-card" aria-labelledby="tm-h">
-      <div class="card-head">
-        <div><h2 id="tm-h">Maand terugkijken</h2><p class="small muted xtip" id="tm-sub"></p></div>
-        <div class="tm-nav"><button type="button" class="quiet small" id="tm-prev" aria-label="Vorige maand">‹</button><select id="tm-month" aria-label="Kies een maand om terug te kijken"></select><button type="button" class="quiet small" id="tm-next" aria-label="Volgende maand">›</button></div>
-      </div>
-      <div id="tm-body"></div>
-    </section>
-
-
-    <div class="grid">
-      <section class="card span-12" aria-labelledby="tbr-h">
-        <div class="card-head"><div><h2 id="tbr-h">Wat er veranderde</h2><p class="small muted xtip" id="tbc-sub"></p></div></div>
-        <ul class="ilist chg-list" id="tb-changes"></ul>
-        <p class="small muted tb-rec" id="tb-records"></p>
-      </section>
-    </div>
-
-
     <div class="grid">
       <section class="card span-12" id="ms-card" aria-labelledby="ms-h">
         <div class="card-head"><div><h2 id="ms-h">Mijlpalen</h2><p class="small muted xtip">Wat je al bereikt hebt, en wat eraan komt</p></div></div>
@@ -2247,6 +2245,27 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       </section>
     </div>
   </main>
+
+  <!-- ================= CHECK-UP ================= -->
+  <main class="view" id="view-checkup" data-view="checkup" hidden>
+    <div class="grid" id="hc-row">
+      <section class="card span-12" id="hc-card" aria-labelledby="hc-h" hidden>
+        <div class="card-head"><div><h2 id="hc-h">🩺 Financiële check-up</h2><p class="small muted" id="hc-sub"></p></div></div>
+        <div class="chk-score" id="hc-score"></div>
+        <ul class="chk-list" id="hc-list"></ul>
+        <div class="hc-more" id="hc-more" hidden></div>
+        <p class="small muted chk-note">Gemeten met gangbare vuistregels, op je laatste volle maanden. Ze zijn een richting, geen oordeel: jouw situatie kan anders zijn.</p>
+      </section>
+    </div>
+    <div class="grid">
+      <section class="card span-12" id="hc-empty" aria-labelledby="hce-h" hidden>
+        <div class="card-head"><div><h2 id="hce-h">🩺 Financiële check-up</h2></div></div>
+        <p class="muted" style="margin:0" id="hce-text">Voeg een afschrift toe of vul je inkomsten en uitgaven in. Na een volle maand zie je hier hoe je ervoor staat.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= TERUGBLIK ================= -->
 
   <!-- ================= INKOMSTEN ================= -->
   <main class="view" id="view-inkomsten" data-view="inkomsten" hidden>
@@ -2531,7 +2550,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
       <div class="cp-big" id="cp-big"></div>
       <p id="cp-text"></p>
       <ul class="cp-list" id="cp-list"></ul>
-      <div class="row" style="justify-content:flex-end"><button class="quiet" id="cp-close">Sluiten</button><button class="primary" id="cp-go">Bekijk de terugblik</button></div>
+      <div class="row" style="justify-content:flex-end"><button class="quiet" id="cp-close">Sluiten</button><button class="primary" id="cp-go">Kijk terug op de maand</button></div>
     </div>
   </div>
 
@@ -4511,11 +4530,13 @@ $("imp-file").onchange = async e => {
 };
 
 // ---------- views (tabs) ----------
-const VIEWS = ["overzicht", "terugblik", "planning", "inkomsten", "transacties", "budget", "assistent", "gegevens", "instellingen"];
+const VIEWS = ["overzicht", "checkup", "planning", "inkomsten", "transacties", "budget", "assistent", "gegevens", "instellingen"];
 function go(v) { if (location.hash !== "#" + v) location.hash = v; else showView(); }
 let lastView = null, periodMonthOnly = null, lastRenderOK = false;
 function showView() {
-  let v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overzicht";
+  // Terugblik is part of Planning now: an old link to #terugblik opens it there
+  if (location.hash === "#terugblik") { try { history.replaceState(null, "", "#planning"); } catch (e) {} }
+  let v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : location.hash === "#terugblik" ? "planning" : "overzicht";
   // the budget lives in Uitgaven per categorie now: an old link to #budget opens it there
   if (v === "budget") { v = "overzicht"; try { history.replaceState(null, "", "#overzicht"); } catch (e) {} if (budgetOn) { setCatMode("bud"); setTimeout(() => { const c = $("cat-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 120); } }
   if (tabHidden(v)) v = firstTab();
@@ -4531,7 +4552,7 @@ function showView() {
   if (lastView !== v && !reduceMotion()) {
     const m = document.querySelector(`main.view[data-view="${v}"]`);
     m.classList.remove("enter"); void m.offsetWidth; m.classList.add("enter"); settleSoon();
-    if ((v === "overzicht" || v === "planning" || v === "terugblik") && lastView !== null && txs.length) { animNext(); render(); }
+    if ((v === "overzicht" || v === "planning" || v === "checkup") && lastView !== null && txs.length) { animNext(); render(); }
   }
   lastView = v;
   { const mo = v === "overzicht" || v === "budget", latest = dataMonths().slice(-1)[0]; // the month list differs there: rebuild it when that changes
@@ -6130,28 +6151,24 @@ function checkup() {
   const last6 = full.slice(-6);
   if (last6.length >= 3) { const plus = last6.filter(m => { const s = stats(txs.filter(t => monthKey(t.date) === m)); return s.inc - s.exp >= 0; }).length, minus = last6.length - plus;
     item("trend", "📈", "Afgelopen maanden", minus <= 1 ? "ok" : minus <= Math.floor(last6.length / 2) ? "mid" : "bad", `${plus} van ${last6.length} maanden plus`,
-      minus <= 1 ? "Je houdt vrijwel elke maand geld over." : "In meerdere maanden ging er meer uit dan er binnenkwam. Terugblik laat per maand zien wat er anders was.", ["Naar Terugblik", () => go("terugblik")]); }
+      minus <= 1 ? "Je houdt vrijwel elke maand geld over." : "In meerdere maanden ging er meer uit dan er binnenkwam. Bij Planning › Maand voor maand kijk je per maand terug wat er anders was.", ["Kijk terug", () => openReview(lastMonthKey())]); }
   return { items: out, basis, inc, exp };
 }
 function renderCheckup() {
-  const card = $("hc-card"); if (!card) return;
-  const r = txs.length ? checkup() : null;
-  card.hidden = !r || r.items.length < 3; if (card.hidden) return;
-  const ok = r.items.filter(i => i.level === "ok").length, bad = r.items.filter(i => i.level === "bad").length, scored = r.items.filter(i => i.level !== "none").length;
-  $("hc-sub").textContent = `Op basis van ${r.basis.length === 1 ? monthLabel(r.basis[0]) : `${monthLabel(r.basis[0])} t/m ${monthLabel(r.basis[r.basis.length - 1])}`}`;
-  const word = bad === 0 && ok >= scored - 1 ? "Je geldzaken staan er gezond voor" : bad >= 3 ? "Hier valt het meeste te winnen" : "Een paar punten om aan te werken";
-  $("hc-score").replaceChildren(el("div", { className: "chk-dots", "aria-hidden": "true" }, ...r.items.map(i => el("i", { className: "lv-" + i.level, title: i.label }))),
-    el("strong", { textContent: word }), el("span", { className: "small muted", textContent: ` · ${ok} van ${scored} op groen` }));
-  const order = { bad: 0, mid: 1, none: 2, ok: 3 }, open = card.classList.contains("hc-all");
-  const shown = r.items.slice().sort((a, b) => order[a.level] - order[b.level]).filter(i => open || i.level !== "ok");
-  const good = r.items.filter(i => i.level === "ok");
-  const more = $("hc-more"); more.hidden = !good.length;
-  if (good.length) {
-    const tg = el("button", { type: "button", className: "quiet small", textContent: open ? "Minder tonen" : "Toon uitleg", "aria-expanded": String(open) });
-    tg.onclick = () => { card.classList.toggle("hc-all"); renderCheckup(); };
-    more.replaceChildren(el("span", { className: "hc-good" }, el("strong", { textContent: "Goed: " }), good.map(i => `${i.icon} ${i.label} (${i.value})`).join(" · ")), tg);
-  }
-  $("hc-list").replaceChildren(...shown.map(i => {
+  const card = $("hc-card"), mini = $("hcm-card"); if (!card) return;
+  const r = txs.length ? checkup() : null, ok = !!r && r.items.length >= 3;
+  card.hidden = !ok; if (mini) mini.hidden = !ok; $("hc-empty").hidden = ok;
+  if (!ok) return;
+  const good = r.items.filter(i => i.level === "ok").length, bad = r.items.filter(i => i.level === "bad").length, scored = r.items.filter(i => i.level !== "none").length;
+  const span = r.basis.length === 1 ? monthLabel(r.basis[0]) : `${monthLabel(r.basis[0])} t/m ${monthLabel(r.basis[r.basis.length - 1])}`;
+  $("hc-sub").textContent = `Op basis van ${span}`;
+  const word = bad === 0 && good >= scored - 1 ? "Je geldzaken staan er gezond voor" : bad >= 3 ? "Hier valt het meeste te winnen" : "Een paar punten om aan te werken";
+  const score = () => [el("div", { className: "chk-dots", "aria-hidden": "true" }, ...r.items.map(i => el("i", { className: "lv-" + i.level, title: i.label }))),
+    el("strong", { textContent: word }), el("span", { className: "small muted", textContent: ` · ${good} van ${scored} op groen` })];
+  $("hc-score").replaceChildren(...score());
+  if (mini) { $("hcm-score").replaceChildren(...score()); $("hcm-go").onclick = () => go("checkup"); }
+  const order = { bad: 0, mid: 1, none: 2, ok: 3 }, sorted = r.items.slice().sort((a, b) => order[a.level] - order[b.level]);
+  const li = i => {
     const btn = i.act && (i.level !== "ok" || i.k === "debt") ? el("button", { type: "button", className: "quiet small chk-act", textContent: i.act[0] + " ›" }) : null;
     if (btn) btn.onclick = i.act[1];
     return el("li", { className: "chk-item lv-" + i.level },
@@ -6160,7 +6177,12 @@ function renderCheckup() {
         el("div", { className: "chk-top" }, el("strong", { textContent: i.label }), el("span", { className: "chk-val", textContent: i.value }),
           el("span", { className: "chk-lv", textContent: { ok: "goed", mid: "let op", bad: "aandacht", none: "nog in te vullen" }[i.level] })),
         el("p", { className: "small", textContent: i.tip }), btn));
-  }));
+  };
+  const todo = sorted.filter(i => i.level !== "ok"), fine = sorted.filter(i => i.level === "ok");
+  $("hc-list").replaceChildren(...todo.map(li));
+  $("hc-list").hidden = !todo.length;
+  $("hc-more").hidden = !fine.length;
+  $("hc-more").replaceChildren(el("h3", { textContent: todo.length ? "Gaat goed" : "Alles gaat goed" }), el("ul", { className: "chk-list" }, ...fine.map(li)));
 }
 // ================= Schulden aflossen =================
 // one month for a set of debts {v, r (per year, as a fraction), mo}: interest, the usual payment, then the extra.
@@ -6360,7 +6382,8 @@ function applyFolds() {
     // its own widget "Meer functies" under Maand voor maand; the cards you open come right below it
     const more = el("section", { className: "card", id: "more-card", "aria-labelledby": "more-h" },
       el("div", { className: "card-head" }, el("div", {}, el("h2", { id: "more-h", textContent: "✨ Meer functies" }), el("p", { className: "small muted xtip", textContent: "Tik op wat je wilt gebruiken; het klapt hieronder open." }))));
-    sp.after(more);
+    // after the look back (Terugblik, Wat er veranderde), which belongs with Maand voor maand
+    const tbr = $("tbr-h"), after = (tbr && tbr.closest("#view-planning > .grid")) || sp; after.after(more);
     box = el("div", { id: "sp-extra-cards", className: "sp-extra-cards" }); more.after(box);
     Object.keys(FOLD_CARDS).forEach(k => { const c = foldCard(k); if (c && !(k === "ai-h2" && altOnIncome())) { c.classList.remove("span-5", "span-6", "span-7"); box.append(c); } });
     bar = el("div", { id: "sp-extras", className: "sp-extras", role: "group", "aria-label": "Meer functies" }); more.append(bar);
@@ -7018,6 +7041,13 @@ function renderYearTable(model, rows, parts) {
 }
 // your amounts as one list you can type into: for every month ("*"), or for one month only
 var spMonth = "*", spFlash = null;
+// look back at a month that is over: in Maand voor maand (Simpel), or in its own card under the year table (Complex)
+function openReview(m) {
+  if (m) tmMonth = m;
+  if (!planViewTable()) spMonth = "tb:" + (tmMonth || lastMonthKey());
+  go("planning"); try { renderPlanning(); renderTbMonth(); } catch (e) {}
+  setTimeout(() => { const c = planViewTable() ? $("tm-card") : $("sp-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 150);
+}
 // simple (a list per month) or complex (the whole year as a table, like Excel)
 function planViewTable() { return extra && extra.planView === "table"; }
 function applyPlanView() {
@@ -7026,6 +7056,8 @@ function applyPlanView() {
   if (d.parentElement !== c) { const sw = document.querySelector(".pv-switch"), seg = $("pv-seg"), head = c.querySelector(":scope > .card-head");
     if (seg && head) { seg.classList.add("pv-seg-head"); head.append(seg); } if (sw) sw.remove(); c.append(d); d.classList.add("yt-in-card"); }
   d.hidden = !t; d.open = true; $("sp-body").hidden = t; c.hidden = false;
+  // the month review lives inside Maand voor maand; with the year table it gets its own card
+  const tm = $("tm-card"), tb = $("tm-body"); if (tm) { tm.hidden = !t; if (t && tb && tb.parentElement !== tm) { tm.append(tb); try { renderTbMonth(); } catch (e) {} } }
   const sub = $("sp-sub"); if (sub) sub.textContent = t ? "Het hele jaar als tabel, zoals in Excel." : "Klopt een bedrag niet? Tik erop en vul in wat jij verwacht. Je planning rekent meteen mee.";
   document.querySelectorAll("#pv-seg button").forEach(b => b.setAttribute("aria-selected", String((b.dataset.pv === "table") === t)));
 }
@@ -7036,26 +7068,36 @@ document.querySelectorAll("#pv-seg button").forEach(b => b.onclick = () => {
   showToast(t ? "Complex: je ziet de hele jaartabel. Klik op een bedrag om het aan te passen." : "Simpel: je past je bedragen aan in de lijst Maand voor maand.");
 });
 function renderSimplePlan(model, parts, rows) {
-  const box = $("sp-body"); if (!box) return; box.replaceChildren();
-  const lmk = lastMonthKey();
-  if (spMonth === "prev" && !lmk) spMonth = "*";
-  if (spMonth !== "*" && spMonth !== "prev" && !rows.some(r => r.m === spMonth)) spMonth = "*";
-  const M = spMonth, one = M !== "*" && M !== "prev", R = one ? rows.find(r => r.m === M) : null;
+  const box = $("sp-body"); if (!box) return;
+  const tmB = $("tm-body"), tmC = $("tm-card"); if (tmB && tmC && tmB.parentElement !== tmC) tmC.append(tmB); // back to its card before the list is drawn again
+  box.replaceChildren();
+  const lmk = lastMonthKey(), past = tmAllMonths().filter(m => m < ymNow() && !rows.some(r => r.m === m)).slice(-12);
+  if (spMonth === "prev") spMonth = lmk ? "tb:" + lmk : "*";
+  if (spMonth.startsWith("tb:") && !past.includes(spMonth.slice(3))) spMonth = past.length ? "tb:" + past[past.length - 1] : "*";
+  if (spMonth !== "*" && !spMonth.startsWith("tb:") && !rows.some(r => r.m === spMonth)) spMonth = "*";
+  const M = spMonth, back = M.startsWith("tb:"), one = M !== "*" && !back, R = one ? rows.find(r => r.m === M) : null;
   const base = planEdits["*"] || {}, mine = one ? (planEdits[M] || {}) : base, manual = aiMode === "manual";
   const mName = one ? monthLabel(M) : "";
   // the month switch: every month, or one month
-  const sel = el("select", { className: "range-select sp-month", "aria-label": "Welke maand" }, ...(lmk ? [el("option", { value: "prev", textContent: "Vorige maand (" + monthLabel(lmk).replace(/ \d{4}$/, "") + ")" })] : []), el("option", { value: "*", textContent: "Elke maand" }),
-    ...rows.map(r => el("option", { value: r.m, textContent: monthLabel(r.m) + (r.m === ymNow() ? " (nu)" : "") + (planEdits[r.m] && Object.keys(planEdits[r.m]).length ? " ✎" : "") })));
+  const sel = el("select", { className: "range-select sp-month", "aria-label": "Welke maand" },
+    el("option", { value: "*", textContent: "Elke maand" }),
+    ...(past.length ? [el("optgroup", { label: "Terugkijken" }, ...past.slice().reverse().map(m => el("option", { value: "tb:" + m, textContent: monthLabel(m) })))] : []),
+    el("optgroup", { label: "Vooruit plannen" }, ...rows.map(r => el("option", { value: r.m, textContent: monthLabel(r.m) + (r.m === ymNow() ? " (nu)" : "") + (planEdits[r.m] && Object.keys(planEdits[r.m]).length ? " ✎" : "") }))));
   sel.value = M;
-  const keys = [...(lmk ? ["prev"] : []), "*", ...rows.map(r => r.m)], at = keys.indexOf(M);
+  const keys = ["*", ...past.map(m => "tb:" + m), ...rows.map(r => r.m)], at = keys.indexOf(M);
   const spGo = m => { spMonth = m; const j = rows.findIndex(r => r.m === m); if (j >= 0) nmIdx = j; try { renderYearChart(rows); } catch (e) { } renderSimplePlan(model, parts, rows); };
   const step = d => spGo(keys[Math.max(0, Math.min(keys.length - 1, at + d))]);
   const prev = el("button", { type: "button", className: "quiet small", textContent: "‹", "aria-label": "Vorige maand" }), next = el("button", { type: "button", className: "quiet small", textContent: "›", "aria-label": "Volgende maand" });
   prev.disabled = at <= 0; next.disabled = at >= keys.length - 1; prev.onclick = () => step(-1); next.onclick = () => step(1);
   sel.onchange = () => spGo(sel.value);
   box.append(el("div", { className: "sp-nav" }, prev, sel, next));
-  // last month: what you expected next to what really happened, per post
-  if (M === "prev") { renderLastMonth(parts, box); return; }
+  // a month that is over: what happened, next to the usual and to what the planning expected
+  if (back) {
+    tmMonth = M.slice(3);
+    box.append(el("p", { className: "small muted sp-note", textContent: `Terugkijken: zo ging ${monthLabel(tmMonth)}, naast een gewone maand.` }));
+    if (tmB) { box.append(tmB); renderTbMonth(); }
+    return;
+  }
   box.append(el("p", { className: "small muted sp-note xtip", textContent: one ? `Alleen voor ${mName} (de gemarkeerde staaf in de grafiek). Wat je hier invult, gaat in die maand voor op je gewone bedragen.` : "Dit geldt voor elke maand. Wil je één maand anders? Tik op die maand in de grafiek, of kies hem hierboven." }));
   const setVal = (key, v) => {
     const t = planEdits[M] = planEdits[M] || {};
@@ -7434,7 +7476,7 @@ function renderPlanBack() {
   if (ps && typeof ps.net === "number") { const d = s.net - ps.net; kids.push(el("span", { textContent: Math.abs(d) < 5 ? ", precies zoals gepland" : `, ${eur0.format(Math.abs(d))} ${d > 0 ? "beter" : "minder"} dan gepland` })); }
   const lessons = planLessons();
   if (lessons) kids.push(el("span", { textContent: ` · ${lessons.querySelectorAll(".row-l").length === 1 ? "1 bedrag" : lessons.querySelectorAll(".row-l").length + " bedragen"} om bij te stellen` }));
-  const b = el("button", { type: "button", textContent: "Terugkijken ›" }); b.onclick = () => { tmMonth = m; go("terugblik"); setTimeout(() => { const c = $("tm-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 150); };
+  const b = el("button", { type: "button", textContent: "Terugkijken ›" }); b.onclick = () => openReview(m);
   box.replaceChildren(...kids, b); box.hidden = false;
 }
 // ---- one month, looked back on: what came in and went out, next to how it usually goes ----
@@ -7484,7 +7526,7 @@ function renderTbMonth() {
     if (diffs.length) parts.push(el("div", { className: "tm-diffs" }, ...diffs.map(o => el("span", {}, el("span", { textContent: `${CAT_ICON[o.c] || "•"} ${o.c}` }), el("span", { className: o.d > 0 ? "up" : "down", textContent: `${o.d > 0 ? "+" : "−"}${eur0.format(Math.abs(o.d))} t.o.v. je planning` })))));
   }
   const learn = planLessons(); if (learn) parts.push(learn);
-  const toOv = el("button", { type: "button", className: "small", textContent: "Naar je planning ›" }); toOv.onclick = () => { go("planning"); scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); };
+  const toOv = el("button", { type: "button", className: "small", textContent: "Vooruit plannen ›" }); toOv.onclick = () => { spMonth = ymNow(); go("planning"); renderPlanning(); const c = $("sp-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); };
   const toTx = el("button", { type: "button", className: "quiet small", textContent: "Transacties" }); toTx.onclick = () => { currentMonth = m; go("transacties"); render(); };
   parts.push(el("div", { className: "tm-acts" }, toOv, toTx));
   body.replaceChildren(...parts);
@@ -7538,7 +7580,7 @@ function renderTerugblik() {
     g.append(S("text", { x: cx(i), y: H - 8, "text-anchor": "middle" }, MONTHS[+mm - 1].slice(0, 3) + (mm === "01" || i === 0 ? " '" + yy.slice(2) : "")));
     g.append(S("rect", { x: cx(i) - slot / 2, y: Tp, width: slot, height: H - Tp, fill: "transparent" }));
     g.append(S("title", {}, `${monthLabel(p.m)}\nOver: ${signed(p.net)}\nOpgebouwd: ${signed(p.cum)}` + (p.bal != null ? `\nSaldo eind van de maand: ${signed(p.bal)}` : "")));
-    const open = () => { tmMonth = p.m; renderTbMonth(); const c = $("tm-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); };
+    const open = () => openReview(p.m);
     g.addEventListener("click", open); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     g.style.cursor = "pointer";
     svg.append(g);
@@ -7842,7 +7884,7 @@ let toastTimer = null, toastUndo = null;
 // ================= hiding cards you don't need (remembered on this device) =================
 // extra cards start hidden; you switch them on via the intro or ⋯ › Kaarten
 const CARDS_OFF = ["trend-h"];
-const CARD_VIEWS = ["overzicht", "terugblik", "planning", "inkomsten", "transacties", "budget"];
+const CARD_VIEWS = ["overzicht", "checkup", "planning", "inkomsten", "transacties", "budget"];
 document.querySelectorAll("main.view").forEach(v => v.classList.toggle("cards-ok", CARD_VIEWS.includes(v.dataset.view)));
 let hiddenCards = (() => { try { const v = localStorage.getItem(STORE + "-hidden"); return v == null ? CARDS_OFF.slice() : JSON.parse(v) || []; } catch (e) { return CARDS_OFF.slice(); } })();
 const cardKey = c => c.id || c.getAttribute("aria-labelledby") || "";
@@ -8247,7 +8289,7 @@ const INTRO_ART = [
   // 3 add a statement: file → four steps (Handmatig: the entry form)
   () => aiMode === "manual" ? `<svg viewBox="0 0 360 130"><rect x="70" y="18" width="220" height="94" rx="14" ${f(S2)}/><text x="88" y="44" style="fill:${MU};font:600 9px var(--body);letter-spacing:.08em">BEDRAG</text><text x="88" y="70" style="fill:${FG};font:700 22px var(--num-font)">€ 23,50</text><rect x="88" y="82" width="74" height="18" rx="9" ${f(LN)}/><text x="125" y="95" text-anchor="middle" style="fill:${FG};font:600 9.5px var(--body)">Boodschappen</text><circle cx="262" cy="62" r="18" ${f(A)}/><path d="M262 54v16M254 62h16" ${st("var(--accent-fg)", 2.5)} stroke-linecap="round"/></svg>` : `<svg viewBox="0 0 360 130"><path d="M40 28h34l14 14v58a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6z" ${f(S2)}/><path d="M74 28v14h14" ${st(LN, 1.5)}/><text x="44" y="78" style="fill:${A};font:700 11px var(--body)">CSV</text><path d="M100 67h26m-8-8 8 8-8 8" ${st(A, 2.5)} stroke-linecap="round" stroke-linejoin="round"/>${[0, 1, 2, 3].map(i => `<circle cx="${160 + i * 50}" cy="67" r="16" ${f(i < 3 ? IN : A)}/><text x="${160 + i * 50}" y="72" text-anchor="middle" style="fill:var(--on-color);font:700 12px var(--body)">${i < 3 ? "✓" : "4"}</text>`).join("")}${[0, 1, 2].map(i => `<line x1="${177 + i * 50}" y1="67" x2="${193 + i * 50}" y2="67" ${st(LN, 2)}/>`).join("")}</svg>`,
   // 4 tabs
-  `<svg viewBox="0 0 360 130"><rect x="16" y="46" width="328" height="38" rx="12" ${f(S2)}/>${["Overzicht", "Terugblik", "Planning", "Transacties", "Budget"].map((t, i) => `<rect x="${22 + i * 64}" y="52" width="60" height="26" rx="8" ${f(i === 0 ? A : "transparent")}/><text x="${52 + i * 64}" y="69" text-anchor="middle" style="fill:${i === 0 ? "var(--accent-fg)" : MU};font:600 9.5px var(--body)">${t}</text>`).join("")}</svg>`,
+  `<svg viewBox="0 0 360 130"><rect x="16" y="46" width="328" height="38" rx="12" ${f(S2)}/>${["Overzicht", "Check-up", "Planning", "Transacties", "Budget"].map((t, i) => `<rect x="${22 + i * 64}" y="52" width="60" height="26" rx="8" ${f(i === 0 ? A : "transparent")}/><text x="${52 + i * 64}" y="69" text-anchor="middle" style="fill:${i === 0 ? "var(--accent-fg)" : MU};font:600 9.5px var(--body)">${t}</text>`).join("")}</svg>`,
   // 5 AI chat, or without AI: the reader learns your choice
   () => aiMode === "manual" ? `<svg viewBox="0 0 360 130"><circle cx="180" cy="65" r="40" ${f(S2)}/><text x="180" y="73" text-anchor="middle" style="fill:${MU};font:700 22px var(--body)">AI</text><line x1="152" y1="93" x2="208" y2="37" ${st(OUT, 4)} stroke-linecap="round"/><circle cx="226" cy="34" r="13" ${f(IN)}/><path d="M220 34l4 4 7-7" ${st("var(--on-color)", 2.2)} stroke-linecap="round" stroke-linejoin="round"/></svg>` : aiMode === "local" ? `<svg viewBox="0 0 360 130"><rect x="30" y="34" width="130" height="62" rx="12" ${f(S2)}/><text x="46" y="60" style="fill:${FG};font:600 11px var(--body)">Kapsalon Mooi</text><text x="46" y="80" style="fill:${MU};font:500 10px var(--body)">− € 32,00</text><path d="M172 65h24m-8-8 8 8-8 8" ${st(A, 2.5)} stroke-linecap="round" stroke-linejoin="round"/><rect x="208" y="34" width="122" height="62" rx="12" ${f(S2)}/><rect x="222" y="48" width="58" height="20" rx="10" ${f(A)}/><text x="251" y="62" text-anchor="middle" style="fill:var(--accent-fg);font:600 10px var(--body)">Zorg</text><text x="222" y="86" style="fill:${MU};font:500 9.5px var(--body)">voortaan vanzelf</text><circle cx="316" cy="34" r="12" ${f(IN)}/><path d="M311 34l3.5 3.5 6-6" ${st("var(--on-color)", 2)} stroke-linecap="round" stroke-linejoin="round"/></svg>` : `<svg viewBox="0 0 360 130"><rect x="40" y="20" width="190" height="34" rx="14" ${f(S2)}/><text x="56" y="41" style="fill:${FG};font:500 11px var(--body)">Waar kan ik € 100 besparen?</text><rect x="120" y="64" width="200" height="46" rx="14" ${f(A)}/><text x="136" y="84" style="fill:var(--accent-fg);font:600 11px var(--body)">Kook twee keer per week</text><text x="136" y="100" style="fill:var(--accent-fg);font:500 11px var(--body)">zelf: ± € 42 per maand.</text><rect x="300" y="22" width="26" height="18" rx="5" ${f(SV)}/><text x="313" y="35" text-anchor="middle" style="fill:#fff;font:700 9px var(--body)">AI</text></svg>`,
   // choose cards: a few cards with switches
@@ -8437,7 +8479,7 @@ var setSec = null;
 const PLANT_NAMES = { easy: "Makkelijk", normal: "Normaal", ambitious: "Ambitieus", own: "Eigen" };
 // rows: [key, icon, colour, label, value, action (opens elsewhere), switch]; a group starts with its title
 // in the phone view, the tabs that do not fit in the bar at the bottom
-const TAB_EMOJI = { overzicht: "🏠", terugblik: "🕘", planning: "📈", transacties: "🧾", budget: "🎯", inkomsten: "💼", assistent: "💬" };
+const TAB_EMOJI = { overzicht: "🏠", checkup: "🩺", planning: "📈", transacties: "🧾", budget: "🎯", inkomsten: "💼", assistent: "💬" };
 function overflowTabs() {
   try { if (layoutNow() !== "phone") return []; } catch (e) { return []; }
   const by = {}; tabAnchors().forEach(a => by[a.dataset.view] = a);
@@ -8629,7 +8671,7 @@ function showMonthClose(m) {
   $("close-pop").hidden = false; $("cp-go").focus();
 }
 $("cp-close").onclick = () => { $("close-pop").hidden = true; };
-$("cp-go").onclick = () => { $("close-pop").hidden = true; go("terugblik"); };
+$("cp-go").onclick = () => { $("close-pop").hidden = true; openReview(extra.closed && extra.closed < ymNow() ? extra.closed : lastMonthKey()); };
 $("close-pop").addEventListener("click", e => { if (e.target === $("close-pop")) $("close-pop").hidden = true; });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("close-pop").hidden) $("close-pop").hidden = true; });
 
@@ -9655,7 +9697,7 @@ function tipsOn() { try { return localStorage.getItem("geldkompas-v2-tips") === 
 function applyTips() { document.documentElement.toggleAttribute("data-tips", tipsOn()); }
 function setTips(v) { try { localStorage.setItem("geldkompas-v2-tips", v ? "1" : "0"); } catch (e) {} applyTips(); showToast(v ? "Uitleg staat aan" : "Uitleg staat uit"); }
 applyTips();
-var FOLDABLE = ["tm-h", "tbr-h"];
+var FOLDABLE = ["tm-h", "tbr-h", "tb-h"];
 function foldState() { try { return JSON.parse(localStorage.getItem("geldkompas-v2-cardfolds") || "{}") || {}; } catch (e) { return {}; } }
 function applyFoldable() {
   const st = foldState(), ph = layoutNow() === "phone";
@@ -9722,7 +9764,7 @@ const SET_TAB = "instellingen"; // always there too: this is where you change ho
 const MENU_TABS = ["gegevens"]; // reached from Instellingen (Privacy en opslag) and from Toevoegen; Instellingen itself is a tab
 function tabHidden(v) { return v !== TAB_KEEP && v !== SET_TAB && (tabPrefs.hidden.includes(v) || (v === AI_TAB && NOAI(aiMode))); }
 function tabAnchors() { return [...document.querySelectorAll(".tabs a[data-view]")]; }
-function tabOrder() { const all = tabAnchors().map(a => a.dataset.view), base = ["overzicht", "terugblik", "planning", "inkomsten", "transacties", "budget", "assistent", "gegevens", "instellingen"];
+function tabOrder() { const all = tabAnchors().map(a => a.dataset.view), base = ["overzicht", "checkup", "planning", "inkomsten", "transacties", "budget", "assistent", "gegevens", "instellingen"];
   const rank = v => { const i = tabPrefs.order.indexOf(v); return i >= 0 ? i : 100 + base.indexOf(v); }; return all.slice().sort((a, b) => rank(a) - rank(b)); }
 function firstTab() { return tabOrder().find(v => !tabHidden(v) && (v !== "budget" || budgetOn)) || TAB_KEEP; }
 function applyTabs() {
