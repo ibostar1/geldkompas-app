@@ -6931,6 +6931,7 @@ function renderYearTable(model, rows, parts) {
   // the months before, as they really went: read-only columns before the months ahead (the last one, or up to a year with "Eerdere maanden")
   const lmk = lastMonthKey(), pastAll = tmAllMonths().filter(m => rows[0] && m < rows[0].m).slice(-12);
   const pms = ytBack ? pastAll : lmk && pastAll.includes(lmk) ? [lmk] : pastAll.slice(-1);
+  if (tblPast && !pastAll.includes(tblPast)) tblPast = null;
   const fx = {}; parts.fixed.filter(f => !f.off).forEach(f => fx[f.cat] = (fx[f.cat] || 0) + f.amt);
   const PM = pms.map(m => { const S0 = stats(txs.filter(t => monthKey(t.date) === m)), L = { m, S: S0 };
     const act = c => Math.max(0, (S0.cm[c] || 0) - (fx[c] || 0));
@@ -6939,12 +6940,12 @@ function renderYearTable(model, rows, parts) {
     L.fixed = Math.max(0, L.out - (S0.cm["Sparen & beleggen"] || 0) - Object.values(L.cat).reduce((a, v) => a + v, 0));
     L.spent = L.out - (S0.cm["Sparen & beleggen"] || 0); L.bal = monthEndBalance(m); return L; });
   const lmS = PM.length > 0, nPM = PM.length;
-  const lmTd = f => PM.map(L => { const v = f ? f(L) : null; return el("td", { className: "num lmc", textContent: v == null ? "" : Math.abs(v) < 0.5 ? "–" : money(v) }); });
+  const lmTd = f => PM.map(L => { const v = f ? f(L) : null; return el("td", { className: "num lmc" + (L.m === tblPast ? " on" : ""), textContent: v == null ? "" : Math.abs(v) < 0.5 ? "–" : money(v) }); });
   const backB = pastAll.length > 1 ? el("button", { type: "button", className: "quiet yt-back", textContent: ytBack ? "Verberg eerdere" : "‹ Eerdere maanden", title: ytBack ? "Toon alleen de laatste maand" : "Toon ook de maanden hiervoor, zoals ze echt gingen" }) : null;
-  if (backB) backB.onclick = () => { ytBack = !ytBack; try { localStorage.setItem(STORE + "-ytback", ytBack ? "1" : "0"); } catch (e) {} renderPlanning(); };
+  if (backB) backB.onclick = () => { ytBack = !ytBack; if (!ytBack) tblPast = null; try { localStorage.setItem(STORE + "-ytback", ytBack ? "1" : "0"); } catch (e) {} renderPlanning(); };
   const head = el("tr", {}, el("th", {}, ...(backB ? [backB] : [])), el("th", { className: "num std" }, "Normaal", el("small", { className: "th-sub", textContent: "elke maand" })),
-    ...PM.map((L, i) => { const [yy, mm] = L.m.split("-"); return el("th", { className: "num lmc", textContent: MONTHS[+mm - 1].slice(0, 3) + (i === 0 || mm === "01" ? " '" + yy.slice(2) : ""), title: monthLabel(L.m) + ": wat er echt gebeurde" }, el("small", { className: "th-sub", textContent: "echt" })); }),
-    ...rows.map((r, i) => { const th = el("th", { className: "num mlink" + (i === nmIdx ? " on" : ""), textContent: mon(r), title: "Toon " + monthLabel(r.m) }); th.onclick = () => { nmIdx = i; renderPlanning(); }; return th; }),
+    ...PM.map((L, i) => { const [yy, mm] = L.m.split("-"); const th = el("th", { className: "num lmc mlink" + (L.m === tblPast ? " on" : ""), textContent: MONTHS[+mm - 1].slice(0, 3) + (i === 0 || mm === "01" ? " '" + yy.slice(2) : ""), title: monthLabel(L.m) + ": wat er echt gebeurde" }, el("small", { className: "th-sub", textContent: "echt" })); th.onclick = () => { tblPast = tblPast === L.m ? null : L.m; renderPlanning(); }; return th; }),
+    ...rows.map((r, i) => { const th = el("th", { className: "num mlink" + (i === nmIdx && !tblPast ? " on" : ""), textContent: mon(r), title: "Toon " + monthLabel(r.m) }); th.onclick = () => { nmIdx = i; tblPast = null; renderPlanning(); }; return th; }),
     el("th", { className: "num", textContent: "Totaal" }));
   const fmtc = v => Math.abs(v) < 0.5 ? "–" : money(v);
   const spec = []; let inSavings = false;
@@ -6966,7 +6967,7 @@ function renderYearTable(model, rows, parts) {
       ...vals.map((v, i) => {
         const own = opt.key && planEdits[rows[i].m] && planEdits[rows[i].m][opt.key] != null;
         const neg = opt.warn && v < -0.5;
-        const td = el("td", { className: "num" + (i === nmIdx ? " on" : "") + (opt.mark && Math.abs(v - (opt.std || 0)) > 0.5 ? " diff" : "") + (opt.key ? " ed" : "") + (own ? " own" : "") + (neg ? " neg-warn" : ""), textContent: fmtc(v) });
+        const td = el("td", { className: "num" + (i === nmIdx && !tblPast ? " on" : "") + (opt.mark && Math.abs(v - (opt.std || 0)) > 0.5 ? " diff" : "") + (opt.key ? " ed" : "") + (own ? " own" : "") + (neg ? " neg-warn" : ""), textContent: fmtc(v) });
         if (neg) { td.prepend(el("span", { className: "nw", "aria-hidden": "true", textContent: "⚠" })); if (!td.title) td.title = opt.warn + " in " + monthLabel(rows[i].m); }
         if (opt.key && !isSample) { td.tabIndex = 0; td.title = own ? "Aangepast · leeg = terug" : "Aanpassen voor " + monthLabel(rows[i].m);
           const open = () => editCell(td, rows[i].m, opt.key, v, label); td.onclick = open; td.onkeydown = e => { if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); open(); } }; }
@@ -7052,9 +7053,10 @@ var spMonth = "*", spFlash = null;
 // look back at a month that is over: in Maand voor maand (Simpel), or in its own card under the year table (Complex)
 function openReview(m) {
   if (m) tmMonth = m;
-  if (!planViewTable()) spMonth = "tb:" + (tmMonth || lastMonthKey());
-  go("planning"); try { renderPlanning(); renderTbMonth(); } catch (e) {}
-  setTimeout(() => { const c = planViewTable() ? $("tm-card") : $("sp-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 150);
+  const mm = tmMonth || lastMonthKey();
+  if (!planViewTable()) spMonth = "tb:" + mm; else { tblPast = mm; ytBack = true; }
+  go("planning"); try { renderPlanning(); } catch (e) {}
+  setTimeout(() => { const c = $("sp-card"); if (c) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); }, 150);
 }
 // simple (a list per month) or complex (the whole year as a table, like Excel)
 function planViewTable() { return extra && extra.planView === "table"; }
@@ -7065,7 +7067,7 @@ function applyPlanView() {
     if (seg && head) { seg.classList.add("pv-seg-head"); head.append(seg); } if (sw) sw.remove(); c.append(d); d.classList.add("yt-in-card"); }
   d.hidden = !t; d.open = true; $("sp-body").hidden = t; c.hidden = false;
   // the month review lives inside Maand voor maand; with the year table it gets its own card
-  const tm = $("tm-card"), tb = $("tm-body"); if (tm) { tm.hidden = !t; if (t && tb && tb.parentElement !== tm) { tm.append(tb); try { renderTbMonth(); } catch (e) {} } }
+  const tm = $("tm-card"); if (tm) tm.hidden = true; // looking back: in Simpel inside Maand voor maand, in Complex as real columns in the year table
   const sub = $("sp-sub"); if (sub) sub.textContent = t ? "Het hele jaar als tabel, zoals in Excel." : "Klopt een bedrag niet? Tik erop en vul in wat jij verwacht. Je planning rekent meteen mee.";
   document.querySelectorAll("#pv-seg button").forEach(b => b.setAttribute("aria-selected", String((b.dataset.pv === "table") === t)));
 }
@@ -7261,10 +7263,13 @@ $("yt-reset").onclick = () => { const keep = JSON.parse(JSON.stringify(planEdits
 const MONTH_COLS = ["#4f86e8", "#8a78ee", "#36b98a", "#25ada8", "#76bd45", "#efb02c", "#f08a34", "#ec6656", "#d8893a", "#c0623a", "#a0589c", "#3c68cc"];
 // the year chart can also look back: your net worth in the months before, worked back from where the planning starts
 var ytBack = (() => { try { return localStorage.getItem(STORE + "-ytback") === "1"; } catch (e) { return false; } })();
-var ypBack = (() => { try { return localStorage.getItem(STORE + "-ypback") === "1"; } catch (e) { return false; } })();
+var ypBack = (() => { try { return localStorage.getItem(STORE + "-ypback") !== "0"; } catch (e) { return true; } })();
+var ypScrollX = null, tblPast = null; // where you scrolled the year chart to; the past month lit in the year table
 function ypPastRows(future) {
   const f = future[0]; if (!f) return [];
-  const months = tmAllMonths().filter(m => m < f.m).slice(-12); if (!months.length) return [];
+  const have = tmAllMonths().filter(m => m < f.m).slice(-12); if (!have.length) return [];
+  const months = []; for (let m = have[0]; m < f.m; m = addMonths(m, 1)) months.push(m);
+  const known = new Set(have);
   // investments, property and debts stay as they are now; only the money on your account moves back in time
   // with no savings filled in, the statement's own balance is the truth; otherwise work back from where the planning starts
   const useBal = !assets.some(a => a.type === "spaar");
@@ -7273,20 +7278,22 @@ function ypPastRows(future) {
     const m = months[i], s = stats(txs.filter(t => monthKey(t.date) === m)), bal = useBal ? monthEndBalance(m) : null;
     // a worked-back estimate can drop below zero when your savings were filled in low: that is not debt, so it stops at zero
     const sp = bal != null ? bal : Math.max(0, cash), src = bal != null ? "afschrift" : "schatting";
+    if (!known.has(m)) { out.unshift({ m, past: true, nodata: true, net: 0, vermogen: 0, spaar: 0, beleg: 0, bezit: 0, schuld: 0, items: [] }); cash = (bal != null ? bal : cash); continue; }
     out.unshift({ m, past: true, src, net: s.net, vermogen: sp + f.beleg + f.bezit - f.schuld, spaar: sp, beleg: f.beleg, bezit: f.bezit, schuld: f.schuld, items: [] });
     cash = (bal != null ? bal : cash) - s.net;
   }
   return out;
 }
-$("yp-back-tg").onclick = () => { ypBack = !ypBack; try { localStorage.setItem(STORE + "-ypback", ypBack ? "1" : "0"); } catch (e) {} animNext(); renderPlanning(); };
+$("yp-back-tg").onclick = () => { ypBack = !ypBack; ypScrollX = null; tblPast = null; try { localStorage.setItem(STORE + "-ypback", ypBack ? "1" : "0"); } catch (e) {} animNext(); renderPlanning(); };
 function renderYearChart(future) {
   const box = $("yp-chart"); box.replaceChildren();
-  const tg = $("yp-back-tg"), pastRows = ypBack ? ypPastRows(future) : [], off = pastRows.length, rows = [...pastRows, ...future];
-  if (tg) { tg.hidden = !tmAllMonths().some(m => future[0] && m < future[0].m); tg.textContent = ypBack ? "Alleen vooruit" : "‹ Ook terugkijken"; tg.setAttribute("aria-pressed", String(ypBack));
+  const canBack = assets.length > 0 || Object.keys(balances).length > 0;
+  const tg = $("yp-back-tg"), pastRows = ypBack && canBack ? ypPastRows(future) : [], off = pastRows.length, rows = [...pastRows, ...future];
+  if (tg) { tg.hidden = !tmAllMonths().some(m => future[0] && m < future[0].m); tg.textContent = off ? "Alleen vooruit" : "‹ Ook terugkijken"; tg.setAttribute("aria-pressed", String(!!off));
     // without your net worth the chart starts at zero, and the months before would only read as "less than now"
-    tg.disabled = !assets.length && !ypBack && !Object.keys(balances).length; tg.title = tg.disabled ? "Vul eerst bij Je vermogen in wat je hebt; dan rekent de grafiek terug." : ""; }
+    tg.disabled = !canBack; tg.title = tg.disabled ? "Vul eerst bij Je vermogen in wat je hebt; dan rekent de grafiek terug." : ""; }
   // which month is lit: in Simpel the month you have open in Maand voor maand (none for "Elke maand"), in Complex the month of the table
-  const hiIdx = planViewTable() ? nmIdx + off : (spMonth === "*" ? -1 : rows.findIndex(x => x.m === (spMonth.startsWith("tb:") ? spMonth.slice(3) : spMonth)));
+  const hiIdx = planViewTable() ? (tblPast ? rows.findIndex(x => x.m === tblPast) : nmIdx + off) : (spMonth === "*" ? -1 : rows.findIndex(x => x.m === (spMonth.startsWith("tb:") ? spMonth.slice(3) : spMonth)));
   const W = 1080, H = 250, L = 70, R = 16, T = 26, B = 30;
   const pos = r => Math.max(0, r.spaar) + r.beleg + r.bezit, neg = r => r.schuld + Math.max(0, -r.spaar);
   let hi = Math.max(1, ...rows.map(pos)), lo = -Math.max(0, ...rows.map(neg));
@@ -7346,6 +7353,7 @@ function renderYearChart(future) {
     let base = 0;
     parts.forEach(([v, c], j) => { if (v <= 0) return; const rect = S("rect", { x: cx(i) - bw / 2, y: y_(base + v), width: bw, height: Math.max(1, y_(base) - y_(base + v)), fill: c, rx: j === parts.length - 1 || !parts.slice(j + 1).some(p => p[0] > 0) ? 6 : 1 });
       if (animateNow) { rect.setAttribute("class", "grow"); rect.style.animationDelay = (0.1 + i * 0.04) + "s"; rect.style.transformOrigin = "50% 100%"; } g.append(rect); base += v; });
+    if (r.nodata) g.append(S("rect", { x: cx(i) - bw / 2, y: y_(0) - 40, width: bw, height: 40, rx: 6, fill: "none", stroke: "var(--line-strong)", "stroke-dasharray": "3 3" }));
     const down = neg(r); if (down > 0) g.append(S("rect", { x: cx(i) - bw / 2, y: y_(0), width: bw, height: Math.max(1, y_(-down) - y_(0)), fill: "var(--out)", "fill-opacity": 0.75, rx: 4 }));
     if (hBar > 6) {
       const fx = S("g", { class: animateNow ? "yp-fx fadein" : "yp-fx" }); if (animateNow) fx.style.animationDelay = (0.55 + i * 0.04) + "s";
@@ -7387,18 +7395,29 @@ function renderYearChart(future) {
     g.style.cursor = "pointer";
     g.addEventListener("click", () => {
       const m = r.m;
-      if (r.past) { openReview(m); return; }
-      if (!planViewTable() && spMonth === m) { spMonth = "*"; renderPlanning(); return; } // tap the lit month again: back to every month
-      nmIdx = i - off; spMonth = m; renderPlanning();
+      if (r.nodata) { showToast(`Van ${monthLabel(m)} is nog geen afschrift ingelezen. Voeg het toe bij Gegevens.`); return; }
+      if (r.past) {
+        if (planViewTable()) { tblPast = tblPast === m ? null : m; if (tblPast) ytBack = true; }
+        else spMonth = spMonth === "tb:" + m ? "*" : "tb:" + m;
+        if (!planViewTable()) tmMonth = m;
+      } else {
+        if (!planViewTable() && spMonth === m) { spMonth = "*"; renderPlanning(); return; } // tap the lit month again: back to every month
+        nmIdx = i - off; spMonth = m; tblPast = null;
+      }
+      renderPlanning();
+      // in the year table: bring the lit column into view
+      if (planViewTable()) requestAnimationFrame(() => { const th = document.querySelector("#vm-table th.on"), sc = th && th.closest("table").parentElement;
+        if (th && sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, th.offsetLeft - sc.clientWidth / 2 + th.offsetWidth / 2); });
       { const c = $("sp-card"); if (c) { c.classList.remove("sp-flash"); void c.offsetWidth; c.classList.add("sp-flash"); const rr = c.getBoundingClientRect(); if (rr.top > innerHeight * 0.6 || rr.top < 0) c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); } }
     });
-    g.append(S("title", {}, `${monthLabel(r.m)}${r.past ? (r.src === "afschrift" ? " (saldo van je afschrift)" : " (geschat uit wat je overhield)") : ""}\nOp je rekening: ${money(r.spaar)}` + (r.beleg ? `\nBeleggingen: ${money(r.beleg)}` : "") + (r.bezit ? `\nBezit: ${money(r.bezit)}` : "") + (r.schuld ? `\nSchulden: −${fmt(r.schuld)}` : "") + `\nVermogen: ${money(r.vermogen)}\nOver die maand: ${signed(r.net)}`));
+    g.append(S("title", {}, r.nodata ? `${monthLabel(r.m)}: nog geen afschrift ingelezen` : `${monthLabel(r.m)}${r.past ? (r.src === "afschrift" ? " (saldo van je afschrift)" : " (geschat uit wat je overhield)") : ""}\nOp je rekening: ${money(r.spaar)}` + (r.beleg ? `\nBeleggingen: ${money(r.beleg)}` : "") + (r.bezit ? `\nBezit: ${money(r.bezit)}` : "") + (r.schuld ? `\nSchulden: −${fmt(r.schuld)}` : "") + `\nVermogen: ${money(r.vermogen)}\nOver die maand: ${signed(r.net)}`));
     svg.append(g);
   });
   if (off) svg.classList.add("yp-dense");
   const wrap = el("div", { style: "overflow-x:auto" }); svg.style.minWidth = off ? "1100px" : "640px"; svg.style.overflow = "visible"; wrap.append(svg); box.append(wrap);
   // start with "now" in view; scroll left to look back
-  if (off) requestAnimationFrame(() => { if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, (L + slot * off) / W * wrap.scrollWidth - wrap.clientWidth * 0.4); });
+  if (off) requestAnimationFrame(() => { if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = ypScrollX != null ? ypScrollX : Math.max(0, (L + slot * off) / W * wrap.scrollWidth - wrap.clientWidth * 0.4);
+    wrap.addEventListener("scroll", () => { ypScrollX = wrap.scrollLeft; }, { passive: true }); });
 }// planning inputs
 let scnTimer = null;
 function scnChanged() { renderPlanning(); clearTimeout(scnTimer); scnTimer = setTimeout(() => { if (!isSample) save(); }, 600); }
