@@ -6809,7 +6809,11 @@ function renderYearTable(model, rows, parts) {
   if (rows.some(r => r.beleg)) body.push(tr("Beleggingen (waarde)", rows.map(r => r.beleg), { last: true }));
   if (rows.some(r => r.bezit)) body.push(tr("Bezit", rows.map(r => r.bezit), { last: true }));
   if (rows.some(r => r.schuld)) body.push(tr("Schulden", rows.map(r => -r.schuld), { last: true }));
-  if (rows.some(r => r.trCum)) { body.push(tr("Trading (resultaat)", rows.map(r => r.trading), { cls: "soft" })); body.push(tr("Trading (opgeteld)", rows.map(r => r.trCum), { last: true })); }
+  if (tradingOn()) {
+    // trading: tap a month (past or ahead) and type your profit or loss, a minus for a loss
+    const trRow = tr("📊 Trading", rows.map(r => r.trading), { lm: L => tradingOf(L.m) }), cells = [...trRow.cells];
+    [...PM.map(L => L.m), ...rows.map(r => r.m)].forEach((m, i) => { const td = cells[2 + i]; if (td) tradingCell(td, m); });
+    body.push(trRow); body.push(tr("Trading (opgeteld)", rows.map(r => r.trCum), { last: true, cls: "soft", lm: L => tradingSum(L.m) })); }
   body.push(tr("Totaal vermogen", rows.map(r => r.vermogen), { last: true, cls: "grand" }));
   t.append(el("thead", {}, head), el("tbody", {}, ...body));
   ytSpec = spec;
@@ -7361,6 +7365,29 @@ function tmAllMonths() { return [...new Set(txs.map(t => monthKey(t.date)))].fil
 function tradingOn() { return extra.tradingOn === true || (extra.tradingOn == null && !!extra.trading); }
 function tradingOf(m) { const t = tradingOn() && extra.trading || {}; return t[m] != null ? +t[m] : null; }
 function tradingSum(upTo) { const t = tradingOn() && extra.trading || {}; return Object.keys(t).filter(m => !upTo || m <= upTo).reduce((a, m) => a + (+t[m] || 0), 0); }
+function setTrading(m, val) {
+  const was = tradingOf(m); extra.trading = extra.trading || {};
+  if (!val) delete extra.trading[m]; else extra.trading[m] = Math.round(val * 100) / 100;
+  if (!Object.keys(extra.trading).length) delete extra.trading;
+  keepLater(say("Dit wordt bewaard zodra je je eigen afschrift hebt toegevoegd.")); renderPlanning();
+  if (val) showToast(`Trading ${monthLabel(m)}: ${signed(val)}.`, () => setTrading(m, was));
+}
+function tradingCell(td, m) {
+  if (isSample) return;
+  const v = tradingOf(m); td.classList.add("ed"); if (v != null) td.classList.add("own"); td.tabIndex = 0;
+  td.title = "Trading " + monthLabel(m) + ": winst of verlies, bv. 250 of -80";
+  const open = () => { if (td.querySelector("input")) return;
+    const inp = el("input", { type: "text", inputMode: "text", className: "yt-inp", placeholder: "bv. -80", value: v == null ? "" : String(v).replace(".", ","), "aria-label": "Trading " + monthLabel(m) });
+    td.replaceChildren(inp); inp.focus(); inp.select(); let done = false;
+    const finish = keep => { if (done) return; done = true;
+      if (!keep) { renderPlanning(); return; }
+      const raw = inp.value.trim(), neg = /^[-−]/.test(raw), n = raw === "" ? 0 : bnAmt(raw.replace(/^[-−+]\s*/, ""));
+      if (raw !== "" && n === null) { showToast("Dat bedrag kan ik niet lezen."); renderPlanning(); return; }
+      const val = neg ? -n : n; if (Math.abs(val - (v || 0)) < 0.005) { renderPlanning(); return; } setTrading(m, val); };
+    inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); finish(true); } else if (e.key === "Escape") { e.preventDefault(); finish(false); } };
+    inp.onblur = () => finish(true); inp.onclick = e => e.stopPropagation(); };
+  td.onclick = open; td.onkeydown = e => { if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); open(); } };
+}
 function tradingRow(m, done) {
   const v = tradingOf(m), r = el("div", { className: "sp-row tr-row" + (v != null ? " own" : "") });
   const lab = el("span", { className: "sp-l" }, "📊 Trading", el("small", { textContent: v != null ? `${m < ymNow() ? "resultaat" : "verwacht"} in ${monthLabel(m)} · telt op bij je vermogen` : "winst of verlies deze maand, bv. 250 of -80" }));
