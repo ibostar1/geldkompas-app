@@ -32,10 +32,31 @@ Je kunt dit later altijd wisselen bij Instellingen > Modus.
 3. Goed om te weten
    - Elk apparaat en elke browser heeft zijn eigen gegevens. Telefoon en computer
      worden niet vanzelf gelijk gehouden. Overzetten doe je met een back-up:
-     Gegevens > Back-up maken op het ene apparaat, Back-up terugzetten op het andere.
+     Instellingen > Back-up > Back-up maken op het ene apparaat, Back-up
+     terugzetten op het andere.
    - Het adres delen met iemand anders is veilig: diegene ziet alleen wat hij of
      zij zelf invoert.
    - Maak af en toe een back-up. Verwijder je de app of wis je de browsergegevens,
      dan zijn je gegevens weg.
    - Nieuwe versie? Vervang de bestanden op dezelfde plek; de app haalt de update
      vanzelf op als hij met internet opent.
+
+4. Privacy
+   - Je gegevens staan alleen op je eigen apparaat, in de opslag van de browser.
+     Er is geen server en geen account.
+   - Afschriften worden op het apparaat zelf gelezen. Er gaat niets naar buiten:
+     geen tracking, geen statistieken, geen reclame.
+   - Ook de lettertypes en de pdf- en Excel-lezer staan in deze map (vendor/).
+     De app haalt niets op bij andere partijen.
+   - GitHub Pages ziet, zoals elke website, het IP-adres van wie de app opent.
+     De gegevens die je invoert ziet GitHub niet.
+   - Beveilig je apparaat met een code: wie het ontgrendeld in handen heeft, kan
+     de app openen. Een back-up is een gewoon, leesbaar bestand; bewaar het veilig.
+   - Met Instellingen > Back-up > Alles wissen haal je al je gegevens van het
+     apparaat.
+   - In de app staat dit ook bij Instellingen > Privacy.
+
+5. Licenties
+   Lettertypes (Inter, Manrope, Bricolage Grotesque, IBM Plex Mono): SIL Open Font
+   License 1.1. Pdf.js en SheetJS: Apache 2.0. JSZip: MIT. De teksten staan in
+   vendor/licenses/.
