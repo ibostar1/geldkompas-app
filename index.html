@@ -1832,6 +1832,17 @@ details.yp-more.yt-in-card > summary { display: none }
 .tsl-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
 .tsl-chips > span { width: 100%; font-weight: 600; color: var(--fg); font-size: 0.8rem }
 .tsl-chip { border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 14px; background: var(--surface); font-size: 0.88rem }
+.hx-dir { grid-template-columns: 1fr 1fr !important }
+.hx-sec { display: grid; gap: 8px }
+.hx-g { margin: 8px 0 -2px; padding-top: 10px; border-top: 1px dashed var(--line) } .big-more > .big-form > .hx-g:first-child { margin-top: 0; padding-top: 0; border-top: 0 }
+.hx-more > summary small { font-weight: 500; color: var(--muted) }
+.hx-fold { border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; background: var(--surface) } .hx-fold[open] { padding-bottom: 12px }
+.hx-form .hx-d { color: var(--accent); font-weight: 600 }
+.hx-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.hx-form { display: grid; gap: 2px; text-align: left; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(150deg, var(--surface-2), var(--surface) 70%); font-weight: 400; box-shadow: none }
+.hx-form[aria-checked="true"] { border-color: var(--accent); background: linear-gradient(150deg, var(--accent-soft), var(--surface) 75%); box-shadow: inset 0 0 0 1px var(--accent) }
+.hx-form b { font-size: .9rem } .hx-form .hx-m { font-size: 1.2rem; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--fg) }
+.hx-form small { color: var(--muted); font-size: .76rem } .hx-form p { margin: 4px 0 0; font-size: .76rem; color: var(--muted); line-height: 1.35 }
 .alt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px }
 .alt-card { padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(150deg, var(--surface-2), var(--surface) 70%) }
 .alt-card.cur { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: linear-gradient(150deg, var(--accent-soft), var(--surface) 70%) }
@@ -6379,6 +6390,65 @@ function bigChoice(t, k, items, def) {
   return box;
 }
 function bigWhy(kids) { return el("details", { className: "big-why" }, el("summary", { textContent: "Hoe is dit berekend?" }), el("div", { className: "big-why-b" }, ...kids)); }
+function hypoNeedCalc() {
+  const s = bigIn("hypo"), L = Math.max(0, +s.doel || 0), need = hypoNeedInc(s, L), have = (+s.ink || 0) + (+s.ink2 || 0), r1k = v => Math.round(v / 1000) * 1000;
+  if (!L) return [el("div", { className: "big-hero" }, el("span", { textContent: "Welk inkomen heb je nodig?" }), el("b", { textContent: "€ …" }), el("small", { textContent: "Vul in hoeveel je wilt lenen." }))];
+  if (need == null) return [el("div", { className: "big-hero no" }, el("span", { textContent: "Benodigd inkomen" }), el("b", { textContent: "te hoog" }), el("small", { textContent: "Met deze schulden en rente lukt dit bedrag niet." }))];
+  const pm = need / 12 / 1.08, mlH = have ? maxLoan(s) : null, enough = !!mlH && mlH.total >= L * 0.995; // within rounding counts as enough
+  const out = [el("div", { className: "big-hero" + (have ? enough ? " ok" : " no" : "") }, el("span", { textContent: `Voor ${e0(L)} heb je per jaar nodig` }), el("b", { textContent: e0(need) }),
+    el("small", { textContent: `bruto, samen · ongeveer ${e0(Math.round(pm / 10) * 10)} per maand zonder vakantiegeld` }))];
+  if (have) { const d = enough ? 0 : need - have, ml = mlH;
+    out.push(el("ul", { className: "big-checks" }, el("li", { className: enough ? "ok" : "no" }, el("i", { "aria-hidden": "true", textContent: enough ? "✓" : "✗" }), el("span", { textContent: "Jouw inkomen" }), el("b", { textContent: `${e0(have)}${enough ? " · genoeg" : ` · ${e0(d)} te weinig`}` })),
+      ml ? el("li", { className: "" }, el("i", { "aria-hidden": "true", textContent: "💶" }), el("span", { textContent: "Daarmee kun je lenen" }), el("b", { textContent: e0(r1k(ml.total)) })) : null)); }
+  const alt = o => { const v = hypoNeedInc(Object.assign({}, s, o), L); return v == null ? "–" : e0(v); };
+  const go = el("button", { type: "button", className: "quiet small", textContent: "Wat kan ik met mijn inkomen lenen? ›" }); go.onclick = () => { s.dir = "lenen"; bigSave(); openBig("hypo"); };
+  out.push(el("div", { className: "big-act" }, go));
+  out.push(hypoForms(L, s));
+  out.push(hxFold("als", "En als…", [el("div", { className: "big-chips" },
+    el("span", {}, `Bij ${String(Math.max(0.5, s.rente - 0.5)).replace(".", ",")}% rente: `, el("b", { textContent: alt({ rente: Math.max(0.5, s.rente - 0.5) }) })),
+    el("span", {}, `Bij ${String(s.rente + 0.5).replace(".", ",")}% rente: `, el("b", { textContent: alt({ rente: s.rente + 0.5 }) })),
+    (+s.duo || 0) + (+s.lening || 0) + (+s.limiet || 0) > 0 ? el("span", {}, "Zonder schulden: ", el("b", { textContent: alt({ duo: 0, lening: 0, limiet: 0 }) })) : null,
+    ...[-50000, 50000].map(dl => L + dl > 0 ? el("span", {}, `Voor ${e0(L + dl)}: `, el("b", { textContent: e0(hypoNeedInc(s, L + dl) || 0) })) : null))]));
+  out.push(bigWhy([el("p", { className: "big-note", textContent: "Teruggerekend met dezelfde regels als bij Wat kan ik lenen: de woonquote volgens de Nibud-methode (2026), je rente en je schulden. Een schatting; een adviseur rekent het precies uit." })]));
+  return out;
+}
+// a result block you can fold open; remembers whether it was open
+function hxFold(key, title, kids, def, cls) {
+  const s = bigIn("hypo"), o = s.folds || (s.folds = {}), d = el("details", { className: "big-why hx-fold" + (cls ? " " + cls : "") }, el("summary", { textContent: title }), el("div", { className: "big-why-b" }, ...kids.filter(Boolean)));
+  d.open = o[key] != null ? o[key] : !!def; d.addEventListener("toggle", () => { o[key] = d.open; bigSave(); });
+  return d;
+}
+// two questions, one tool: what can I borrow with my income, and what income do I need for a loan
+function hypoDirSeg() {
+  const st = bigIn("hypo"), box = el("div", { className: "qa-type big-seg big-mode hx-dir", role: "tablist", "aria-label": "Wat wil je weten?" });
+  [["lenen", "💶 Wat kan ik lenen?"], ["inkomen", "🎯 Welk inkomen nodig?"]].forEach(([v, l]) => { const on = (st.dir || "lenen") === v;
+    const b = el("button", { type: "button", role: "tab", textContent: l, "aria-selected": String(on), "aria-pressed": String(on) });
+    b.onclick = () => { if (on) return; st.dir = v; if (v === "inkomen" && st.doel == null) { const m = maxLoan(st); st.doel = m && m.total > 0 ? Math.round(m.total * 1.15 / 5000) * 5000 : 300000; } bigSave(); openBig("hypo"); }; box.append(b); });
+  return box;
+}
+// the gross yearly income at which you may borrow this much (same rate, debts and label): found by halving the search range
+function hypoNeedInc(s, loan) {
+  const at = I => { const m = maxLoan(Object.assign({}, s, { ink: I, ink2: 0 })); return m ? m.total : 0; };
+  if (loan <= 0) return 0; let lo = 0, hi = 2e6; if (at(hi) < loan) return null;
+  for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (at(mid) >= loan) hi = mid; else lo = mid; }
+  return Math.ceil(hi / 500) * 500;
+}
+// the two ways to pay a mortgage back, side by side: annuïteit (the same each month) and lineair (high at first, then lower)
+function hypoForms(L, s) {
+  const n = Math.max(12, Math.round((+s.jaar || 30) * 12)), i = (+s.rente || 0) / 100 / 12, af = (+s.aftrek || 37) / 100, m = annuity(L, s.rente, n);
+  const debtAt = k => i ? L * (1 + i) ** k - m * ((1 + i) ** k - 1) / i : L - m * k, k15 = Math.min(n - 1, 180), lin1 = L / n + L * i, lin15 = L / n + (L - L / n * k15) * i;
+  const F = { ann: { n: "Annuïteit", d: "Elke maand gelijk", m1: m, net1: m - L * i * af, m15: m, rent: m * n - L },
+    lin: { n: "Lineair", d: "Eerst hoger, dan lager", m1: lin1, net1: lin1 - L * i * af, m15: lin15, rent: i * L * (n + 1) / 2 } };
+  const cur = s.vorm === "lin" ? "lin" : "ann", box = el("div", { className: "hx-forms", role: "radiogroup", "aria-label": "Soort hypotheek" });
+  ["ann", "lin"].forEach(k => { const f = F[k], b = el("button", { type: "button", role: "radio", className: "hx-form", "aria-checked": String(cur === k) },
+      el("b", { textContent: f.n }), el("small", { className: "hx-d", textContent: f.d }), el("span", { className: "hx-m", textContent: `${e0(f.m1)} p/m` }),
+      el("small", { textContent: `na 15 jaar ${e0(f.m15)}` }), el("small", { textContent: `${e0(f.rent)} rente totaal` }));
+    b.onclick = () => { s.vorm = k; const sg = document.querySelectorAll('#big-form .big-seg[aria-label="Soort hypotheek"] button'); sg.forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === k))); bigCalc(); bigSave(); };
+    box.append(b); });
+  const save = F.ann.rent - F.lin.rent;
+  return hxFold("vorm", `Annuïteit of lineair · ${e0(Math.round(L / 1000) * 1000)}`, [box,
+    save > 500 ? el("p", { className: "big-note", textContent: `Lineair: ${e0(save)} minder rente, maar eerst ${e0(F.lin.m1 - F.ann.m1)} p/m meer.` }) : null], true, "hx-sec");
+}
 // extra money next to the bank: a gift, a loan from family, a starterslening from your town
 function hypoX(s) {
   const gift = s.xg === "ja" ? Math.max(0, +s.gift || 0) : 0, fam = s.xf === "ja" ? Math.max(0, +s.fam || 0) : 0, stl = s.xs === "ja" ? Math.max(0, +s.stl || 0) : 0;
@@ -6386,7 +6456,7 @@ function hypoX(s) {
   return { gift, fam, stl, famPm, stlLater, own: (+s.eigen || 0) + gift, any: gift + fam + stl > 0 };
 }
 function hypoChips() {
-  const st = bigIn("hypo"), box = el("div", { className: "tsl-chips", role: "group", "aria-label": "Extra geld of leningen" }, el("span", { className: "small muted", textContent: "Extra geld of leningen naast de bank?" }));
+  const st = bigIn("hypo"), box = el("div", { className: "tsl-chips", role: "group", "aria-label": "Extra geld of leningen" });
   [["xg", "🎁 Schenking"], ["xf", "👪 Lening van familie"], ["xs", "🌱 Starterslening"]].forEach(([k, l], j) => { const on = st[k] === "ja";
     const b = el("button", { type: "button", className: "tsl-chip" + (on ? " on" : ""), "aria-pressed": String(on), textContent: l });
     b.onclick = () => { st[k] = on ? "nee" : "ja"; $("big-form").replaceChildren(...BIG_FORM.hypo()); bigCalc(); bigSave(); const nb = $("big-form").querySelectorAll(".hx-chips .tsl-chip")[j]; if (nb) nb.focus(); };
@@ -6407,19 +6477,17 @@ function hypoAlts(s, X, ml, P, bruto, need, bad) {
   const ks = cost(P * (1 - k)), ep = cost(P * (1 - g)), canon = P * g * (+s.altc || 0) / 100 / 12, hk = +s.alth > 0 ? +s.alth : Math.round(P * 0.0045 / 10) * 10;
   const items = [
     { ic: "🏠", n: "Gewone hypotheek", pm: bruto, nd: need, sub: "Het huis is helemaal van jou." },
-    { ic: "🏷️", n: "Koopstart / Koopgarant", pm: ks.pm, nd: ks.nd, sub: `${Math.round(k * 100)}% korting op de koopsom. Bij verkoop deel je de waardestijging (of daling) met de verkoper. Alleen bij huizen die zo worden aangeboden.` },
-    { ic: "🌳", n: "Erfpacht", pm: ep.pm + canon, nd: ep.nd, sub: `Je koopt zonder grond (${Math.round(g * 100)}% lager) en betaalt ${e0(canon)} p/m grondhuur (canon). Die kan later stijgen.` },
-    { ic: "🔑", n: "Huurkoop", pm: hk, nd: 0, sub: "Eerst huren, later kopen voor een afgesproken prijs. Je hebt nu geen hypotheek nodig. Er zijn weinig aanbieders: lees de voorwaarden goed." }];
+    { ic: "🏷️", n: "Koopstart / Koopgarant", pm: ks.pm, nd: ks.nd, sub: `${Math.round(k * 100)}% korting. Waardestijging deel je bij verkoop.` },
+    { ic: "🌳", n: "Erfpacht", pm: ep.pm + canon, nd: ep.nd, sub: `Zonder grond, ${Math.round(g * 100)}% lager. Plus ${e0(canon)} p/m grondhuur.` },
+    { ic: "🔑", n: "Huurkoop", pm: hk, nd: 0, sub: "Eerst huren, later kopen. Weinig aanbieders." }];
   const cheapest = items.reduce((b, it, i) => it.pm < items[b].pm ? i : b, 0);
   const card = (it, i) => { const f = i === 3 ? null : fits(it.nd);
     return el("div", { className: "alt-card" + (i === 0 ? " cur" : "") }, el("div", { className: "alt-top" }, el("i", { "aria-hidden": "true", textContent: it.ic }), el("b", { textContent: it.n }), i === cheapest && i ? el("span", { className: "alt-tag", textContent: "laagste" } ) : null),
       el("div", { className: "alt-pm" }, el("strong", { textContent: e0(it.pm) }), el("span", { textContent: " p/m" })),
       el("small", { className: "alt-ok " + (f == null ? "" : f ? "in" : "out"), textContent: i === 3 ? "Geen hypotheek nodig" : f == null ? `Lenen: ${e0(it.nd)}` : f ? `✓ Lenen lukt (${e0(Math.round(it.nd / 1000) * 1000)})` : `✗ Te veel lenen (${e0(Math.round(it.nd / 1000) * 1000)})` }),
       el("p", { textContent: it.sub })); };
-  const d = el("details", { className: "big-why hx-alts" }, el("summary", { textContent: bad ? "Te duur? Bekijk andere vormen" : "Andere vormen: Koopstart, erfpacht, huurkoop" }), el("div", { className: "alt-grid" }, ...items.map(card)),
-    el("p", { className: "big-note", textContent: "Een eerste vergelijking met dezelfde rente. Percentages en huur pas je aan onder \"Andere vormen instellen\"." }));
-  if (s.altOpen) d.open = true; d.addEventListener("toggle", () => { s.altOpen = d.open; bigSave(); });
-  return d;
+  return hxFold("alt", bad ? "Te duur? Andere vormen" : "Andere vormen: Koopstart, erfpacht, huurkoop", [el("div", { className: "alt-grid" }, ...items.map(card)),
+    el("p", { className: "big-note", textContent: "Zelfde rente. Percentages pas je aan onder Meer invullen." })], !!s.altOpen, "hx-alts");
 }
 function hypoXBox(X, s) {
   const row = (ic, l, v, sub) => el("div", { className: "hx-row" }, el("i", { "aria-hidden": "true", textContent: ic }), el("span", {}, l, sub ? el("small", { textContent: sub }) : null), el("b", { textContent: v }));
@@ -6469,36 +6537,44 @@ var BIG_FORM = {
     // what the app already knows from your statements: a rough gross income and the rent that would stop
     const g = tslGuess(); if (st.ink == null && g.ink) { st.ink = g.ink; st.inkGuess = 1; } if (st.huur == null && g.huur) { st.huur = g.huur; st.huurGuess = 1; }
     const debts = (+st.duo || 0) + (+st.lening || 0) + (+st.limiet || 0) > 0;
-    const more = bigMore([
+    const H = t => el("p", { className: "hx-h hx-g wide", textContent: t });
+    const rente = [H("📈 Rente en looptijd"),
       bigNum("hypo", "rente", "Rente", 3.9, { suf: "%", max: 20 }),
       bigSel("hypo", "vast", "Rente vast", [["lang", "10 jaar of langer"], ["kort", "Korter dan 10 jaar"]], "lang"),
-      bigSel("hypo", "starter", "Eerste huis en jonger dan 35?", [["ja", "Ja"], ["nee", "Nee"]], "ja", "Dan betaal je vaak geen overdrachtsbelasting"),
-      hypoOpt("kk", "Kosten koper", "Leeg = automatisch: belasting, notaris, taxatie en advies"),
-      bigNum("hypo", "huur", "Huur die dan stopt", 0, { pre: "€", suf: "p/m", hint: st.huurGuess && st.huur === g.huur ? "Gevonden in je afschriften" : "" }),
-      bigSel("hypo", "label", "Energielabel", [["none", "C of lager / weet ik niet"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
       bigNum("hypo", "jaar", "Looptijd", 30, { suf: "jaar", max: 40 }),
       bigNum("hypo", "aftrek", "Renteaftrek", 37, { suf: "%", max: 50 }),
-      bigMonth("hypo", "start", "Vanaf", 6),
-      bigSeg("hypo", "vorm", [["ann", "Annuïteit"], ["lin", "Lineair"]], "ann", "Soort hypotheek")
-    ], "Rente en meer");
-    const sch = bigMore([
+      bigSel("hypo", "label", "Energielabel", [["none", "C of lager / weet ik niet"], ["ab", "A of B (+ €10.000)"], ["ap", "A+ of A++ (+ €20.000)"], ["app", "A+++ of beter (+ €30.000)"]], "none"),
+      bigMonth("hypo", "start", "Vanaf", 6)];
+    const schuld = [H("💳 Schulden"),
       bigNum("hypo", "duo", "Studieschuld per maand", 0, { pre: "€", hint: "Het maandbedrag bij DUO" }),
-      bigNum("hypo", "lening", "Leningen en lease per maand", 0, { pre: "€", hint: ls ? `Gevonden: ${ls.name}, € ${ls.amt} per maand. Private lease telt helemaal mee.` : "Persoonlijke lening, autolening, private lease (telt helemaal mee)" }),
-      bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet, ook als je hem niet gebruikt" })
-    ], debts ? "Schulden (ingevuld)" : "Schulden");
-    if (debts) sch.open = true;
-    return [
-    bigNum("hypo", "ink", "Je bruto jaarinkomen", 0, { pre: "€", hint: st.inkGuess && st.ink === g.ink ? "Geschat uit je salaris; je jaaropgaaf is preciezer" : "Met vakantiegeld en vaste extra's" }),
-    bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€", hint: "Leeg laten als je alleen koopt" }),
-    bigNum("hypo", "eigen", "Eigen geld", 25000, { pre: "€" }),
-    hypoOpt("prijs", "Huis op het oog?", "Vul de prijs in, of laat leeg om te zien wat je kunt kopen"),
-    ...hypoChips(), sch, more,
-    bigMore([
-      bigNum("hypo", "altk", "Koopstart: korting", 25, { suf: "%", max: 50, hint: "Koopstart, Koopgarant of Slimmer Kopen: meestal 10 tot 35%" }),
-      bigNum("hypo", "altg", "Erfpacht: deel voor de grond", 25, { suf: "%", max: 60, hint: "Zo veel lager is de koopsom" }),
+      bigNum("hypo", "lening", "Leningen en lease per maand", 0, { pre: "€", hint: ls ? `Gevonden: ${ls.name}, € ${ls.amt} per maand` : "Ook private lease" }),
+      bigNum("hypo", "limiet", "Rood staan of creditcard", 0, { pre: "€", hint: "De limiet, ook als je hem niet gebruikt" })];
+    const price = st.prijs != null && st.prijs !== "" && +st.prijs > 0, X = hypoX(st);
+    const fold = (kids, filled) => { const d = bigMore(kids, "Meer invullen"); d.classList.add("hx-more");
+      d.querySelector("summary").append(el("small", { textContent: " · " + (filled.length ? filled.join(", ") : st.dir === "inkomen" ? "schulden, rente" : "huisprijs, schulden, rente") }));
+      if (st.moreOpen) d.open = true; d.addEventListener("toggle", () => { st.moreOpen = d.open; bigSave(); }); return d; };
+    const dir = hypoDirSeg();
+    if (st.dir === "inkomen") return [dir,
+      bigNum("hypo", "doel", "Hoeveel wil je lenen?", 300000, { pre: "€", hint: "Het bedrag van je hypotheek" }),
+      bigNum("hypo", "ink", "Je inkomen nu", 0, { pre: "€", hint: "Om te vergelijken. Leeg mag." }),
+      bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€", hint: "Leeg als je alleen koopt" }),
+      fold([...schuld, ...rente], [debts ? "schulden" : null].filter(Boolean))];
+    return [dir,
+    bigNum("hypo", "ink", "Je bruto jaarinkomen", 0, { pre: "€", hint: st.inkGuess && st.ink === g.ink ? "Geschat uit je salaris" : "Met vakantiegeld" }),
+    bigNum("hypo", "ink2", "Inkomen partner", 0, { pre: "€", hint: "Leeg als je alleen koopt" }),
+    bigNum("hypo", "eigen", "Eigen geld", 25000, { pre: "€", wide: true }),
+    fold([H("🏡 Huis"), hypoOpt("prijs", "Huis op het oog?", "Leeg = zien wat je kunt kopen"),
+      hypoOpt("kk", "Kosten koper", "Leeg = automatisch"),
+      bigSel("hypo", "starter", "Eerste huis en jonger dan 35?", [["ja", "Ja"], ["nee", "Nee"]], "ja", "Dan vaak geen overdrachtsbelasting"),
+      bigNum("hypo", "huur", "Huur die dan stopt", 0, { pre: "€", suf: "p/m", hint: st.huurGuess && st.huur === g.huur ? "Uit je afschriften" : "" }),
+      H("🎁 Extra geld naast de bank"), ...hypoChips(),
+      ...schuld, ...rente,
+      H("🏷️ Andere vormen"),
+      bigNum("hypo", "altk", "Koopstart: korting", 25, { suf: "%", max: 50, hint: "Meestal 10 tot 35%" }),
+      bigNum("hypo", "altg", "Erfpacht: deel grond", 25, { suf: "%", max: 60, hint: "Zo veel lager is de koopsom" }),
       bigNum("hypo", "altc", "Erfpacht: canon per jaar", 2.5, { suf: "%", max: 10, hint: "Van de grondwaarde" }),
       bigNum("hypo", "alth", "Huurkoop: huur per maand", 0, { pre: "€", hint: "Leeg = een schatting" })
-    ], "Andere vormen instellen")
+    ], [price ? "huis " + e0(+st.prijs) : null, X.any ? "extra geld" : null, debts ? "schulden" : null].filter(Boolean))
   ]; },
   auto: () => [
     bigNum("auto", "prijs", "Wat kost de auto?", 25000, { pre: "€" }),
@@ -6596,9 +6672,10 @@ var BIG_CALC = {
     return out;
   },
   hypo: () => {
+    if (bigIn("hypo").dir === "inkomen") return hypoNeedCalc();
     const s = bigIn("hypo"), X = hypoX(s), ml = maxLoan(s), r1k = v => Math.round(v / 1000) * 1000, f5 = v => Math.floor(v / 5000) * 5000;
     const price = s.prijs != null && s.prijs !== "" && +s.prijs > 0 ? +s.prijs : null;
-    const setPrice = v => { s.prijs = v; const i = document.querySelector('#big-form input[data-k="prijs"]'); if (i) i.value = v == null ? "" : String(v); bigCalc(); bigSave(); };
+    const setPrice = v => { s.prijs = v; $("big-form").replaceChildren(...BIG_FORM.hypo()); bigCalc(); bigSave(); };
     // what you can buy: the loan (bank and family together, at most what you may borrow) plus your own money and a starterslening, minus the costs of buying
     let maxHouse = 0, maxKK = 0;
     if (ml) { const t = s.starter === "nee" ? 0.02 : 0, fixed = s.kk != null && s.kk !== "";
@@ -6615,18 +6692,23 @@ var BIG_CALC = {
     if (!price) {
       if (!ml) return [el("div", { className: "big-hero" }, el("span", { textContent: "Hoeveel kun je lenen?" }), el("b", { textContent: "€ …" }), el("small", { textContent: "Vul je bruto jaarinkomen in." }))];
       const fin = Math.max(0, Math.min(ml.total, maxHouse + maxKK - X.own - X.stl)), bank = Math.max(0, fin - X.fam), bruto = annuity(bank, s.rente, 360) + X.famPm, aftrek = bank * s.rente / 100 / 12 * (s.aftrek || 37) / 100;
-      const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Huis tot ongeveer" }), el("b", { textContent: e0(f5(maxHouse)) }),
-        el("small", { textContent: `Je kunt ongeveer ${e0(r1k(ml.total))} lenen · ${e0(bruto)} bruto p/m, netto ${e0(bruto - aftrek)}` }))];
+      const out = [el("div", { className: "big-hero" }, el("span", { textContent: "Je kunt ongeveer lenen" }), el("b", { textContent: e0(r1k(ml.total)) }),
+        el("small", { textContent: `tussen ${e0(Math.floor(ml.total * 0.95 / 1000) * 1000)} en ${e0(Math.ceil(ml.total * 1.05 / 1000) * 1000)}, afhankelijk van de geldverstrekker` })),
+        el("div", { className: "big-stats" }, bigStat("Huis tot ongeveer", e0(f5(maxHouse)), { sub: `met ${e0(X.own)} eigen geld${X.stl ? " en je starterslening" : ""}; ${e0(maxKK)} kosten koper` }),
+          bigStat("Per maand", e0(bruto), { sub: `bruto${X.famPm ? ` (met ${e0(X.famPm)} familie)` : ""} · netto ${e0(bruto - aftrek)}` }))];
       if (X.any) out.push(hypoXBox(X, s));
       if (X.own + X.fam < maxKK - 1) out.push(el("p", { className: "big-warn", textContent: `Je eigen geld is te weinig voor de kosten koper (${e0(maxKK)}). Die leent de bank niet.` }));
       const dn = debtNote(); if (dn) out.push(dn);
       const alt = o => { const m = maxLoan(Object.assign({}, s, o)); return m ? r1k(m.total) : 0; };
-      out.push(el("div", {}, el("p", { className: "big-q", style: "margin-bottom:6px", textContent: "En als…" }), el("div", { className: "big-chips" },
+      const go = el("button", { type: "button", className: "primary", textContent: `Reken een huis van ${e0(f5(maxHouse))} door` }); go.onclick = () => setPrice(f5(maxHouse));
+      const inv = el("button", { type: "button", className: "quiet small", textContent: "Meer lenen? Welk inkomen nodig ›" }); inv.onclick = () => { s.dir = "inkomen"; s.doel = Math.round(ml.total * 1.15 / 5000) * 5000; bigSave(); openBig("hypo"); };
+      out.push(el("div", { className: "big-act" }, inv, go));
+      out.push(hypoForms(bank, s));
+      out.push(hxFold("als", "En als…", [el("div", { className: "big-chips" },
         el("span", {}, `Bij ${String(Math.max(0.5, s.rente - 0.5)).replace(".", ",")}% rente: `, el("b", { textContent: e0(alt({ rente: Math.max(0.5, s.rente - 0.5) })) })),
         el("span", {}, `Bij ${String(s.rente + 0.5).replace(".", ",")}% rente: `, el("b", { textContent: e0(alt({ rente: s.rente + 0.5 })) })),
-        s.ink2 > 0 ? el("span", {}, "Alleen jouw inkomen: ", el("b", { textContent: e0(alt({ ink2: 0 })) })) : null)));
-      const go = el("button", { type: "button", className: "primary", textContent: `Reken een huis van ${e0(f5(maxHouse))} door` }); go.onclick = () => setPrice(f5(maxHouse));
-      out.push(el("div", { className: "big-act" }, go), bigWhy([...howMax(), disclaimer].filter(Boolean)));
+        s.ink2 > 0 ? el("span", {}, "Alleen jouw inkomen: ", el("b", { textContent: e0(alt({ ink2: 0 })) })) : null)]));
+      out.push(bigWhy([...howMax(), disclaimer].filter(Boolean)));
       return out;
     }
 
@@ -6645,6 +6727,7 @@ var BIG_CALC = {
       el("small", { textContent: `bruto · netto ${e0(netto)} · ${e0(aftrek * 12)} belastingvoordeel krijg je na het jaar terug` }))];
     out.push(el("ul", { className: "big-checks" }, ...checks.map(([st, l, v]) => el("li", { className: st }, el("i", { "aria-hidden": "true", textContent: st === "ok" ? "✓" : st === "no" ? "✗" : "!" }), el("span", { textContent: l }), el("b", { textContent: v })))));
     if (X.any) out.push(hypoXBox(X, s));
+    out.push(hypoForms(loan, s));
     out.push(hypoAlts(s, X, ml, price, bruto, need, bad));
     if (ml) { const buy = f5(maxHouse); if (buy < price - 2500 || buy > price + 10000) { const u = el("button", { type: "button", className: "small quiet", textContent: buy < price ? `Reken met een huis van ${e0(buy)}` : `Je kunt tot ongeveer ${e0(buy)} kijken` }); u.onclick = () => setPrice(buy); out.push(el("div", { className: "big-act" }, u)); } }
     const dn = debtNote(); if (dn && need > (ml ? ml.total : 0)) out.push(dn);
@@ -6747,7 +6830,7 @@ function openBig(t) {
   const d = $("big-dlg"); if (!d || !BIG_TOOLS[t]) return; bigTool = t;
   const [ic, name] = BIG_TOOLS[t];
   $("big-h").textContent = `${ic} ${name}`;
-  $("big-sub").textContent = t === "hypo" ? "Vul je inkomen in en je ziet wat je kunt kopen. Heb je een huis op het oog? Vul de prijs in." : t === "auto" ? "Vergelijk contant kopen, lenen en private lease: wat betaal je per maand, en wat kost het echt?" : t === "tsl" ? "Een schatting van je zorgtoeslag, huurtoeslag, kindgebonden budget en kinderopvangtoeslag, met de regels van 2026." : "Ineens betalen, eerst sparen, lenen of gespreid: zie wat elke manier per maand doet.";
+  $("big-sub").textContent = t === "hypo" ? (bigIn("hypo").dir === "inkomen" ? "Vul in hoeveel je wilt lenen: je ziet welk inkomen daarvoor nodig is." : "Vul je inkomen in en je ziet hoeveel je kunt lenen. Heb je een huis op het oog? Vul de prijs in.") : t === "auto" ? "Vergelijk contant kopen, lenen en private lease: wat betaal je per maand, en wat kost het echt?" : t === "tsl" ? "Een schatting van je zorgtoeslag, huurtoeslag, kindgebonden budget en kinderopvangtoeslag, met de regels van 2026." : "Ineens betalen, eerst sparen, lenen of gespreid: zie wat elke manier per maand doet.";
   $("big-form").replaceChildren(...BIG_FORM[t]());
   bigCalc(); if (!d.open) d.showModal(); d.scrollTop = 0;
 }
