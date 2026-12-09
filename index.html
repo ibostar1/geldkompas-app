@@ -2173,7 +2173,7 @@ body:has(#view-instellingen:not([hidden])) .qa-fab, body:has(#view-gegevens:not(
         <div class="row yp-right"><button type="button" class="quiet small yp-back-tg" id="yp-back-tg" aria-pressed="false" hidden>‹ Ook terugkijken</button><div class="yp-kpis" id="yp-kpis"></div></div>
       </div>
       <div class="chart" id="yp-chart"></div>
-      <div class="legend"><span><i class="sq" style="background:linear-gradient(90deg,hsl(212 52% 60%),hsl(140 63% 56%),hsl(42 74% 52%))"></i>Op je rekening</span><span><i class="sq" style="background:linear-gradient(90deg,hsl(262 48% 62%),hsl(291 60% 57%),hsl(320 72% 52%))"></i>Beleggingen</span><span id="yp-leg-bez" hidden><i class="sq" style="background:linear-gradient(var(--wealth-3a),var(--wealth-3b))"></i>Bezit</span><span id="yp-leg-sch" hidden><i class="sq" style="background:var(--out)"></i>Schulden</span><span><i class="sq" style="background:var(--dawn); transform:rotate(45deg)"></i>Spaardoel</span><span id="yp-leg-scn" hidden class="muted">met je wat-als-keuzes</span></div>
+      <div class="legend"><span><i class="sq" style="background:linear-gradient(90deg,hsl(218 60% 68%),hsl(226 78% 48%))"></i>Op je rekening</span><span><i class="sq" style="background:linear-gradient(90deg,hsl(186 52% 52%),hsl(120 63% 52%),hsl(42 74% 52%))"></i>Beleggingen</span><span id="yp-leg-bez" hidden><i class="sq" style="background:linear-gradient(var(--wealth-3a),var(--wealth-3b))"></i>Bezit</span><span id="yp-leg-sch" hidden><i class="sq" style="background:var(--out)"></i>Schulden</span><span><i class="sq" style="background:var(--dawn); transform:rotate(45deg)"></i>Spaardoel</span><span id="yp-leg-scn" hidden class="muted">met je wat-als-keuzes</span></div>
       <p class="yp-summary" id="yp-summary"></p>
       <div class="yp-back" id="yp-back" hidden></div>
       <div class="pv-switch"><span class="small muted">Bedragen aanpassen</span><div class="seg" role="group" aria-label="Hoe je je bedragen aanpast" id="pv-seg">
@@ -7134,10 +7134,10 @@ function renderYearChart(future) {
   defs.append(violet, sweepG, rayG);
   // every month its own colour, like the seasons: winter blue, spring green, summer sun, autumn rust
   const mcol = m => MONTH_COLS[+m.slice(5) - 1], madd = new Set();
-  // the colour follows the height, smoothly: low bars cool blue, then teal and green, the highest warm gold
-  const hcol = l => { l = Math.max(0, Math.min(1, l)); return `hsl(${Math.round(212 - 170 * l)} ${Math.round(52 + 22 * l)}% ${Math.round(60 - 8 * l)}%)`; };
-  // investments their own family, just as gradual: soft violet when low, deep magenta at the top
-  const hcolB = l => { l = Math.max(0, Math.min(1, l)); return `hsl(${Math.round(262 + 58 * l)} ${Math.round(48 + 24 * l)}% ${Math.round(62 - 10 * l)}%)`; };
+  // your account: a blue family, light when low, deep blue at the top
+  const hcol = l => { l = Math.max(0, Math.min(1, l)); return `hsl(${Math.round(218 + 8 * l)} ${Math.round(60 + 18 * l)}% ${Math.round(68 - 20 * l)}%)`; };
+  // investments: the colour follows the height, teal when low, then green, the highest warm gold
+  const hcolB = l => { l = Math.max(0, Math.min(1, l)); return `hsl(${Math.round(186 - 144 * l)} ${Math.round(52 + 22 * l)}% ${Math.round(52)}%)`; };
   rows.forEach(r => { const k = r.m.slice(5); if (madd.has(k)) return; madd.add(k); const c = mcol(r.m), lg = S("linearGradient", { id: gid + "m" + k, x1: 0, y1: 0, x2: 0, y2: 1 });
     lg.append(S("stop", { offset: "0%", "stop-color": c }), S("stop", { offset: "100%", "stop-color": c, "stop-opacity": 0.55 })); defs.append(lg); });
   defs.append(sheen, beam, glow, gold, warm);
